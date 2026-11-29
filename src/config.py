@@ -20,6 +20,7 @@ PROCESSED_AUDIT_DIR = PROCESSED_DIR / "audit"
 
 DOCS_DIR = PROJECT_ROOT / "docs"
 DOCS_AUDIT_DIR = DOCS_DIR / "audit"
+REPORTS_DIR = DOCS_DIR / "reports"
 
 # File Paths
 FIRMS_CSV_PATH = RAW_FIRMS_DIR / "fire_archive_M-C61_808434.csv"

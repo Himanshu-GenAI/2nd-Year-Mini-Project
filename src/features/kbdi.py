@@ -118,7 +118,9 @@ def compute_kbdi(
         spell_total_in = curr_spell_in
 
         # Net rain: max(curr_spell - 0.20, 0) - max(prev_spell - 0.20, 0)
-        net_rain_in = np.maximum(curr_spell_in - interception_in, 0.0) - np.maximum(prev_spell_in - interception_in, 0.0)
+        net_rain_in = np.maximum(curr_spell_in - interception_in, 0.0) - np.maximum(
+            prev_spell_in - interception_in, 0.0
+        )
 
         # Apply rain reduction
         q = np.maximum(q - 100.0 * net_rain_in, 0.0)
@@ -164,3 +166,22 @@ def compute_kbdi_for_study_period(
     trimmed_kbdi = kbdi_full[mask]
     trimmed_dates = dates[mask]
     return trimmed_kbdi, trimmed_dates
+
+
+def classify_kbdi_danger(kbdi: float | int) -> str:
+    """Classify KBDI drought index into operational fire hazard danger category.
+
+    Categories based on USDA Forest Service operational fire danger definitions:
+      - 0-200: Low (soil moisture high, duff will not readily burn)
+      - 200-400: Moderate (lower duff layers dry, active fire potential)
+      - 400-600: High (severe drought, deep burning in duff, intense fires)
+      - 600-800: Extreme (critical drought, intense burning and spotting)
+    """
+    val = float(kbdi)
+    if val < 200.0:
+        return "Low"
+    elif val < 400.0:
+        return "Moderate"
+    elif val < 600.0:
+        return "High"
+    return "Extreme"

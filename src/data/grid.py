@@ -140,3 +140,38 @@ def load_grid(grid_path: str | pd.DataFrame | None = None) -> pd.DataFrame:
         raise ValueError("Cell ID format does not match make_cell_id(row, col)")
 
     return df
+
+
+def coords_to_grid_id(lat: float, lon: float) -> str:
+    """Convert (latitude, longitude) coordinates to standardized cell_id."""
+    r, c = cell_row_col(lat, lon)
+    return str(make_cell_id(r, c))
+
+
+def generate_grid_mesh(
+    lat_min: float = 30.0,
+    lat_max: float = 34.0,
+    lon_min: float = 75.0,
+    lon_max: float = 79.0,
+    grid_size: float = 0.5,
+) -> pd.DataFrame:
+    """Generate spatial grid mesh DataFrame for dashboard visualization."""
+    lats = np.arange(lat_min + grid_size / 2, lat_max, grid_size)
+    lons = np.arange(lon_min + grid_size / 2, lon_max, grid_size)
+    grid_rows = []
+    for lat in lats:
+        for lon in lons:
+            row, col = cell_row_col(lat, lon)
+            gid = make_cell_id(row, col)
+            grid_rows.append(
+                {
+                    "grid_id": gid or f"lat{lat:.2f}_lon{lon:.2f}",
+                    "centroid_lat": float(lat),
+                    "centroid_lon": float(lon),
+                    "lat_min": float(lat - grid_size / 2),
+                    "lat_max": float(lat + grid_size / 2),
+                    "lon_min": float(lon - grid_size / 2),
+                    "lon_max": float(lon + grid_size / 2),
+                }
+            )
+    return pd.DataFrame(grid_rows)
