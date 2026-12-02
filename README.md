@@ -64,33 +64,52 @@ An operational machine learning system for wildfire hazard risk forecasting, com
    - **`llm_report.py`**: Automated executive wildfire intelligence briefings for incident commanders and forestry managers.
 
 6. **Serving & Dashboard (`src/api/` & `src/dashboard/`):**
-   - **`api/main.py`**: High-performance FastAPI microservice exposing `/predict`, `/predict/batch`, `/explain`, and `/health`.
-   - **`dashboard/app.py`**: Streamlit interactive GIS dashboard with heatmaps, cell diagnostics, SHAP waterfall charts, and briefing generation.
+   - **`api/main.py`**: FastAPI microservice exposing `/health`, `/info`, `/predict`, `/predict/batch`, and `/explain`.
+   - **`dashboard/app.py` (EMBER — Wildfire Risk Early Warning and Forecasting)**: Dark-mode Streamlit intelligence product built on `src/dashboard/theme.py`, `styles.py`, `state.py`, `api_client.py`, `data_access.py`, `components/`, and five views in `src/dashboard/views/`:
+     - **Overview**: KPI summary strip, spatial grid overview / audit Tmax map, highest-risk cells or honest parquet status, tier share baseline, and 2015–2025 FIRMS trend.
+     - **Geospatial Intelligence**: Interactive 0.5° India polygon Choroplethmap (`1,167` cells), FIRMS overlays, offline dark-canvas toggle, cell diagnostics, and live FastAPI `/predict` + `/explain` TreeSHAP waterfall inspection.
+     - **Risk Analytics**: FIRMS multi-year activity, seasonal ignition rate & recall@10%, top-10 states by observed fire frequency, cell temperature climatology spread, per-cell Open-Meteo timeseries (when cached), spatial/thermal correlation heatmap, and CSV export.
+     - **Model Intelligence**: Locked 2024–2025 test PR-AUC (`0.3007`), Recall@10% (`43.8%`), Brier (`0.0406`), baseline & bootstrap CI leaderboards, calibration tier hit-rates + reliability diagram, global & local TreeSHAP views, and chronological anti-leakage boundaries.
+     - **Intelligence Reports**: Evidence-backed briefings via `src/reports/llm_report.py` deterministic template with transparent fallback provenance, Markdown download, and session history.
+
+   Verified desktop (`1440px`) and mobile (`390px`) screenshots are stored under `docs/screenshots/` alongside the dashboard audit (`docs/dashboard_audit.md`) and implementation report (`docs/implementation_report.md`).
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Installation
-Clone the repository and install dependencies:
+### 1. Installation & Configuration
+Clone the repository, install dependencies, and copy the environment template:
 ```bash
 git clone https://github.com/Himanshu-GenAI/2nd-Year-Mini-Project.git
 cd 2nd-Year-Mini-Project
 pip install -r requirements.txt
+cp .env.example .env
+# Optional: set EMBER_API_URL (default http://localhost:8000) and FIRMS_MAP_KEY
 ```
 
-### 2. Run Tests (Including Leakage Verification)
+### 2. Run Leakage, Unit, and Dashboard Verification Tests
 ```bash
+ruff check src tests
 pytest tests/ -v
 ```
 
-### 3. Launch the FastAPI Microservice
+### 3. Generate Optional Local Parquets (If Working From a Fresh Clone)
+Binary `.parquet` datasets and local `models/model_v1/` artifacts are git-ignored; EMBER renders committed audit CSVs/PNGs and live FastAPI inference out of the box, and unlocks local parquet panels when generated:
+```bash
+python scripts/run_weather_fetch.py        # Per-cell Open-Meteo archive parquets
+python -m src.models.dev_predictions       # Per-day 2023 validation risk scores
+python scripts/run_phase_e.py              # Locked test diagnostics & PNG plots
+python scripts/run_shap_v1.py              # Global & per-cell TreeSHAP parquets
+```
+
+### 4. Launch the FastAPI Microservice
 ```bash
 uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 Interactive API documentation is accessible at: `http://localhost:8000/docs`
 
-### 4. Launch the Streamlit Monitoring Dashboard
+### 5. Launch the EMBER Streamlit Monitoring Dashboard
 ```bash
 streamlit run src/dashboard/app.py
 ```

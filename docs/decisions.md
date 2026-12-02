@@ -50,3 +50,15 @@
 | **DEF-1** | Local IST Day Boundary (+5:30 offset) vs UTC | Requires analyzing diurnal FIRMS detection distribution against ERA5 hourly reanalysis to confirm if local solar day reduces classification error. | Team | Week 2 |
 | **DEF-2** | Island Territory Dedicated Sub-Grids (Andaman & Lakshadweep) | Island cells have `inside_share < 0.50` at 0.5° resolution; regional fine-mesh subgridding deferred to operational dashboard phase. | Team | Week 4 |
 | **DEF-3** | VIIRS 375m High-Resolution Sensor Fusion | Initial ML baseline is calibrated on 11-year MODIS archive; VIIRS integration evaluated as extension deliverable. | Team | Post-Week 4 |
+
+---
+
+## 4. Dashboard Redesign Decisions (EMBER UI)
+
+| ID | Decision | Alternatives Considered | Rationale | Status |
+|---|---|---|---|---|
+| **D21** | Keep Streamlit frontend (`src/dashboard/`) with dark-only EMBER design system (`theme.py` + `.streamlit/config.toml`) | React / Next.js SPA; Dash | Preserves single-language Python stack (`pyproject.toml` / `requirements.txt`), keeps all data/API tooling Python-native, and satisfies dark-only Apple HIG visual polish without splitting the repo stack. | Active |
+| **D22** | Single palette token source in `src/dashboard/theme.py` (no hex literals outside `theme.py`) | Scattered CSS / Plotly color literals | Enforces consistent obsidian dark surfaces (`#101114` canvas, `#1A1B20` card, `#FF6B35` accent), accessible contrast, and semantic consistency across maps, charts, chips, and HTML components. Automated test enforces zero external hex literals. | Active |
+| **D23** | Map frozen Model v1 `Critical` tier (`>= 0.469649`, 2023 val P99.5) from `configs/tiers_v1_frozen.yaml` to UI band `"Extreme"` (`Low \| Moderate \| High \| Extreme`) | Custom heuristic cutoffs (`0.25 / 0.50 / 0.75`) | Ensures every risk band matches frozen Model v1 validation calibration percentiles (`P90=0.133950`, `P97=0.273928`, `P99.5=0.469649`) without altering model calibration or leakage invariants. | Active |
+| **D24** | Place EMBER page modules in `src/dashboard/views/` routed via `st.navigation(..., position="hidden")` in `src/dashboard/app.py` | Keeping modules in `src/dashboard/pages/` | Prevents Streamlit's legacy MPA v1 directory scanner from bypassing `app.py` global CSS/sidebar injection on direct URL deep links (`/geospatial`, `/risk-analytics`, etc.). | Active |
+| **D25** | Fix broken Week-1 imports & 2-arg `coords_to_grid_id` call in `src/api/main.py` while keeping Pydantic response contracts unchanged | Leaving `/predict` + `/explain` offline | Required for live dashboard inference & TreeSHAP waterfall diagnostics against `/predict` and `/explain` without altering external response schemas. | Active |

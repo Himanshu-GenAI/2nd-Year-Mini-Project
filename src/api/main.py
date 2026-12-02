@@ -13,15 +13,40 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 
-from src.config import (
-    API_TITLE,
-    API_VERSION,
-    FEATURE_COLUMNS,
-    GRID_SIZE_DEG,
-    SAVED_MODELS_DIR,
-)
+from src.config import GRID_DEG, PROJECT_ROOT
 from src.data.grid import coords_to_grid_id
 from src.explain.shap_utils import explain_prediction
+
+API_TITLE = "EMBER Wildfire Risk API"
+API_VERSION = "1.0.0"
+SAVED_MODELS_DIR = PROJECT_ROOT / "models" / "saved_models"
+PROTOTYPE_FEATURES = [
+    "temp_max_c",
+    "temp_min_c",
+    "precip_24h_mm",
+    "relative_humidity_pct",
+    "wind_speed_kmh",
+    "kbdi",
+    "kbdi_delta_7d",
+    "temp_max_rolling_mean_7d",
+    "precip_rolling_sum_14d",
+    "precip_rolling_sum_30d",
+    "rh_rolling_min_7d",
+    "wind_rolling_max_7d",
+    "fire_count_lag_1d",
+    "fire_count_lag_3d",
+    "fire_count_lag_7d",
+    "fire_sum_30d",
+    "neighbor_fire_count_lag_1d",
+    "day_of_year_sin",
+    "day_of_year_cos",
+    "month",
+]
+
+# Frozen 2023 validation percentile thresholds (configs/tiers_v1_frozen.yaml)
+TIER_P90 = 0.13395016193389903
+TIER_P97 = 0.27392757177352917
+TIER_P99_5 = 0.4696485477685901
 
 
 # ==============================================================================
@@ -87,30 +112,44 @@ class HealthResponse(BaseModel):
 model_bundle: dict[str, Any] = {}
 
 
-def _get_or_create_model():
-    """Load pre-trained model or create lightweight initialized model if none exists."""
+def _get_or_create_model() -> dict[str, Any]:
+    """Load Model v1 bundle or saved joblib model, or initialize fallback classifier."""
+    v1_dir = PROJECT_ROOT / "models" / "model_v1"
+    if (v1_dir / "model.json").exists():
+        from src.models.calibrate import load_model_v1_bundle
+
+        bundle = load_model_v1_bundle(v1_dir)
+        return {
+            "model": bundle["model"],
+            "features": bundle["features"],
+            "summary": {
+                "model_type": f"Model v1 ({bundle['version']})",
+                "calibrated": bundle["params"].get("calibrated", False),
+                "source": "models/model_v1",
+            },
+        }
+
     model_file = SAVED_MODELS_DIR / "wildfire_model.joblib"
     if model_file.exists():
         return joblib.load(model_file)
 
-    # Initialize lightweight fallback model for immediate deployment
     from xgboost import XGBClassifier
 
-    from src.models.calibrate import CalibratedWildfireModel
-
-    dummy_X = np.random.randn(200, len(FEATURE_COLUMNS))
+    rng = np.random.default_rng(42)
+    dummy_X = rng.normal(size=(200, len(PROTOTYPE_FEATURES)))
     dummy_y = (dummy_X[:, 0] + dummy_X[:, 5] * 0.5 > 0.8).astype(int)
 
     base = XGBClassifier(n_estimators=20, max_depth=3, random_state=42)
     base.fit(dummy_X, dummy_y)
 
-    calibrated = CalibratedWildfireModel(base, method="sigmoid")
-    calibrated.fit_calibration(dummy_X[:50], dummy_y[:50])
-
     return {
-        "model": calibrated,
-        "features": FEATURE_COLUMNS,
-        "summary": {"model_type": "XGBoost-Fallback", "calibrated": True},
+        "model": base,
+        "features": PROTOTYPE_FEATURES,
+        "summary": {
+            "model_type": "XGBoost-Fallback (no frozen model_v1 artifact on disk)",
+            "calibrated": False,
+            "source": "startup-fallback",
+        },
     }
 
 
@@ -131,15 +170,14 @@ app = FastAPI(
 
 
 def _classify_risk_level(prob: float) -> tuple[str, bool]:
-    """Map calibrated probability to operational danger tiers."""
-    if prob >= 0.70:
+    """Map probability to frozen operational danger tiers."""
+    if prob >= TIER_P99_5:
         return "Extreme", True
-    elif prob >= 0.45:
+    if prob >= TIER_P97:
         return "High", True
-    elif prob >= 0.20:
+    if prob >= TIER_P90:
         return "Moderate", False
-    else:
-        return "Low", False
+    return "Low", False
 
 
 # ==============================================================================
@@ -162,9 +200,9 @@ def system_info():
     return {
         "title": API_TITLE,
         "version": API_VERSION,
-        "grid_resolution_deg": GRID_SIZE_DEG,
-        "feature_count": len(model_bundle.get("features", FEATURE_COLUMNS)),
-        "features": model_bundle.get("features", FEATURE_COLUMNS),
+        "grid_resolution_deg": GRID_DEG,
+        "feature_count": len(model_bundle.get("features", PROTOTYPE_FEATURES)),
+        "features": model_bundle.get("features", PROTOTYPE_FEATURES),
         "model_summary": model_bundle.get("summary", {}),
     }
 
@@ -178,9 +216,10 @@ def predict_cell_risk(request: PredictionRequest):
             detail="Model is not yet initialized.",
         )
 
-    grid_id = coords_to_grid_id(request.latitude, request.longitude, GRID_SIZE_DEG)
+    grid_id = coords_to_grid_id(request.latitude, request.longitude) or "out_of_bounds"
     features_dict = request.features.model_dump()
-    features_ordered = [features_dict.get(col, 0.0) for col in FEATURE_COLUMNS]
+    active_features = model_bundle.get("features", PROTOTYPE_FEATURES)
+    features_ordered = [features_dict.get(col, 0.0) for col in active_features]
 
     X = np.asarray(features_ordered, dtype=float).reshape(1, -1)
     model = model_bundle["model"]
@@ -202,10 +241,7 @@ def predict_cell_risk(request: PredictionRequest):
 @app.post("/predict/batch", response_model=list[PredictionResponse], tags=["Inference"])
 def predict_batch(requests_list: list[PredictionRequest]):
     """Batch scoring for multiple spatial coordinates."""
-    results = []
-    for req in requests_list:
-        results.append(predict_cell_risk(req))
-    return results
+    return [predict_cell_risk(req) for req in requests_list]
 
 
 @app.post("/explain", response_model=ExplanationResponse, tags=["Explainability"])
@@ -217,9 +253,10 @@ def explain_cell_prediction(request: PredictionRequest):
             detail="Model is not yet initialized.",
         )
 
-    grid_id = coords_to_grid_id(request.latitude, request.longitude, GRID_SIZE_DEG)
+    grid_id = coords_to_grid_id(request.latitude, request.longitude) or "out_of_bounds"
     features_dict = request.features.model_dump()
-    features_ordered = [features_dict.get(col, 0.0) for col in FEATURE_COLUMNS]
+    active_features = model_bundle.get("features", PROTOTYPE_FEATURES)
+    features_ordered = [features_dict.get(col, 0.0) for col in active_features]
 
     X = np.asarray(features_ordered, dtype=float).reshape(1, -1)
     model = model_bundle["model"]
@@ -228,7 +265,7 @@ def explain_cell_prediction(request: PredictionRequest):
 
     explanation = explain_prediction(
         model=model,
-        feature_names=FEATURE_COLUMNS,
+        feature_names=active_features,
         instance_values=X,
         top_k=4,
     )
