@@ -1,4 +1,4 @@
-"""Intelligence Reports page — executive wildfire briefings grounded in real evidence."""
+"""Intelligence Reports view — editorial briefing document studio & evidence rail."""
 
 from __future__ import annotations
 
@@ -12,10 +12,7 @@ from src.dashboard.components.empty_state import render_empty_state
 from src.dashboard.components.error_state import render_error_state
 from src.dashboard.components.report_card import render_report_card
 from src.dashboard.components.section_header import render_page_header, render_section_header
-from src.dashboard.data_access import (
-    load_forecast_for_date,
-    load_global_shap_artifacts,
-)
+from src.dashboard.data_access import load_forecast_for_date, load_global_shap_artifacts
 from src.dashboard.state import append_report_history, init_state
 from src.reports.llm_report import generate_fire_risk_report
 
@@ -59,7 +56,6 @@ def _assemble_real_evidence(
             for r in top_df.itertuples(index=False)
         ]
     else:
-        # Real committed grid & Tmax audit metadata (no invented probabilities)
         summary = {
             "total_cells": len(grid_df),
             "high_risk_count": 0,
@@ -83,7 +79,7 @@ def _assemble_real_evidence(
 
 
 def render() -> None:
-    """Render the Intelligence Reports generation and review page."""
+    """Render the Intelligence Reports generation and review studio."""
     init_state()
     date_str = str(st.session_state["selected_date"])
     horizon = str(st.session_state["selected_horizon"])
@@ -94,39 +90,35 @@ def render() -> None:
 
     render_page_header(
         title="Intelligence Reports",
-        description="Executive operational briefings generated from verified forecasts and TreeSHAP driver attributions.",
+        description="Executive operational briefings compiled from verified forecasts and TreeSHAP driver attributions.",
         as_of_date=date_str,
         data_source="src/reports/llm_report.py (Deterministic Template)",
         horizon=horizon,
     )
 
-    with st.container(border=True):
-        render_section_header(
-            "Briefing Configuration",
-            "Note: src/reports/llm_report.py currently uses a deterministic template (no external LLM API configured).",
+    # Top Briefing Action Strip (Single row, borderless toolbar rhythm)
+    c1, c2, c3, c4 = st.columns([1.4, 1.0, 1.0, 1.0], gap="medium")
+    with c1:
+        audience = st.selectbox(
+            "Target Audience",
+            options=["Incident Commanders", "State Forestry Managers", "District Emergency Operations"],
+            key="reports_audience",
         )
-        c1, c2, c3 = st.columns([1.2, 1.0, 1.0])
-        with c1:
-            audience = st.selectbox(
-                "Target Audience",
-                options=["Incident Commanders", "State Forestry Managers", "District Emergency Operations"],
-                key="reports_audience",
-            )
-        with c2:
-            scope_label = st.text_input(
-                "Active Geographic Scope",
-                value=region,
-                disabled=True,
-                key="reports_scope_display",
-            )
-        with c3:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            generate_clicked = st.button(
-                "Generate briefing",
-                type="primary",
-                width="stretch",
-                key="reports_generate_btn",
-            )
+    with c2:
+        scope_label = st.text_input(
+            "Geographic Scope",
+            value=region,
+            disabled=True,
+            key="reports_scope_display",
+        )
+    with c3:
+        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+        generate_clicked = st.button(
+            "Generate briefing",
+            type="primary",
+            width="stretch",
+            key="reports_generate_btn",
+        )
 
     if generate_clicked:
         summary, top_cells, shap_drivers, used_real_preds = _assemble_real_evidence(
@@ -167,6 +159,20 @@ def render() -> None:
             render_error_state("Failed to generate intelligence briefing", str(exc))
 
     history = list(st.session_state.get("report_history", []))
+    with c4:
+        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+        if history:
+            st.download_button(
+                "Download Markdown",
+                data=history[0]["markdown"].encode("utf-8"),
+                file_name=f"ember_briefing_{history[0]['date']}.md",
+                mime="text/markdown",
+                width="stretch",
+                key="reports_download_md",
+            )
+
+    st.markdown('<div class="ember-hairline-top"></div>', unsafe_allow_html=True)
+
     if not history:
         render_empty_state(
             "No briefings generated in this session",
@@ -174,39 +180,37 @@ def render() -> None:
         )
         return
 
-    # Select from session report history
-    if len(history) > 1:
-        idx = st.selectbox(
-            "Session Report History",
-            options=list(range(len(history))),
-            format_func=lambda i: f"{history[i]['title']} — {history[i]['timestamp']}",
-            key="reports_history_idx",
-        )
-    else:
-        idx = 0
+    # Asymmetric Document Workspace: ~69% Editorial Reader | ~31% Archive & Evidence Rail
+    doc_col, rail_col = st.columns([2.2, 1.0], gap="large")
 
-    active = history[idx]
-    render_report_card(
-        title=active["title"],
-        provider_label=active["provider"],
-        timestamp_str=active["timestamp"],
-        markdown_body=active["markdown"],
-        is_fallback=active["is_fallback"],
-    )
+    with rail_col:
+        with st.container(border=True):
+            render_section_header(
+                "Briefing Archive & Evidence",
+                "Note: src/reports/llm_report.py uses a deterministic template (no external LLM API configured).",
+            )
+            if len(history) > 1:
+                idx = st.selectbox(
+                    "Session Report History",
+                    options=list(range(len(history))),
+                    format_func=lambda i: f"{history[i]['title']} — {history[i]['timestamp']}",
+                    key="reports_history_idx",
+                )
+            else:
+                idx = 0
+            active = history[idx]
+            with st.expander("Verified evidence passed to generator", expanded=True):
+                st.json(active["evidence"])
 
-    c_dl, c_ev = st.columns([1.0, 2.0])
-    with c_dl:
-        st.download_button(
-            "Download Markdown Briefing",
-            data=active["markdown"].encode("utf-8"),
-            file_name=f"ember_briefing_{active['date']}.md",
-            mime="text/markdown",
-            width="stretch",
-            key="reports_download_md",
+    with doc_col:
+        active = history[idx]
+        render_report_card(
+            title=active["title"],
+            provider_label=active["provider"],
+            timestamp_str=active["timestamp"],
+            markdown_body=active["markdown"],
+            is_fallback=active["is_fallback"],
         )
-    with c_ev:
-        with st.expander("Evidence passed to report generator", expanded=False):
-            st.json(active["evidence"])
 
 
 if __name__ == "__main__":

@@ -51,7 +51,7 @@ def render_shap_waterfall(
     min_v = min([0.0] + values)
     max_v = max([0.0] + values)
     span = max(max_v - min_v, 0.05)
-    pad_l = max(abs(min_v) + span * 0.32, span * 0.48) if min_v < 0 else span * 0.04
+    pad_l = max(abs(min_v) + span * 0.65, span * 0.85) if min_v < 0 else span * 0.04
     pad_r = span * 0.34
 
     fig = go.Figure(

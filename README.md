@@ -72,7 +72,7 @@ An operational machine learning system for wildfire hazard risk forecasting, com
      - **Model Intelligence**: Locked 2024–2025 test PR-AUC (`0.3007`), Recall@10% (`43.8%`), Brier (`0.0406`), baseline & bootstrap CI leaderboards, calibration tier hit-rates + reliability diagram, global & local TreeSHAP views, and chronological anti-leakage boundaries.
      - **Intelligence Reports**: Evidence-backed briefings via `src/reports/llm_report.py` deterministic template with transparent fallback provenance, Markdown download, and session history.
 
-   Verified desktop (`1440px`) and mobile (`390px`) screenshots are stored under `docs/screenshots/` alongside the dashboard audit (`docs/dashboard_audit.md`) and implementation report (`docs/implementation_report.md`).
+   Verified desktop (`1440px`, `1920px`) and mobile (`390px`) screenshots are stored under `docs/screenshots/` alongside the dashboard audit (`docs/dashboard_audit.md`) and implementation report (`docs/implementation_report.md`).
 
 ---
 

@@ -1,6 +1,6 @@
 # 🌲 Wildfire Hazard Operational Intelligence Briefing
 **Date of Forecast:** 2023-05-15  
-**Generated At:** 2026-12-02 19:40:06 UTC  
+**Generated At:** 2026-12-02 20:09:18 UTC  
 **Regional Threat Status:** **LOW / GREEN ADVISORY**
 
 ---

@@ -1,4 +1,4 @@
-"""Risk Analytics page — descriptive temporal, regional, and meteorological analysis."""
+"""Risk Analytics view — asymmetric temporal, regional, and meteorological analysis."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def render() -> None:
 
     render_page_header(
         title="Risk Analytics",
-        description="Temporal fire activity, seasonal & regional hazard profiles, and meteorological driver distributions.",
+        description="Temporal fire activity, seasonal & state hazard profiles, and Open-Meteo driver distributions.",
         as_of_date=date_str,
         data_source="FIRMS + Open-Meteo Archive Audits",
         horizon=horizon,
@@ -52,163 +52,164 @@ def render() -> None:
 
     register_ember_plotly_template()
 
-    # Row 1: Temporal Trend + Seasonal Risk Profile
-    c1, c2 = st.columns(2, gap="large")
-    with c1:
-        with st.container(border=True):
-            if firms["has_processed_firms"]:
-                render_section_header(
-                    "Observed FIRMS Detections Over Time",
-                    "Daily NASA FIRMS MODIS C6.1 counts (2015–2025, count/day; source: data/processed/fire_cell_day.parquet).",
+    # Row 1: Asymmetric 62% / 38% Featured Temporal + Seasonal Band (open canvas)
+    r1_left, r1_right = st.columns([1.6, 1.0], gap="large")
+    with r1_left:
+        if firms["has_processed_firms"]:
+            render_section_header(
+                "Observed FIRMS Detections Over Time",
+                "Daily NASA FIRMS MODIS C6.1 counts (2015–2025, count/day; source: data/processed/fire_cell_day.parquet).",
+            )
+            render_timeseries_chart(
+                firms["daily"].tail(365),
+                x_col="date",
+                y_col="detections",
+                x_title="Date (UTC)",
+                y_title="Detections (count)",
+                line_color=PALETTE.accent,
+                height=310,
+                hover_fmt=",.0f",
+            )
+        elif not firms["yearly"].empty:
+            render_section_header(
+                "Annual Fire Activity (2015–2025)",
+                "Filtered MODIS vegetation detections vs raw rows (count/year; source: docs/audit/firms_yearly_summary.csv).",
+            )
+            ydf = firms["yearly"]
+            fig = go.Figure()
+            fig.add_trace(
+                go.Bar(
+                    x=ydf["year"],
+                    y=ydf["kept_rows"],
+                    name="Kept (type=0, conf>=30)",
+                    marker_color=PALETTE.accent,
+                    hovertemplate="Year %{x}<br>Kept: %{y:,} detections<extra></extra>",
                 )
-                render_timeseries_chart(
-                    firms["daily"].tail(365),
-                    x_col="date",
-                    y_col="detections",
-                    x_title="Date (UTC)",
-                    y_title="Detections (count)",
-                    line_color=PALETTE.accent,
-                    height=270,
-                    hover_fmt=",.0f",
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=ydf["year"],
+                    y=ydf["raw_rows"],
+                    name="Raw MODIS rows",
+                    mode="lines+markers",
+                    line=dict(color=PALETTE.text_secondary, width=2),
+                    hovertemplate="Year %{x}<br>Raw: %{y:,} rows<extra></extra>",
                 )
-            elif not firms["yearly"].empty:
-                render_section_header(
-                    "Annual Fire Activity (2015–2025)",
-                    "Filtered MODIS vegetation detections vs raw rows (count/year; source: docs/audit/firms_yearly_summary.csv).",
-                )
-                ydf = firms["yearly"]
-                fig = go.Figure()
-                fig.add_trace(
-                    go.Bar(
-                        x=ydf["year"],
-                        y=ydf["kept_rows"],
-                        name="Kept (type=0, conf>=30)",
-                        marker_color=PALETTE.accent,
-                        hovertemplate="Year %{x}<br>Kept: %{y:,} detections<extra></extra>",
-                    )
-                )
-                fig.add_trace(
-                    go.Scatter(
-                        x=ydf["year"],
-                        y=ydf["raw_rows"],
-                        name="Raw MODIS rows",
-                        mode="lines+markers",
-                        line=dict(color=PALETTE.text_secondary, width=2),
-                        hovertemplate="Year %{x}<br>Raw: %{y:,} rows<extra></extra>",
-                    )
-                )
-                fig.update_layout(
-                    template="ember_dark",
-                    height=270,
-                    xaxis_title="Calendar Year",
-                    yaxis_title="FIRMS Detections (count)",
-                )
-                st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
-            else:
-                render_empty_state("FIRMS trend unavailable", "No FIRMS audit file found.")
+            )
+            fig.update_layout(
+                template="ember_dark",
+                height=310,
+                xaxis_title="Calendar Year",
+                yaxis_title="FIRMS Detections (count)",
+            )
+            st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
+        else:
+            render_empty_state("FIRMS trend unavailable", "No FIRMS audit file found.")
 
-    with c2:
-        with st.container(border=True):
-            if not breakdown_df.empty:
-                season_df = breakdown_df[breakdown_df["dimension"] == "season"].copy()
-                render_section_header(
-                    "Seasonal Ignition Rate & Model Recall",
-                    "2023 Validation Primary Set base fire rate (%) across Indian fire seasons (source: docs/audit/model_v1_breakdown.csv).",
+    with r1_right:
+        if not breakdown_df.empty:
+            season_df = breakdown_df[breakdown_df["dimension"] == "season"].copy()
+            render_section_header(
+                "Seasonal Ignition Rate & Recall",
+                "2023 validation primary-set base fire rate (%) & Recall@10%.",
+            )
+            fig = go.Figure()
+            fig.add_trace(
+                go.Bar(
+                    x=season_df["bucket"],
+                    y=season_df["base_rate"] * 100.0,
+                    name="Ignition Rate (%)",
+                    marker_color=PALETTE.risk_high,
+                    hovertemplate="<b>%{x}</b><br>Base Rate: %{y:.2f}%<extra></extra>",
                 )
-                fig = go.Figure()
-                fig.add_trace(
-                    go.Bar(
-                        x=season_df["bucket"],
-                        y=season_df["base_rate"] * 100.0,
-                        name="Observed Ignition Rate (%)",
-                        marker_color=PALETTE.risk_high,
-                        hovertemplate="<b>%{x}</b><br>Base Rate: %{y:.2f}%<extra></extra>",
-                    )
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=season_df["bucket"],
+                    y=season_df["recall_top10"] * 100.0,
+                    name="Recall@10% (%)",
+                    mode="lines+markers",
+                    line=dict(color=PALETTE.risk_low, width=2.2),
+                    yaxis="y2",
+                    hovertemplate="<b>%{x}</b><br>Recall@10%: %{y:.1f}%<extra></extra>",
                 )
-                fig.add_trace(
-                    go.Scatter(
-                        x=season_df["bucket"],
-                        y=season_df["recall_top10"] * 100.0,
-                        name="Recall@10% (%)",
-                        mode="lines+markers",
-                        line=dict(color=PALETTE.risk_low, width=2.2),
-                        yaxis="y2",
-                        hovertemplate="<b>%{x}</b><br>Recall@10%: %{y:.1f}%<extra></extra>",
-                    )
-                )
-                fig.update_layout(
-                    template="ember_dark",
-                    height=270,
-                    xaxis_title="Season (2023 Val)",
-                    yaxis_title="Base Fire Rate (%)",
-                    yaxis2=dict(
-                        title="Recall@10% (%)",
-                        overlaying="y",
-                        side="right",
-                        showgrid=False,
-                    ),
-                )
-                st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
-            else:
-                render_empty_state("Seasonal breakdown unavailable", "Run scripts/run_phase_e.py to build breakdown CSV.")
+            )
+            fig.update_layout(
+                template="ember_dark",
+                height=310,
+                xaxis_title="Season (2023 Val)",
+                yaxis_title="Base Fire Rate (%)",
+                yaxis2=dict(
+                    title="Recall@10% (%)",
+                    overlaying="y",
+                    side="right",
+                    showgrid=False,
+                ),
+            )
+            st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
+        else:
+            render_empty_state("Seasonal breakdown unavailable", "Run scripts/run_phase_e.py to build breakdown CSV.")
 
-    # Row 2: State Breakdown + Temperature Driver Spread
-    c3, c4 = st.columns(2, gap="large")
-    with c3:
-        with st.container(border=True):
-            if not breakdown_df.empty:
-                state_df = breakdown_df[breakdown_df["dimension"] == "state"].sort_values("base_rate", ascending=True)
-                render_section_header(
-                    "Top-10 States by Observed Fire Frequency",
-                    "2023 Validation Primary Set new-ignition rate (%) and PR-AUC (source: docs/audit/model_v1_breakdown.csv).",
-                )
-                max_rate = float((state_df["base_rate"] * 100.0).max()) if not state_df.empty else 10.0
-                fig = go.Figure(
-                    go.Bar(
-                        x=state_df["base_rate"] * 100.0,
-                        y=state_df["bucket"],
-                        orientation="h",
-                        marker_color=PALETTE.risk_high,
-                        text=(state_df["base_rate"] * 100.0).map(lambda v: f"{v:.2f}%"),
-                        textposition="outside",
-                        cliponaxis=False,
-                        hovertemplate="<b>%{y}</b><br>Base Rate: %{x:.2f}%<extra></extra>",
-                    )
-                )
-                fig.update_layout(
-                    template="ember_dark",
-                    height=310,
-                    xaxis_title="New Ignition Rate (%)",
-                    xaxis_range=[0.0, max_rate * 1.24 if max_rate > 0 else 10.0],
-                    yaxis_title="",
-                    margin=dict(l=20, r=40, t=20, b=48),
-                )
-                st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
-            else:
-                render_empty_state("State breakdown unavailable", "Run scripts/run_phase_e.py.")
+    # Row 2: Hairline Divider + State Frequency vs Temperature Climatology Spread
+    st.markdown('<div class="ember-hairline-top"></div>', unsafe_allow_html=True)
+    r2_left, r2_right = st.columns(2, gap="large")
 
-    with c4:
-        with st.container(border=True):
-            if not grid_df.empty and {"max_daily_tmax", "min_daily_tmax"}.issubset(grid_df.columns):
-                render_section_header(
-                    "Cell Temperature Climatology Spread (°C)",
-                    f"Max vs Min daily 2m temperature across {len(grid_df):,} cells (2014–2025 Open-Meteo archive; source: docs/audit/cells_final_tmax_audit.csv).",
+    with r2_left:
+        if not breakdown_df.empty:
+            state_df = breakdown_df[breakdown_df["dimension"] == "state"].sort_values("base_rate", ascending=True)
+            render_section_header(
+                "Top-10 States by Observed Fire Frequency",
+                "2023 validation primary-set new-ignition rate (%) from docs/audit/model_v1_breakdown.csv.",
+            )
+            max_rate = float((state_df["base_rate"] * 100.0).max()) if not state_df.empty else 10.0
+            fig = go.Figure(
+                go.Bar(
+                    x=state_df["base_rate"] * 100.0,
+                    y=state_df["bucket"],
+                    orientation="h",
+                    marker_color=PALETTE.risk_high,
+                    text=(state_df["base_rate"] * 100.0).map(lambda v: f"{v:.2f}%"),
+                    textposition="outside",
+                    cliponaxis=False,
+                    hovertemplate="<b>%{y}</b><br>Base Rate: %{x:.2f}%<extra></extra>",
                 )
-                render_scatter_driver(
-                    grid_df,
-                    x_col="min_daily_tmax",
-                    y_col="max_daily_tmax",
-                    x_title="Min Daily Tmax (°C)",
-                    y_title="Max Daily Tmax (°C)",
-                    height=310,
-                )
-            else:
-                render_empty_state("Cell temperature audit unavailable", "Verify docs/audit/cells_final_tmax_audit.csv.")
+            )
+            fig.update_layout(
+                template="ember_dark",
+                height=340,
+                xaxis_title="New Ignition Rate (%)",
+                xaxis_range=[0.0, max_rate * 1.24 if max_rate > 0 else 10.0],
+                yaxis_title="",
+                margin=dict(l=20, r=42, t=16, b=48),
+            )
+            st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
+        else:
+            render_empty_state("State breakdown unavailable", "Run scripts/run_phase_e.py.")
 
-    # Row 3: Per-cell Open-Meteo Weather & KBDI OR Correlation Heatmap
-    c5, c6 = st.columns(2, gap="large")
-    with c5:
-        with st.container(border=True):
+    with r2_right:
+        if not grid_df.empty and {"max_daily_tmax", "min_daily_tmax"}.issubset(grid_df.columns):
+            render_section_header(
+                "Cell Temperature Climatology Spread (°C)",
+                f"Max vs Min daily 2m temperature across {len(grid_df):,} cells (2014–2025 Open-Meteo archive).",
+            )
+            render_scatter_driver(
+                grid_df,
+                x_col="min_daily_tmax",
+                y_col="max_daily_tmax",
+                x_title="Min Daily Tmax (°C)",
+                y_title="Max Daily Tmax (°C)",
+                height=340,
+            )
+        else:
+            render_empty_state("Cell temperature audit unavailable", "Verify docs/audit/cells_final_tmax_audit.csv.")
+
+    # Row 3: Hairline Divider + Tabbed Deep-Dive Workbench (Full Width)
+    st.markdown('<div class="ember-hairline-top"></div>', unsafe_allow_html=True)
+    tab_weather, tab_table = st.tabs(["Cell Weather & Feature Correlation", "Ranked Grid Cells Explorer & Export"])
+
+    with tab_weather:
+        w_left, w_right = st.columns([1.2, 1.0], gap="large")
+        with w_left:
             target_cell = selected_cell or (str(grid_df.iloc[0]["cell_id"]) if not grid_df.empty else "r30c24")
             weather_info = load_cell_weather_series(target_cell)
             render_section_header(
@@ -224,7 +225,7 @@ def render() -> None:
                     x_title="Date (UTC)",
                     y_title="Max Temp (°C)",
                     line_color=PALETTE.risk_high,
-                    height=290,
+                    height=300,
                     hover_fmt=".1f",
                 )
             else:
@@ -233,22 +234,19 @@ def render() -> None:
                     "Per-cell Open-Meteo parquet files (data/raw/weather/cells/*.parquet) are git-ignored. Model v1 uses Open-Meteo tmax & precip only (no RH/wind).",
                     "python scripts/run_weather_fetch.py",
                 )
-
-    with c6:
-        with st.container(border=True):
+        with w_right:
             if not grid_df.empty and {"lat_c", "lon_c", "max_daily_tmax", "min_daily_tmax"}.issubset(grid_df.columns):
                 render_section_header(
                     "Spatial & Thermal Feature Correlation",
-                    f"Pearson correlation across {len(grid_df):,} grid cells (units normalized; source: grid + tmax audit).",
+                    f"Pearson correlation across {len(grid_df):,} grid cells (source: grid + tmax audit).",
                 )
                 corr_cols = [c for c in ["lat_c", "lon_c", "max_daily_tmax", "min_daily_tmax"] if c in grid_df.columns]
                 corr_df = grid_df[corr_cols].corr()
-                render_correlation_heatmap(corr_df, height=290)
+                render_correlation_heatmap(corr_df, height=300)
             else:
                 render_empty_state("Insufficient numeric features", "Grid audit data unavailable.")
 
-    # Row 4: Ranked Cell Table + CSV Download
-    with st.container(border=True):
+    with tab_table:
         render_section_header(
             "Ranked Grid Cells Explorer & Export",
             f"Filtered cells ({region}) with geographic centroids and measured thermal extremes.",
@@ -256,7 +254,7 @@ def render() -> None:
         if not grid_df.empty:
             cols = [c for c in ["cell_id", "state", "lat_c", "lon_c", "max_daily_tmax", "min_daily_tmax"] if c in grid_df.columns]
             table_df = grid_df[cols].sort_values(cols[-1], ascending=False)
-            st.dataframe(table_df, width="stretch", hide_index=True, height=280)
+            st.dataframe(table_df, width="stretch", hide_index=True, height=320)
             st.download_button(
                 "Download Filtered Cells CSV",
                 data=table_df.to_csv(index=False).encode("utf-8"),

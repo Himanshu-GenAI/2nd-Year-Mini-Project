@@ -47,6 +47,52 @@ def render_risk_band_distribution(df: pd.DataFrame, band_col: str = "risk_band",
     st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
 
 
+def render_tier_share_bars(shares: dict[str, float], height: int = 250) -> None:
+    """Render horizontal proportional bars for frozen 2023 validation risk shares."""
+    register_ember_plotly_template()
+    if not shares:
+        return
+
+    rows = []
+    for band in reversed(RISK_BAND_ORDER):
+        key = "Critical" if band == "Extreme" else band
+        if key in shares:
+            rows.append(
+                {
+                    "band": f"{RISK_BAND_META[band]['icon']} {band}",
+                    "pct": float(shares[key]) * 100.0,
+                    "color": RISK_BAND_META[band]["color"],
+                }
+            )
+    if not rows:
+        return
+
+    plot_df = pd.DataFrame(rows)
+    max_pct = float(plot_df["pct"].max())
+    fig = go.Figure(
+        go.Bar(
+            x=plot_df["pct"],
+            y=plot_df["band"],
+            orientation="h",
+            marker_color=plot_df["color"],
+            text=plot_df["pct"].map(lambda v: f"{v:.2f}%"),
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="<b>%{y}</b><br>2023 Validation Share: %{x:.3f}%<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        template="ember_dark",
+        height=height,
+        xaxis_title="2023 Validation Primary Share (%)",
+        xaxis_range=[0.0, max_pct * 1.24 if max_pct > 0 else 100.0],
+        yaxis_title="",
+        margin=dict(l=20, r=42, t=12, b=44),
+        showlegend=False,
+    )
+    st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
+
+
 def render_timeseries_chart(
     df: pd.DataFrame,
     x_col: str,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -359,10 +360,18 @@ def load_model_intelligence_artifacts() -> dict[str, Any]:
 
     reliability_png = DOCS_AUDIT_DIR / "model_v1_reliability.png"
     shap_summary_png = PROJECT_ROOT / "docs" / "figures" / "shap_summary_v1.png"
+    lock_path = DOCS_AUDIT_DIR / "test_run_lock.json"
+    test_lock: dict[str, Any] = {}
+    if lock_path.exists():
+        try:
+            test_lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        except Exception:
+            test_lock = {}
 
     return {
         "frozen_model": frozen_model,
         "frozen_tiers": frozen_tiers,
+        "test_lock": test_lock,
         "val_results": val_results,
         "test_results": test_results,
         "test_bootstrap": test_bootstrap,

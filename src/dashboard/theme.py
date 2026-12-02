@@ -47,18 +47,18 @@ THRESHOLDS = load_frozen_thresholds()
 class Palette:
     """EMBER dark-only color tokens (no other file may define hex literals)."""
 
-    background: str = "#101114"
-    sidebar: str = "#141519"
-    surface: str = "#1A1B20"
-    surface_elevated: str = "#222329"
-    border: str = "#303138"
+    background: str = "#0E1013"
+    sidebar: str = "#131519"
+    surface: str = "#17191F"
+    surface_elevated: str = "#1F222A"
+    border: str = "#262932"
     text_primary: str = "#F5F5F7"
-    text_secondary: str = "#A1A1AA"
-    accent: str = "#FF805E"
-    risk_extreme: str = "#E65353"
-    risk_high: str = "#E99A50"
-    risk_moderate: str = "#D5BE70"
-    risk_low: str = "#75A68B"
+    text_secondary: str = "#A1A6B3"
+    accent: str = "#FF6B35"
+    risk_extreme: str = "#FF453A"
+    risk_high: str = "#FF6B35"
+    risk_moderate: str = "#F5A623"
+    risk_low: str = "#38B86A"
 
 
 PALETTE = Palette()
@@ -75,15 +75,19 @@ def hex_to_rgba(hex_color: str, alpha: float) -> str:
 # Derived tokens computed strictly from PALETTE
 DERIVED = {
     "hover_overlay": hex_to_rgba(PALETTE.text_primary, 0.05),
-    "active_overlay": hex_to_rgba(PALETTE.text_primary, 0.09),
+    "active_overlay": hex_to_rgba(PALETTE.text_primary, 0.08),
     "focus_ring": hex_to_rgba(PALETTE.accent, 0.40),
     "accent_tint": hex_to_rgba(PALETTE.accent, 0.14),
-    "grid_line": hex_to_rgba(PALETTE.border, 0.60),
+    "hairline": hex_to_rgba(PALETTE.text_primary, 0.08),
+    "hairline_soft": hex_to_rgba(PALETTE.text_primary, 0.05),
+    "surface_subtle": hex_to_rgba(PALETTE.surface, 0.72),
+    "text_muted": hex_to_rgba(PALETTE.text_secondary, 0.76),
+    "grid_line": hex_to_rgba(PALETTE.text_primary, 0.06),
     "shap_positive": hex_to_rgba(PALETTE.accent, 0.90),
-    "shap_negative": hex_to_rgba(PALETTE.text_secondary, 0.72),
+    "shap_negative": hex_to_rgba(PALETTE.text_secondary, 0.65),
     "transparent": hex_to_rgba(PALETTE.background, 0.0),
-    "warning_banner_bg": hex_to_rgba(PALETTE.risk_moderate, 0.10),
-    "warning_banner_border": hex_to_rgba(PALETTE.risk_moderate, 0.50),
+    "warning_banner_bg": hex_to_rgba(PALETTE.risk_moderate, 0.08),
+    "warning_banner_border": hex_to_rgba(PALETTE.risk_moderate, 0.36),
 }
 
 RISK_BAND_ORDER: tuple[RiskBand, ...] = ("Low", "Moderate", "High", "Extreme")
@@ -167,19 +171,19 @@ def register_ember_plotly_template() -> str:
             ],
             xaxis=dict(
                 automargin=True,
-                gridcolor=DERIVED["grid_line"],
-                linecolor=PALETTE.border,
-                tickcolor=PALETTE.border,
-                zerolinecolor=DERIVED["grid_line"],
+                showgrid=False,
+                linecolor=DERIVED["hairline"],
+                tickcolor=DERIVED["hairline"],
+                zeroline=False,
                 tickfont=dict(color=PALETTE.text_secondary, size=11),
                 title=dict(font=dict(color=PALETTE.text_secondary, size=12), standoff=10),
             ),
             yaxis=dict(
                 automargin=True,
                 gridcolor=DERIVED["grid_line"],
-                linecolor=PALETTE.border,
-                tickcolor=PALETTE.border,
-                zerolinecolor=DERIVED["grid_line"],
+                linecolor=DERIVED["hairline"],
+                tickcolor=DERIVED["hairline"],
+                zeroline=False,
                 tickfont=dict(color=PALETTE.text_secondary, size=11),
                 title=dict(font=dict(color=PALETTE.text_secondary, size=12), standoff=10),
             ),

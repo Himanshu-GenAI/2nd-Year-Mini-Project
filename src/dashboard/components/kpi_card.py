@@ -1,12 +1,41 @@
-"""KPI metric card component."""
+"""KPI metric strip and single metric card components."""
 
 from __future__ import annotations
 
 import html
+from typing import Any
 
 import streamlit as st
 
 from src.dashboard.theme import PALETTE
+
+
+def render_telemetry_strip(metrics: list[dict[str, Any]]) -> None:
+    """Render an Apple Stocks-style unified 4-metric strip separated by hairlines."""
+    if not metrics:
+        return
+    cells: list[str] = []
+    for item in metrics:
+        label = html.escape(str(item.get("label", "")))
+        value = html.escape(str(item.get("value", "")))
+        caption = html.escape(str(item.get("caption", "")))
+        val_color = str(item.get("value_color", PALETTE.text_primary))
+        cap_html = (
+            f'<div class="ember-caption ember-tabular" style="margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{caption}</div>'
+            if caption
+            else ""
+        )
+        cells.append(
+            f'<div class="ember-telemetry-cell">'
+            f'<div class="ember-eyebrow">{label}</div>'
+            f'<div class="ember-telemetry-value" style="color:{val_color};">{value}</div>'
+            f"{cap_html}"
+            f"</div>"
+        )
+    st.markdown(
+        f'<div class="ember-telemetry-strip">{"".join(cells)}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_kpi_card(
@@ -15,23 +44,16 @@ def render_kpi_card(
     caption: str = "",
     value_color: str = PALETTE.text_primary,
 ) -> None:
-    """Render a precision dark KPI card with tabular numerals."""
+    """Render a standalone dark KPI card with tabular numerals."""
     cap_html = (
         f'<div class="ember-caption ember-tabular" style="margin-top:6px;">{html.escape(caption)}</div>'
         if caption
         else ""
     )
     st.markdown(
-        f"""
-        <div class="ember-card" style="margin-bottom:0;height:100%;">
-          <div class="ember-caption" style="text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:8px;">
-            {html.escape(label)}
-          </div>
-          <div class="ember-tabular" style="font-size:1.75rem;line-height:2.1rem;font-weight:600;letter-spacing:-0.02em;color:{value_color};">
-            {html.escape(value)}
-          </div>
-          {cap_html}
-        </div>
-        """,
+        f'<div class="ember-card" style="margin-bottom:0;height:100%;">'
+        f'<div class="ember-eyebrow" style="margin-bottom:8px;">{html.escape(label)}</div>'
+        f'<div class="ember-tabular" style="font-size:1.75rem;line-height:2.1rem;font-weight:600;letter-spacing:-0.02em;color:{value_color};">'
+        f"{html.escape(value)}</div>{cap_html}</div>",
         unsafe_allow_html=True,
     )

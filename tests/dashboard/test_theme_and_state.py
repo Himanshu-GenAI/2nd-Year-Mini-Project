@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import streamlit as st
 
+from src.dashboard.components.kpi_card import render_telemetry_strip
 from src.dashboard.state import (
     DEFAULT_STATE,
     NAV_PAGE_NAMES,
@@ -76,3 +77,15 @@ def test_state_defaults_and_mutations():
 
     append_report_history({"title": "Briefing 1"})
     assert len(st.session_state["report_history"]) == 1
+
+
+def test_telemetry_strip_handles_empty_and_populated(monkeypatch):
+    rendered: list[str] = []
+    monkeypatch.setattr(st, "markdown", lambda body, **kwargs: rendered.append(body))
+    render_telemetry_strip([])
+    assert rendered == []
+
+    render_telemetry_strip([{"label": "Cells", "value": "1,167", "caption": "0.5° mesh"}])
+    assert len(rendered) == 1
+    assert "ember-telemetry-strip" in rendered[0]
+    assert "1,167" in rendered[0]
