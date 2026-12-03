@@ -16,7 +16,7 @@ from src.dashboard.theme import (
 
 
 def render_risk_band_distribution(df: pd.DataFrame, band_col: str = "risk_band", height: int = 260) -> None:
-    """Render risk band counts in fixed Low -> Extreme order."""
+    """Render risk band counts in fixed Low -> Extreme semantic colors."""
     appearance = get_appearance()
     tname = register_ember_plotly_template(appearance)
     meta_map = get_theme(appearance)["risk_band_meta"]
@@ -106,7 +106,7 @@ def render_timeseries_chart(
     height: int = 260,
     hover_fmt: str = ".3f",
 ) -> None:
-    """Render a clean single-series line chart with adaptive Light/Dark styling."""
+    """Render a clean single-series line chart with electric blue or semantic accent."""
     appearance = get_appearance()
     tname = register_ember_plotly_template(appearance)
     pal = get_theme(appearance)["palette"]
@@ -120,7 +120,7 @@ def render_timeseries_chart(
             y=df[y_col],
             mode="lines+markers",
             line=dict(color=color, width=2.4),
-            marker=dict(size=5.5, color=color),
+            marker=dict(size=5.5, color=pal.secondary_accent if line_color is None else color),
             hovertemplate=f"%{{x}}<br>{y_title}: %{{y:{hover_fmt}}}<extra></extra>",
         )
     )
@@ -163,7 +163,7 @@ def render_correlation_heatmap(corr_df: pd.DataFrame, height: int = 360) -> None
 
 
 def render_benchmark_comparison(df: pd.DataFrame, metric_col: str = "pr_auc", height: int = 300) -> None:
-    """Render horizontal comparison bar chart of real models & baselines."""
+    """Render horizontal comparison bar chart highlighting Model v1 in electric blue."""
     appearance = get_appearance()
     tname = register_ember_plotly_template(appearance)
     pal = get_theme(appearance)["palette"]
@@ -172,7 +172,7 @@ def render_benchmark_comparison(df: pd.DataFrame, metric_col: str = "pr_auc", he
 
     sorted_df = df.sort_values(metric_col, ascending=True)
     colors = [
-        pal.accent if "xgb_v1_G3_tuned" in str(m) or "model_v1" in str(m) else pal.text_secondary
+        pal.accent if "xgb_v1_G3_tuned" in str(m) or "model_v1" in str(m) else pal.text_muted
         for m in sorted_df["model"]
     ]
     max_val = float(sorted_df[metric_col].max()) if not sorted_df.empty else 1.0
@@ -208,7 +208,7 @@ def render_scatter_driver(
     y_title: str,
     height: int = 280,
 ) -> None:
-    """Render descriptive scatter/distribution plot with adaptive Light/Dark styling."""
+    """Render descriptive scatter/distribution plot with electric blue & cyan encoding."""
     appearance = get_appearance()
     tname = register_ember_plotly_template(appearance)
     th = get_theme(appearance)
@@ -221,7 +221,7 @@ def render_scatter_driver(
             x=df[x_col],
             y=df[y_col],
             mode="markers",
-            marker=dict(size=6, color=pal.accent, opacity=0.68, line=dict(width=0.5, color=th["grid_line"])),
+            marker=dict(size=6, color=pal.accent, opacity=0.68, line=dict(width=0.5, color=pal.secondary_accent)),
             hovertemplate=f"{x_title}: %{{x:.2f}}<br>{y_title}: %{{y:.2f}}<extra></extra>",
         )
     )

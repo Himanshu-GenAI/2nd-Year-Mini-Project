@@ -9,6 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.dashboard.data_access import load_cell_place_map
 from src.dashboard.state import get_appearance
 from src.dashboard.theme import (
     RISK_BAND_ORDER,
@@ -16,6 +17,14 @@ from src.dashboard.theme import (
     plotly_config,
     register_ember_plotly_template,
 )
+
+BASEMAP_CHOICES: dict[str, str] = {
+    "Auto (Theme)": "auto",
+    "CartoDB Positron (Light)": "carto-positron",
+    "CartoDB DarkMatter (Dark)": "carto-darkmatter",
+    "OpenStreetMap": "open-street-map",
+    "No-Basemap Canvas": "white-bg",
+}
 
 
 def _compute_auto_center_zoom(df: pd.DataFrame) -> tuple[float, float, float]:
@@ -31,6 +40,16 @@ def _compute_auto_center_zoom(df: pd.DataFrame) -> tuple[float, float, float]:
     return center_lat, center_lon, round(zoom, 2)
 
 
+def resolve_map_style(basemap_choice: str, appearance: str, offline_canvas: bool = False) -> str:
+    """Resolve Plotly MapLibre style name from basemap selector & active appearance."""
+    if offline_canvas:
+        return "white-bg"
+    code = BASEMAP_CHOICES.get(basemap_choice, "auto")
+    if code == "auto":
+        return get_theme(appearance)["map_style"]
+    return code
+
+
 def render_risk_map(
     df: pd.DataFrame,
     geojson: dict[str, Any],
@@ -41,6 +60,7 @@ def render_risk_map(
     height: int = 580,
     interactive: bool = True,
     offline_canvas: bool = False,
+    basemap_choice: str = "Auto (Theme)",
     key: str = "ember_risk_map",
 ) -> str | None:
     """Render polygon Choroplethmap colored by risk band or continuous audit value."""
@@ -54,6 +74,13 @@ def render_risk_map(
 
     work = df.copy()
     work["cell_id"] = work["cell_id"].astype(str)
+    place_map = load_cell_place_map()
+    if "place_name" not in work.columns:
+        work["place_name"] = work["cell_id"].map(place_map).fillna(work["cell_id"])
+    else:
+        work["place_name"] = work["place_name"].fillna(work["cell_id"].map(place_map)).fillna(work["cell_id"])
+    if "state" not in work.columns:
+        work["state"] = "India"
     center_lat, center_lon, zoom = _compute_auto_center_zoom(work)
 
     fig = go.Figure()
@@ -68,15 +95,13 @@ def render_risk_map(
             [3.0 / 3.0, pal.risk_extreme],
         ]
         custom = work[
-            [c for c in ["cell_id", "state", value_col, "risk_band", "kbdi"] if c in work.columns]
+            [c for c in ["place_name", "state", value_col, "risk_band", "kbdi"] if c in work.columns]
         ].copy()
         if "kbdi" not in custom.columns:
             custom["kbdi"] = "Not available"
-        if "state" not in custom.columns:
-            custom["state"] = "India"
-        custom_vals = custom[["cell_id", "state", value_col, "risk_band", "kbdi"]].values
+        custom_vals = custom[["place_name", "state", value_col, "risk_band", "kbdi"]].values
         hover_tmpl = (
-            "<b>Cell %{customdata[0]}</b> (%{customdata[1]})<br>"
+            "<b>%{customdata[0]}</b> (%{customdata[1]})<br>"
             "Est. Probability: %{customdata[2]:.1%}<br>"
             "Risk Band: %{customdata[3]}<br>"
             "KBDI: %{customdata[4]}<extra></extra>"
@@ -84,10 +109,10 @@ def render_risk_map(
         z_vals = work["_band_idx"]
         zmin, zmax = 0.0, 3.0
     else:
-        custom_vals = work[["cell_id", "state", value_col]].values
+        custom_vals = work[["place_name", "state", value_col]].values
         label = "Max Daily Tmax (°C)" if value_col == "max_daily_tmax" else value_col
         hover_tmpl = (
-            "<b>Cell %{customdata[0]}</b> (%{customdata[1]})<br>"
+            "<b>%{customdata[0]}</b> (%{customdata[1]})<br>"
             f"{label}: %{{customdata[2]:.1f}}<extra></extra>"
         )
         colorscale = th["sequential_scale"]
@@ -118,16 +143,17 @@ def render_risk_map(
         )
     )
 
-    # Highlight selected cell with glowing accent beacon
+    # Highlight selected cell with electric-blue & cyan beacon (keeps risk colors distinct)
     if selected_cell_id and selected_cell_id in set(work["cell_id"]):
         sel_row = work[work["cell_id"] == selected_cell_id].iloc[0]
+        sel_place = str(sel_row.get("place_name", selected_cell_id))
         fig.add_trace(
             go.Scattermap(
                 lat=[float(sel_row["lat_c"])],
                 lon=[float(sel_row["lon_c"])],
                 mode="markers",
-                marker=dict(size=14, color=pal.accent),
-                text=[f"Selected: {selected_cell_id}"],
+                marker=dict(size=15, color=pal.accent),
+                text=[f"Selected: {sel_place}"],
                 hoverinfo="text",
                 name="Selected Cell",
                 showlegend=False,
@@ -138,19 +164,23 @@ def render_risk_map(
     if detections_df is not None and not detections_df.empty:
         frp = pd.to_numeric(detections_df.get("frp", 10.0), errors="coerce").fillna(10.0).clip(lower=1.0)
         sizes = (6.0 + (frp / max(float(frp.max()), 1.0)) * 12.0).tolist()
+        det_custom = None
+        if "cell_id" in detections_df.columns:
+            det_places = detections_df["cell_id"].astype(str).map(place_map).fillna(detections_df["cell_id"].astype(str))
+            det_custom = pd.DataFrame({"place": det_places, "frp": detections_df["frp"]}).values
         fig.add_trace(
             go.Scattermap(
                 lat=detections_df["latitude"],
                 lon=detections_df["longitude"],
                 mode="markers",
-                marker=dict(size=sizes, color=pal.accent, opacity=0.88),
-                customdata=detections_df[["cell_id", "frp"]].values if "cell_id" in detections_df.columns else None,
-                hovertemplate="FIRMS Detection · Cell %{customdata[0]}<br>FRP: %{customdata[1]:.1f} MW<extra></extra>",
+                marker=dict(size=sizes, color=pal.risk_extreme, opacity=0.88),
+                customdata=det_custom,
+                hovertemplate="FIRMS Detection · %{customdata[0]}<br>FRP: %{customdata[1]:.1f} MW<extra></extra>",
                 name="FIRMS Detections",
             )
         )
 
-    map_style = "white-bg" if offline_canvas else th["map_style"]
+    map_style = resolve_map_style(basemap_choice, appearance, offline_canvas=offline_canvas)
     fig.update_layout(
         template=tname,
         height=height,
@@ -160,12 +190,11 @@ def render_risk_map(
             center=dict(lat=center_lat, lon=center_lon),
             zoom=zoom,
         ),
-        uirevision=f"{hover_mode}_{len(work)}_{offline_canvas}_{appearance}",
+        uirevision=f"{hover_mode}_{len(work)}_{map_style}_{appearance}",
     )
 
-    if offline_canvas:
+    if map_style == "white-bg":
         fig.update_layout(
-            map=dict(style="white-bg", center=dict(lat=center_lat, lon=center_lon), zoom=zoom),
             paper_bgcolor=pal.background,
             plot_bgcolor=pal.background,
         )
@@ -205,7 +234,7 @@ def render_risk_map(
     return None
 
 
-def render_risk_band_legend(counts: dict[str, int] | None = None) -> None:
+def render_risk_band_legend(counts: dict[str, int] | None = None, basemap_label: str | None = None) -> None:
     """Render an accessible floating Liquid Glass four-band legend."""
     appearance = get_appearance()
     th = get_theme(appearance)
@@ -214,14 +243,15 @@ def render_risk_band_legend(counts: dict[str, int] | None = None) -> None:
     items = []
     for band in RISK_BAND_ORDER:
         meta = meta_map[band]
+        txt_col = meta.get("text_color", meta["color"])
         cnt_str = f" · {counts.get(band, 0):,}" if counts is not None else ""
         items.append(
-            f'<span class="ember-chip" style="color:{meta["color"]};background:{meta["bg"]};border-color:{meta["border"]};">'
+            f'<span class="ember-chip" style="color:{txt_col};background:{meta["bg"]};border-color:{meta["border"]};">'
             f'{meta["icon"]} {band}{cnt_str} <span style="color:{pal.text_secondary};font-weight:400;">({meta["rule"]})</span></span>'
         )
     st.markdown(
         f'<div class="ember-glass-legend">{"".join(items)}</div>',
         unsafe_allow_html=True,
     )
-    basemap_name = "CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron"
-    st.caption(f"Basemap: {basemap_name} (OpenStreetMap contributors / CARTO). Color paired with band symbols.")
+    b_name = basemap_label or ("CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron")
+    st.caption(f"Basemap: {b_name} (OpenStreetMap contributors / CARTO). Color paired with band symbols.")

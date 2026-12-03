@@ -106,3 +106,53 @@ def test_appearance_switching_and_adaptive_css():
     assert DARK_PALETTE.background in dark_css
     assert "carto-darkmatter" == get_theme("dark")["map_style"]
     assert "carto-positron" == get_theme("light")["map_style"]
+
+
+def test_electric_blue_and_semantic_tokens():
+    assert LIGHT_PALETTE.background == "#F1F4F9"
+    assert LIGHT_PALETTE.accent == "#3478F6"
+    assert LIGHT_PALETTE.secondary_accent == "#55B8FF"
+    assert DARK_PALETTE.background == "#111827"
+    assert DARK_PALETTE.accent == "#65A5FF"
+    assert DARK_PALETTE.secondary_accent == "#69D1FF"
+    for pal in (LIGHT_PALETTE, DARK_PALETTE):
+        assert pal.risk_low == "#36B879"
+        assert pal.risk_moderate == "#E9B44C"
+        assert pal.risk_high == "#F28B45"
+        assert pal.risk_extreme == "#E45454"
+
+
+def test_map_basemap_resolution_and_state_filters():
+    from src.dashboard.components.map_view import BASEMAP_CHOICES, resolve_map_style
+
+    assert DEFAULT_STATE["prob_threshold"] == 0.0
+    assert DEFAULT_STATE["basemap_choice"] == "Auto (Theme)"
+    assert "OpenStreetMap" in BASEMAP_CHOICES
+    assert resolve_map_style("Auto (Theme)", "light") == "carto-positron"
+    assert resolve_map_style("Auto (Theme)", "dark") == "carto-darkmatter"
+    assert resolve_map_style("OpenStreetMap", "light") == "open-street-map"
+    assert resolve_map_style("No-Basemap Canvas", "dark") == "white-bg"
+
+
+def test_reports_pdf_export_bytes():
+    from src.dashboard.views.reports import markdown_to_pdf_bytes
+
+    pdf_bytes = markdown_to_pdf_bytes(
+        title="Briefing · 2024-05-15 (All India)",
+        markdown_body="# Executive Summary\n\nPrimary 0.5-degree cells monitored.\n\n## Drivers\n\n- Dryness Index",
+        metadata={"Date": "2024-05-15", "Horizon": "48h", "Audience": "Incident Commanders"},
+    )
+    assert pdf_bytes.startswith(b"%PDF-")
+    assert len(pdf_bytes) > 1024
+
+
+def test_real_place_names_lookup():
+    from src.dashboard.data_access import get_place_name, load_cell_place_map, load_grid_metadata
+
+    pmap = load_cell_place_map()
+    assert len(pmap) == 1167
+    assert pmap["r40c06"] == "Jaisalmer"
+    assert get_place_name("r40c06", state="Rajasthan", include_state=True) == "Jaisalmer, Rajasthan"
+    grid_df, _ = load_grid_metadata()
+    assert "place_name" in grid_df.columns
+    assert not grid_df["place_name"].isna().any()

@@ -1,4 +1,4 @@
-"""Centralized Streamlit session state schema, appearance persistence & cache helpers."""
+"""Centralized Streamlit session state, appearance detection/persistence & cache helpers."""
 
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ DEFAULT_STATE: dict[str, Any] = {
     "selected_cell_id": None,
     "region_filter": "All States",
     "band_filter": list(RISK_BAND_ORDER),
+    "prob_threshold": 0.0,
+    "basemap_choice": "Auto (Theme)",
     "report_history": [],
     "api_status": {
         "online": False,
@@ -39,23 +41,33 @@ DEFAULT_STATE: dict[str, Any] = {
 
 
 def init_state() -> None:
-    """Initialize all canonical session_state keys and sync persisted appearance."""
+    """Initialize all canonical session_state keys and detect/restore appearance."""
+    from src.dashboard.data_access import get_default_live_date
+
     for key, default_val in DEFAULT_STATE.items():
         if key not in st.session_state:
-            if isinstance(default_val, list):
+            if key == "selected_date":
+                st.session_state[key] = get_default_live_date()
+            elif isinstance(default_val, list):
                 st.session_state[key] = list(default_val)
             elif isinstance(default_val, dict):
                 st.session_state[key] = dict(default_val)
             else:
                 st.session_state[key] = default_val
 
-    # Restore persisted appearance from query params on fresh browser tabs
-    try:
-        qp_theme = st.query_params.get("theme")
-        if qp_theme in ("light", "dark") and "appearance_user_set" not in st.session_state:
-            st.session_state["appearance"] = qp_theme
-    except Exception:
-        pass
+    # Restore manual query-param choice if provided, else keep Light default (or OS system hint)
+    if not st.session_state.get("appearance_user_set"):
+        try:
+            qp_theme = st.query_params.get("theme")
+            if qp_theme in ("light", "dark"):
+                st.session_state["appearance"] = qp_theme
+                st.session_state["appearance_user_set"] = True
+            elif hasattr(st, "context") and hasattr(st.context, "theme"):
+                ctx_type = getattr(st.context.theme, "type", None)
+                if ctx_type == "dark":
+                    st.session_state["appearance"] = "dark"
+        except Exception:
+            pass
 
 
 def get_appearance() -> str:

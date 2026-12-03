@@ -1,4 +1,4 @@
-"""Accessible risk severity chip combining symbol, text label, and adaptive color."""
+"""Accessible risk severity chip combining symbol, text label, and semantic color."""
 
 from __future__ import annotations
 
@@ -11,14 +11,15 @@ from src.dashboard.theme import RiskBand, get_theme
 
 
 def risk_chip_html(band: RiskBand, probability: float | None = None) -> str:
-    """Return HTML pill chip for a risk band (never conveys risk by color alone)."""
+    """Return HTML pill chip for a risk band (semantic risk colors, never blue)."""
     meta_map = get_theme(get_appearance())["risk_band_meta"]
     meta = meta_map.get(band, meta_map["Low"])
     pct = f" · {probability:.1%}" if probability is not None else ""
     text = f"{meta['icon']} {band}{pct}"
+    txt_col = meta.get("text_color", meta["color"])
     return (
         f'<span class="ember-chip" style="'
-        f"color:{meta['color']};"
+        f"color:{txt_col};"
         f"background:{meta['bg']};"
         f"border-color:{meta['border']};"
         f'">{html.escape(text)}</span>'

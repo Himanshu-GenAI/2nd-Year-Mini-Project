@@ -16,7 +16,11 @@ from src.dashboard.components.charts import (
 from src.dashboard.components.empty_state import render_empty_state
 from src.dashboard.components.error_state import render_error_state
 from src.dashboard.components.kpi_card import render_telemetry_strip
-from src.dashboard.components.map_view import render_risk_band_legend, render_risk_map
+from src.dashboard.components.map_view import (
+    render_risk_band_legend,
+    render_risk_map,
+    resolve_map_style,
+)
 from src.dashboard.components.risk_chip import risk_chip_html
 from src.dashboard.components.section_header import render_page_header, render_section_header
 from src.dashboard.components.status_badge import render_simulated_weather_banner
@@ -73,10 +77,10 @@ def render() -> None:
     test_lock: dict = model_art.get("test_lock", {})
 
     render_page_header(
-        title="Wildfire Intelligence",
+        title="Wildfire Intelligence Overview",
         description=f"Regional context: {region} · 0.5-degree India monitoring mesh · Freshness: {forecast['freshness_date']}",
         as_of_date=date_str,
-        data_source="Model v1 Parquet" if data_avail else "Audit Artifacts (Parquets Absent)",
+        data_source=forecast["data_source"] if data_avail else "Audit Artifacts (Parquets Absent)",
         horizon=horizon,
     )
 
@@ -97,11 +101,28 @@ def render() -> None:
     if not grid_df.empty and "max_daily_tmax" in grid_df.columns:
         hot = grid_df.sort_values("max_daily_tmax", ascending=False).iloc[0]
         hot_cell_str = f"{float(hot['max_daily_tmax']):.1f} °C"
-        hot_cap = f"{hot['cell_id']} ({hot['lat_c']:.2f}°N, {hot['lon_c']:.2f}°E)"
+        hot_place = str(hot.get("place_name", hot["cell_id"]))
+        hot_cap = f"{hot_place}, {hot.get('state', 'India')} ({hot['lat_c']:.2f}°N, {hot['lon_c']:.2f}°E)"
 
     if data_avail and not pred_df.empty:
         high_ext = pred_df[pred_df["risk_band"].isin(["High", "Extreme"])]
         mean_risk = float(pred_df["score"].mean())
+        if "kbdi" in pred_df.columns and pred_df["kbdi"].notna().any():
+            pk = pred_df.sort_values("kbdi", ascending=False).iloc[0]
+            pk_place = str(pk.get("place_name", pk["cell_id"]))
+            fourth_card = {
+                "label": "Peak KBDI",
+                "value": f"{float(pk['kbdi']):.0f}",
+                "caption": f"{pk_place}, {pk.get('state', 'India')} ({pk['lat_c']:.2f}°N, {pk['lon_c']:.2f}°E)",
+                "value_color": pal.accent_text,
+            }
+        else:
+            fourth_card = {
+                "label": "Peak Audit Tmax",
+                "value": hot_cell_str,
+                "caption": hot_cap,
+                "value_color": pal.accent_text,
+            }
         strip_metrics = [
             {
                 "label": "Monitored Grid Cells",
@@ -121,12 +142,7 @@ def render() -> None:
                 "caption": f"Calibrated probability · {horizon}",
                 "value_color": pal.risk_high,
             },
-            {
-                "label": "Peak Audit Tmax",
-                "value": hot_cell_str,
-                "caption": hot_cap,
-                "value_color": pal.accent_text,
-            },
+            fourth_card,
         ]
     else:
         strip_metrics = [
@@ -158,8 +174,17 @@ def render() -> None:
 
     render_telemetry_strip(strip_metrics)
 
-    # Centerpiece Map (~65%) + Floating Liquid Glass Intelligence Inspector (~35%)
-    hero_map, hero_rail = st.columns([1.85, 1.0], gap="large")
+    # Centerpiece Map (68%) + Elevated Liquid Glass Intelligence Inspector (32%)
+    basemap_choice = str(st.session_state.get("basemap_choice", "Auto (Theme)"))
+    style_code = resolve_map_style(basemap_choice, appearance)
+    _style_labels = {
+        "carto-positron": "CartoDB Positron",
+        "carto-darkmatter": "CartoDB DarkMatter",
+        "open-street-map": "OpenStreetMap",
+        "white-bg": "No-Basemap Canvas",
+    }
+    basemap_label = _style_labels.get(style_code, basemap_choice)
+    hero_map, hero_rail = st.columns([2.12, 1.0], gap="large")
 
     with hero_map:
         if data_avail and not pred_df.empty:
@@ -174,16 +199,20 @@ def render() -> None:
                 hover_mode="risk",
                 detections_df=firms["detections_day"] if not firms["detections_day"].empty else None,
                 selected_cell_id=st.session_state.get("selected_cell_id"),
+                basemap_choice=basemap_choice,
                 height=590,
                 interactive=False,
                 key="overview_compact_map",
             )
             counts = pred_df["risk_band"].value_counts().to_dict()
-            render_risk_band_legend({b: int(counts.get(b, 0)) for b in RISK_BAND_ORDER})
+            render_risk_band_legend(
+                {b: int(counts.get(b, 0)) for b in RISK_BAND_ORDER},
+                basemap_label=basemap_label,
+            )
         elif not grid_df.empty and "max_daily_tmax" in grid_df.columns:
             render_section_header(
                 "India 0.5° Monitoring Mesh — Audit Peak Tmax",
-                f"Peak daily 2m temperature (°C) across {len(grid_df):,} validated India cells.",
+                f"Peak daily 2m temperature (°C) across {len(grid_df):,} validated India cells (audit Tmax, not forecast risk).",
             )
             render_risk_map(
                 grid_df,
@@ -191,16 +220,18 @@ def render() -> None:
                 value_col="max_daily_tmax",
                 hover_mode="audit_tmax",
                 selected_cell_id=st.session_state.get("selected_cell_id"),
+                basemap_choice=basemap_choice,
                 height=590,
                 interactive=False,
                 key="overview_audit_map",
             )
-            basemap_name = "CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron"
             st.markdown(
                 f'<div class="ember-glass-legend">'
-                f'<span class="ember-caption">Basemap: {basemap_name}</span>'
+                f'<span class="ember-caption">Basemap: {html.escape(basemap_label)}</span>'
                 f'<span class="ember-caption">·</span>'
                 f'<span class="ember-caption">Layer: 2014–2025 Open-Meteo Archive Peak Tmax (°C)</span>'
+                f'<span class="ember-caption">·</span>'
+                f'<span class="ember-caption">Use 02. Geospatial Intelligence for live cell predictions</span>'
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -237,24 +268,26 @@ def render() -> None:
         rows_html: list[str] = []
         if data_avail and not pred_df.empty:
             rail_title = "Highest-Risk Locations"
-            rail_sub = "Calibrated top cells with frozen tier badges."
+            rail_sub = "Calibrated top locations with frozen tier badges."
             top_n = pred_df.sort_values("score", ascending=False).head(7)
             for row in top_n.itertuples(index=False):
                 chip = risk_chip_html(row.risk_band, float(row.score))
+                pname = str(getattr(row, "place_name", row.cell_id))
                 rows_html.append(
                     f'<div class="ember-watchlist-row">'
-                    f'<div><div class="ember-mono" style="font-weight:600;color:{pal.text_primary};">{html.escape(str(row.cell_id))}</div>'
+                    f'<div><div style="font-weight:600;color:{pal.text_primary};">{html.escape(pname)}</div>'
                     f'<div class="ember-caption">{html.escape(str(getattr(row, "state", "India")))} · {row.lat_c:.2f}°N, {row.lon_c:.2f}°E</div></div>'
                     f"<div>{chip}</div></div>"
                 )
         elif not grid_df.empty and "max_daily_tmax" in grid_df.columns:
             rail_title = "Highest-Risk Thermal Hotspots"
-            rail_sub = "Top audit max Tmax cells (forecast parquet absent)."
+            rail_sub = "Top audit max Tmax locations (forecast parquet absent)."
             top_hot = grid_df.sort_values("max_daily_tmax", ascending=False).head(7)
             for row in top_hot.itertuples(index=False):
+                pname = str(getattr(row, "place_name", row.cell_id))
                 rows_html.append(
                     f'<div class="ember-watchlist-row">'
-                    f'<div><div class="ember-mono" style="font-weight:600;color:{pal.text_primary};">{html.escape(str(row.cell_id))}</div>'
+                    f'<div><div style="font-weight:600;color:{pal.text_primary};">{html.escape(pname)}</div>'
                     f'<div class="ember-caption">{html.escape(str(getattr(row, "state", "India")))} · {row.lat_c:.2f}°N, {row.lon_c:.2f}°E</div></div>'
                     f'<div class="ember-mono" style="font-weight:600;color:{pal.accent_text};">{float(row.max_daily_tmax):.1f} °C</div></div>'
                 )
@@ -262,15 +295,26 @@ def render() -> None:
             rail_title = "Highest-Risk Locations"
             rail_sub = "Grid metadata unavailable."
 
-        env_summary = (
-            f"Top global SHAP driver: {top_driver} · "
-            f"Mean cell peak Tmax: {grid_df['max_daily_tmax'].mean():.1f} °C (Open-Meteo archive)"
-            if (not grid_df.empty and "max_daily_tmax" in grid_df.columns)
-            else f"Top global SHAP driver: {top_driver}"
+        if data_avail and not pred_df.empty and {"temp_max_c", "kbdi"}.issubset(pred_df.columns):
+            env_summary = (
+                f"Mean live Tmax: {pred_df['temp_max_c'].mean():.1f} °C · "
+                f"Mean KBDI: {pred_df['kbdi'].mean():.0f} (Open-Meteo + FIRMS)"
+            )
+        elif not grid_df.empty and "max_daily_tmax" in grid_df.columns:
+            env_summary = (
+                f"Top global SHAP driver: {top_driver} · "
+                f"Mean cell peak Tmax: {grid_df['max_daily_tmax'].mean():.1f} °C (Open-Meteo archive)"
+            )
+        else:
+            env_summary = f"Top global SHAP driver: {top_driver}"
+
+        prov_summary = (
+            f"{forecast['data_source']} · Model v1 lock {lock_date} · "
+            f"Freshness: {forecast['freshness_date']}"
         )
 
         st.markdown(
-            f'<div class="ember-glass-panel">'
+            f'<div class="ember-glass-panel ember-glass-elevated">'
             f'<div class="ember-eyebrow" style="margin-bottom:6px;">Situational Brief</div>'
             f'<div class="ember-summary-lead">{html.escape(brief_text)}</div>'
             f'<div class="ember-headline" style="margin-bottom:2px;">{html.escape(rail_title)}</div>'
@@ -279,6 +323,10 @@ def render() -> None:
             f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid {th["hairline"]};">'
             f'<div class="ember-eyebrow" style="margin-bottom:4px;">Environmental Conditions</div>'
             f'<div class="ember-caption">{html.escape(env_summary)}</div>'
+            f"</div>"
+            f'<div style="margin-top:10px;padding-top:10px;border-top:1px solid {th["hairline"]};">'
+            f'<div class="ember-eyebrow" style="margin-bottom:4px;">Data Provenance</div>'
+            f'<div class="ember-caption ember-tabular">{html.escape(prov_summary)}</div>'
             f"</div>"
             f"</div>",
             unsafe_allow_html=True,

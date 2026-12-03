@@ -31,21 +31,23 @@ from src.dashboard.styles import build_ember_css  # noqa: E402
 from src.dashboard.theme import get_theme  # noqa: E402
 
 
-def _ember_logo_svg(accent_color: str) -> str:
-    """Return custom crisp flame vector logo parameterized by active accent token."""
+def _ember_logo_svg(primary_blue: str, cool_cyan: str) -> str:
+    """Return custom EMBER spatial emblem rendered in electric blue and cool cyan."""
     return (
-        f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'
-        f'<path d="M12.5 2C12.5 2 18 7.1 18 12.6C18 16.7 15.1 20.1 11.2 21C11.9 19.6 12.2 18.2 11.8 16.9C11.3 15.4 10 14.3 10 14.3C10 14.3 9.2 15.8 8.3 16.5C7.1 15.4 6.5 13.8 6.5 12.1C6.5 8.5 9.3 5.2 12.5 2Z" fill="{accent_color}"/>'
+        f'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'
+        f'<circle cx="12" cy="12" r="10.2" stroke="{primary_blue}" stroke-width="1.4" stroke-opacity="0.35"/>'
+        f'<path d="M12.4 3.4C12.4 3.4 17.2 7.8 17.2 12.6C17.2 16.0 14.7 18.8 11.4 19.6C12.0 18.4 12.2 17.2 11.9 16.1C11.4 14.8 10.3 13.8 10.3 13.8C10.3 13.8 9.6 15.1 8.8 15.7C7.8 14.7 7.2 13.4 7.2 12.0C7.2 8.9 9.7 6.1 12.4 3.4Z" fill="{primary_blue}"/>'
+        f'<circle cx="12" cy="14.5" r="2.1" fill="{cool_cyan}"/>'
         f"</svg>"
     )
 
 
 def main() -> None:
-    """Configure EMBER Liquid Glass shell, multipage navigation, sidebar & active view."""
+    """Configure EMBER Bold Liquid Glass shell, multipage navigation, sidebar & active view."""
     st.set_page_config(
         page_title="EMBER — Wildfire Intelligence",
         layout="wide",
-        initial_sidebar_state="auto",
+        initial_sidebar_state="expanded",
     )
     init_state()
     appearance = get_appearance()
@@ -79,15 +81,15 @@ def main() -> None:
     with st.sidebar:
         st.markdown(
             f'<div style="padding:2px 4px 14px 4px;border-bottom:1px solid {th["hairline"]};margin-bottom:12px;">'
-            f'<div style="display:flex;align-items:center;gap:9px;">{_ember_logo_svg(pal.accent)}'
-            f'<span style="font-size:1.1rem;font-weight:700;letter-spacing:0.06em;color:{pal.text_primary};">EMBER</span></div>'
-            f'<div class="ember-caption" style="margin-top:4px;font-size:0.74rem;letter-spacing:0.02em;">WILDFIRE INTELLIGENCE</div>'
+            f'<div style="display:flex;align-items:center;gap:9px;">{_ember_logo_svg(pal.accent, pal.secondary_accent)}'
+            f'<span style="font-size:1.12rem;font-weight:700;letter-spacing:0.06em;color:{pal.text_primary};">EMBER</span></div>'
+            f'<div class="ember-caption" style="margin-top:4px;font-size:0.72rem;letter-spacing:0.06em;font-weight:600;color:{pal.text_secondary};">WILDFIRE INTELLIGENCE</div>'
             f"</div>",
             unsafe_allow_html=True,
         )
 
         st.markdown(
-            '<div class="ember-eyebrow" style="padding:0 8px 6px 8px;">Workspace</div>',
+            '<div class="ember-eyebrow" style="padding:0 8px 6px 8px;">Navigation</div>',
             unsafe_allow_html=True,
         )
 
@@ -152,7 +154,7 @@ def main() -> None:
             "Forecast Date",
             value=st.session_state["selected_date"],
             min_value=date(2015, 1, 3),
-            max_value=date(2025, 12, 29),
+            max_value=date(2026, 12, 31),
             key="sidebar_date_input",
         )
         st.session_state["selected_date"] = selected_dt
@@ -177,10 +179,10 @@ def main() -> None:
         freshness = str(forecast_probe.get("freshness_date", "Not available"))
 
         st.markdown(
-            f'<div style="margin-top:16px;padding:12px 6px 0 6px;border-top:1px solid {th["hairline"]};">'
+            f'<div style="margin-top:14px;padding:12px 6px 0 6px;border-top:1px solid {th["hairline"]};">'
             f'<div style="margin-bottom:6px;">{status_badge_html(api_status["status_text"], online=api_status["online"])}</div>'
-            f'<div class="ember-caption ember-mono" style="font-size:0.72rem;">Model: {html.escape(frozen_version)}</div>'
-            f'<div class="ember-caption ember-mono" style="font-size:0.72rem;margin-top:2px;">Freshness: {html.escape(freshness)}</div>'
+            f'<div class="ember-caption ember-mono" style="font-size:0.72rem;">Freshness: {html.escape(freshness)}</div>'
+            f'<div class="ember-caption ember-mono" style="font-size:0.72rem;margin-top:2px;">Model: {html.escape(frozen_version)}</div>'
             f"</div>",
             unsafe_allow_html=True,
         )

@@ -1,9 +1,8 @@
-"""EMBER adaptive Light/Dark Liquid Glass CSS design system.
+"""EMBER adaptive Light/Dark Bold Liquid Glass CSS design system.
 
-All colors and translucencies come strictly from src/dashboard/theme.py tokens.
-Implements Apple's two-layer discipline: Liquid Glass on the floating functional
-layer (sidebar, toolbars, telemetry strip, inspector, floating map controls) and
-crisp high-contrast surfaces on the content layer.
+Implements a 3-level Liquid Glass hierarchy (Ambient, Primary, Elevated) with
+electric blue and cool cyan spatial illumination, backdrop-filter blur + saturation,
+solid-color fallbacks, and responsive rules across 1920/1440/1366/1024/768px.
 """
 
 from __future__ import annotations
@@ -55,7 +54,7 @@ _NAV_MASKS = {
 
 
 def build_ember_css(appearance: str = "light") -> str:
-    """Return adaptive Light/Dark Liquid Glass stylesheet parameterized by theme.py."""
+    """Return complete 3-level Bold Liquid Glass CSS parameterized strictly by theme.py."""
     th = get_theme(appearance)
     pal: Palette = th["palette"]
 
@@ -78,7 +77,7 @@ def build_ember_css(appearance: str = "light") -> str:
   -webkit-mask-position: center;
   mask-position: center;
   opacity: 0.78;
-  transition: opacity 150ms ease-out;
+  transition: opacity 160ms ease-out, background-color 160ms ease-out;
 }}
 .st-key-sidebar_nav_{idx} button[kind="primary"]::before {{
   background-color: {pal.accent} !important;
@@ -91,86 +90,124 @@ def build_ember_css(appearance: str = "light") -> str:
 <style>
 :root {{
   --ember-bg: {pal.background};
-  --ember-sidebar: {th['glass_sidebar']};
-  --ember-surface: {pal.surface};
-  --ember-glass: {th['glass_elevated']};
-  --ember-border: {pal.border};
+  --ember-glass-ambient: {th['glass_ambient']};
+  --ember-glass-primary: {th['glass_primary']};
+  --ember-glass-elevated: {th['glass_elevated']};
+  --ember-glass-border: {th['glass_border']};
   --ember-hairline: {th['hairline']};
   --ember-text: {pal.text_primary};
   --ember-text-sec: {pal.text_secondary};
+  --ember-text-muted: {pal.text_muted};
   --ember-accent: {pal.accent};
-  --ember-accent-text: {pal.accent_text};
+  --ember-cyan: {pal.secondary_accent};
+  --ember-glow: {th['accent_glow']};
   color-scheme: {th['mode']};
 }}
 
-/* Global Canvas Layer (warm Light off-white or deep graphite Dark) */
+/* Global Spatial Canvas with multi-point electric-blue & cool-cyan ambient depth for glass refraction */
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
   background-color: {pal.background} !important;
-  background-image: radial-gradient(ellipse 75% 45% at 82% -8%, {th['ambient_glow']}, {th['transparent']}) !important;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 86% -6%, {th['accent_glow']}, {th['transparent']}),
+    radial-gradient(ellipse 56% 42% at 12% 14%, {th['cyan_glow']}, {th['transparent']}),
+    radial-gradient(ellipse 52% 44% at 76% 62%, {th['cyan_glow']}, {th['transparent']}),
+    radial-gradient(ellipse 58% 42% at 24% 92%, {th['accent_glow']}, {th['transparent']}) !important;
+  background-attachment: fixed !important;
   color: {pal.text_primary} !important;
   font-family: {FONT_STACK} !important;
   font-size: 15px;
-  line-height: 1.48;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   transition: background-color 220ms ease-out, color 220ms ease-out;
 }}
 
-/* Transparent Streamlit top chrome preserving mobile drawer toggle */
+/* Hide Streamlit top bar chrome cleanly while keeping drawer toggle accessible */
 [data-testid="stHeader"] {{
   background: transparent !important;
   border-bottom: none !important;
   height: 2.25rem !important;
 }}
 
-[data-testid="stToolbar"],
+[data-testid="stToolbar"] {{
+  background: transparent !important;
+  right: 0.75rem !important;
+}}
+
+[data-testid="stToolbarActions"],
+[data-testid="stAppDeployButton"],
 [data-testid="stDeployButton"],
+[data-testid="stMainMenu"],
 [data-testid="stDecoration"],
 #MainMenu,
 footer {{
   display: none !important;
 }}
 
-/* Full-width fluid desktop layout */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"] button {{
+  color: {pal.text_primary} !important;
+  background-color: {th['glass_elevated']} !important;
+  border: 1px solid {th['glass_border']} !important;
+  border-radius: 10px !important;
+  box-shadow: {th['glass_shadow']} !important;
+}}
+
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapseButton"] button svg {{
+  color: {pal.text_primary} !important;
+  fill: currentColor !important;
+}}
+
+/* Full-width desktop layout (no narrow centered box) */
 [data-testid="stMainBlockContainer"] {{
   max-width: none !important;
   width: 100% !important;
   padding: 0.75rem 2.25rem 3rem 2.25rem !important;
 }}
 
-/* Liquid Glass Floating Sidebar (~252px desktop) */
+/* LEVEL 2 / LEVEL 3 Floating Translucent Sidebar (~256px) */
 [data-testid="stSidebar"] {{
   background-color: {th['glass_sidebar']} !important;
-  backdrop-filter: blur(24px) saturate(1.45) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.45) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
   border-right: 1px solid {th['glass_border']} !important;
   box-shadow: inset -1px 0 0 {th['hairline']}, {th['glass_shadow']} !important;
 }}
 
 @media (min-width: 901px) {{
-  [data-testid="stSidebar"] {{
-    min-width: 252px !important;
-    max-width: 252px !important;
+  [data-testid="stSidebar"]:not([data-collapsed="true"]):not([aria-expanded="false"]) {{
+    min-width: 256px !important;
+    max-width: 256px !important;
   }}
 }}
 
+[data-testid="stSidebar"][data-collapsed="true"],
+[data-testid="stSidebar"][aria-expanded="false"] {{
+  min-width: 0 !important;
+  max-width: 0 !important;
+  width: 0 !important;
+  border-right: none !important;
+  box-shadow: none !important;
+}}
+
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-  padding: 1.15rem 0.85rem 1.25rem 0.85rem !important;
+  padding: 1.1rem 0.9rem 1.25rem 0.9rem !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stSidebarNav"] {{
   display: none !important;
 }}
 
-/* Source-list navigation items */
+/* Navigation rows with soft electric-blue illumination */
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button {{
   width: 100%;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
   min-height: 40px !important;
-  padding: 0.45rem 0.72rem !important;
-  margin-bottom: 2px !important;
-  border-radius: 10px !important;
+  padding: 0.45rem 0.75rem !important;
+  margin-bottom: 3px !important;
+  border-radius: 11px !important;
   border: 1px solid transparent !important;
   background-color: transparent !important;
   color: {pal.text_secondary} !important;
@@ -178,7 +215,7 @@ footer {{
   font-size: 0.885rem !important;
   text-align: left !important;
   box-shadow: none !important;
-  transition: background-color 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
+  transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 180ms ease-out, transform 160ms ease-out;
 }}
 
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button:hover {{
@@ -190,29 +227,32 @@ footer {{
   background-color: {th['glass_elevated']} !important;
   color: {pal.text_primary} !important;
   border: 1px solid {th['glass_border']} !important;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, 0 2px 8px {th['hairline']} !important;
+  box-shadow:
+    inset 0 1px 0 {th['glass_specular']},
+    inset 3px 0 0 {pal.accent},
+    0 4px 16px {th['accent_glow']} !important;
   font-weight: 600 !important;
 }}
 
 {nav_icon_rules}
 
-/* Appearance segmented buttons in sidebar */
+/* Appearance switcher segmented controls */
 [data-testid="stSidebar"] [class*="st-key-appearance_btn_"] button {{
   min-height: 34px !important;
   padding: 0.25rem 0.5rem !important;
-  border-radius: 8px !important;
+  border-radius: 9px !important;
   font-size: 0.8rem !important;
   font-weight: 500 !important;
   border: 1px solid {th['hairline']} !important;
-  background-color: transparent !important;
+  background-color: {th['glass_ambient']} !important;
   color: {pal.text_secondary} !important;
 }}
 
 [data-testid="stSidebar"] [class*="st-key-appearance_btn_"] button[kind="primary"] {{
   background-color: {th['glass_elevated']} !important;
-  color: {pal.text_primary} !important;
-  border-color: {th['glass_border']} !important;
-  box-shadow: 0 1px 4px {th['hairline']} !important;
+  color: {pal.accent_text} !important;
+  border-color: {pal.accent} !important;
+  box-shadow: 0 2px 10px {th['accent_glow']} !important;
   font-weight: 600 !important;
 }}
 
@@ -221,34 +261,51 @@ footer {{
 .stDownloadButton > button {{
   min-height: 40px !important;
   border-radius: 10px !important;
-  border: 1px solid {th['hairline']} !important;
+  border: 1px solid {th['glass_border']} !important;
   background-color: {th['glass_elevated']} !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   color: {pal.text_primary} !important;
   font-weight: 500 !important;
   font-size: 0.875rem !important;
-  box-shadow: 0 1px 2px {th['hairline_soft']} !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, 0 2px 8px {th['hairline_soft']} !important;
   transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out, box-shadow 160ms ease-out;
 }}
 
 .stButton > button:hover,
 .stDownloadButton > button:hover {{
   background-color: {th['active_overlay']} !important;
-  border-color: {pal.border} !important;
+  border-color: {pal.accent} !important;
   transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, 0 4px 14px {th['accent_glow']} !important;
 }}
 
+.stButton > button:active,
+.stDownloadButton > button:active {{
+  transform: translateY(0px) scale(0.99);
+}}
+
+[data-testid="stMain"] .stButton > button[kind="primary"],
+[data-testid="stMain"] .stDownloadButton > button[kind="primary"],
 .stButton > button[kind="primary"]:not([data-testid="stSidebar"] *),
 .stDownloadButton > button[kind="primary"] {{
-  background-color: {pal.accent} !important;
+  background: {th['button_primary_bg']} !important;
   border-color: {pal.accent} !important;
   color: {th['button_primary_fg']} !important;
   font-weight: 600 !important;
-  box-shadow: 0 4px 14px {th['focus_ring']} !important;
+  box-shadow: 0 6px 18px {th['accent_glow']} !important;
+}}
+
+[data-testid="stMain"] .stButton > button[kind="primary"] p,
+[data-testid="stMain"] .stButton > button[kind="primary"] span,
+[data-testid="stMain"] .stDownloadButton > button[kind="primary"] p,
+[data-testid="stMain"] .stDownloadButton > button[kind="primary"] span {{
+  color: {th['button_primary_fg']} !important;
 }}
 
 [data-testid="stSidebar"] .st-key-sidebar_refresh_btn button {{
   min-height: 36px !important;
-  background-color: transparent !important;
+  background-color: {th['glass_ambient']} !important;
   border: 1px solid {th['hairline']} !important;
   color: {pal.text_secondary} !important;
   font-size: 0.82rem !important;
@@ -261,7 +318,7 @@ footer {{
   transform: none;
 }}
 
-/* Focus accessibility rings */
+/* Accessibility Focus Rings */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -272,7 +329,7 @@ select:focus-visible,
   outline-offset: 1px !important;
 }}
 
-/* Theme-consistent Markdown, Labels, Captions across Light & Dark */
+/* Adaptive Typography & Widget Text Colors */
 [data-testid="stMain"] p,
 [data-testid="stMain"] li,
 [data-testid="stMain"] h1,
@@ -292,7 +349,7 @@ select:focus-visible,
   color: {pal.text_secondary} !important;
 }}
 
-/* Theme-consistent Inputs, Selectboxes, DateInput, Popovers, Steppers, Checkboxes */
+/* Adaptive Theme Inputs, Selectboxes, Sliders, DateInputs, Popovers, Checkboxes */
 [data-testid="stSelectbox"] > div > div,
 [data-testid="stMultiSelect"] > div > div,
 [data-testid="stDateInputField"],
@@ -306,7 +363,7 @@ select:focus-visible,
 [data-testid="stDateInput"] input,
 [data-testid="stNumberInput"] input,
 [data-testid="stTextInput"] input {{
-  background-color: {pal.surface_elevated} !important;
+  background-color: {th['glass_elevated']} !important;
   border-color: {th['hairline']} !important;
   color: {pal.text_primary} !important;
   -webkit-text-fill-color: {pal.text_primary} !important;
@@ -341,17 +398,13 @@ input:disabled,
 [data-testid="stNumberInput"] button,
 [data-testid="stNumberInputStepDown"],
 [data-testid="stNumberInputStepUp"] {{
-  background-color: {pal.surface} !important;
+  background-color: {th['glass_primary']} !important;
   border-left: 1px solid {th['hairline']} !important;
   color: {pal.text_primary} !important;
 }}
 
-[data-testid="stNumberInput"] button:hover {{
-  background-color: {th['hover_overlay']} !important;
-}}
-
 [data-testid="stCheckbox"] label > span:first-child {{
-  background-color: {pal.surface_elevated} !important;
+  background-color: {th['glass_elevated']} !important;
   border-color: {pal.border} !important;
 }}
 
@@ -366,10 +419,12 @@ input:disabled,
 [role="listbox"],
 [data-baseweb="calendar"] {{
   background-color: {pal.surface_elevated} !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
   color: {pal.text_primary} !important;
-  border: 1px solid {th['hairline']} !important;
+  border: 1px solid {th['glass_border']} !important;
   border-radius: 12px !important;
-  box-shadow: {th['glass_shadow']} !important;
+  box-shadow: {th['elevated_shadow']} !important;
 }}
 
 [role="option"] {{
@@ -394,42 +449,91 @@ input:disabled,
   font-weight: 600 !important;
 }}
 
-/* Liquid Glass Container overrides (used selectively for floating Inspector / Archive panes) */
+/* LEVEL 2 / LEVEL 3 Floating Glass Streamlit Containers */
 [data-testid="stVerticalBlockBorderWrapper"] {{
-  background-color: {th['glass_surface']} !important;
-  backdrop-filter: blur(22px) saturate(1.4) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+  background-color: {th['glass_primary']} !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
   border: 1px solid {th['glass_border']} !important;
-  border-radius: 16px !important;
+  border-radius: 18px !important;
   box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']} !important;
-  padding: 0.65rem 0.85rem !important;
+  padding: 0.7rem 0.9rem !important;
+  transition: box-shadow 200ms ease-out;
 }}
 
-/* Tabs */
+.st-key-geo_inspector_glass [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-geo_filter_toolbar [data-testid="stVerticalBlockBorderWrapper"] {{
+  background-color: {th['glass_elevated']} !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['elevated_shadow']} !important;
+}}
+
+/* Segmented Frosted Liquid Glass Tabs */
 [data-baseweb="tab-list"] {{
-  gap: 1.15rem;
-  border-bottom: 1px solid {th['hairline']};
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  padding: 4px !important;
+  margin-bottom: 10px !important;
+  background-color: {th['glass_ambient']} !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid {th['glass_border']} !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']} !important;
 }}
 
 [data-baseweb="tab"] {{
-  min-height: 40px;
+  min-height: 36px !important;
+  padding: 0.3rem 0.85rem !important;
+  border-radius: 9px !important;
   color: {pal.text_secondary} !important;
   font-weight: 500;
-  font-size: 0.875rem !important;
+  font-size: 0.855rem !important;
   background: transparent !important;
+  border-bottom: none !important;
+  transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out;
 }}
 
 [data-baseweb="tab"][aria-selected="true"] {{
-  color: {pal.text_primary} !important;
-  border-bottom-color: {pal.accent} !important;
+  background-color: {th['glass_elevated']} !important;
+  color: {pal.accent_text} !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, 0 2px 10px {th['accent_glow']} !important;
   font-weight: 600 !important;
 }}
 
-/* Expanders & JSON / Code blocks across Light & Dark */
+[data-baseweb="tab-highlight"] {{
+  display: none !important;
+}}
+
+/* Frosted Liquid Glass Frame for standalone Plotly Charts & Maps (no nested double-glass inside containers) */
+[data-testid="stPlotlyChart"] {{
+  background-color: {th['glass_primary']};
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid {th['glass_border']};
+  border-radius: 18px;
+  padding: 10px 10px 4px 10px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  overflow: hidden;
+}}
+
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stPlotlyChart"] {{
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}}
+
+/* Expanders & JSON / Code blocks */
 [data-testid="stExpander"],
 [data-testid="stExpander"] details,
 [data-testid="stExpanderDetails"] {{
-  background-color: {pal.surface} !important;
+  background-color: {th['glass_ambient']} !important;
   border-color: {th['hairline']} !important;
   color: {pal.text_primary} !important;
   border-radius: 12px !important;
@@ -437,7 +541,7 @@ input:disabled,
 
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary:hover {{
-  background-color: {pal.surface} !important;
+  background-color: {th['glass_ambient']} !important;
   color: {pal.text_primary} !important;
   border-radius: 12px !important;
 }}
@@ -447,16 +551,9 @@ input:disabled,
   color: {pal.text_secondary} !important;
 }}
 
-[data-testid="stJson"],
-[data-testid="stJson"] > div,
-.react-json-view {{
-  background-color: transparent !important;
-  color: {pal.text_primary} !important;
-}}
-
 [data-testid="stCode"],
 [data-testid="stCode"] pre {{
-  background-color: {pal.surface} !important;
+  background-color: {th['glass_ambient']} !important;
   color: {pal.text_primary} !important;
   border: 1px solid {th['hairline']} !important;
   border-radius: 10px !important;
@@ -468,10 +565,10 @@ input:disabled,
   padding: 0 !important;
 }}
 
-/* Typography hierarchy */
+/* Typography Scale (§7: Display 34px, Headings 20px, Body 15px, Metadata 12.5px, KPI 32px) */
 .ember-display {{
-  font-size: 2rem;
-  line-height: 2.3rem;
+  font-size: 2.125rem;
+  line-height: 2.45rem;
   font-weight: 600;
   letter-spacing: -0.025em;
   color: {pal.text_primary};
@@ -479,7 +576,7 @@ input:disabled,
 }}
 
 .ember-title {{
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   line-height: 1.65rem;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -488,32 +585,31 @@ input:disabled,
 }}
 
 .ember-headline {{
-  font-size: 1.05rem;
-  line-height: 1.45rem;
+  font-size: 1.2rem;
+  line-height: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: {pal.text_primary};
   margin: 0;
 }}
 
 .ember-eyebrow {{
-  font-size: 0.6875rem;
-  line-height: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.05rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   color: {pal.text_secondary};
 }}
 
 .ember-body {{
   font-size: 0.9375rem;
-  line-height: 1.5rem;
+  line-height: 1.52rem;
   font-weight: 400;
   color: {pal.text_primary};
 }}
 
 .ember-caption {{
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   line-height: 1.25rem;
   font-weight: 400;
   color: {pal.text_secondary};
@@ -551,31 +647,33 @@ input:disabled,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.77rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  border: 1px solid {th['hairline']};
+  border: 1px solid {th['glass_border']};
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   white-space: nowrap;
 }}
 
-/* Floating Liquid Glass 4-metric telemetry strip */
+/* LEVEL 2 Bold Liquid Glass Telemetry Strip */
 .ember-telemetry-strip {{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background-color: {th['glass_surface']};
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  background-color: {th['glass_primary']};
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid {th['glass_border']};
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
   margin-bottom: 22px;
   overflow: hidden;
 }}
 
 .ember-telemetry-cell {{
-  padding: 16px 22px;
+  padding: 18px 22px;
   border-right: 1px solid {th['hairline']};
   min-width: 0;
   transition: background-color 160ms ease-out;
@@ -590,8 +688,8 @@ input:disabled,
 }}
 
 .ember-telemetry-value {{
-  font-size: 1.8rem;
-  line-height: 2.15rem;
+  font-size: 1.95rem;
+  line-height: 2.25rem;
   font-weight: 600;
   letter-spacing: -0.025em;
   margin-top: 6px;
@@ -601,15 +699,16 @@ input:disabled,
   text-overflow: ellipsis;
 }}
 
-/* Floating Liquid Glass Inspector & Map Legend surfaces */
+/* LEVEL 3 Elevated Floating Glass Inspector & Map Legend */
 .ember-glass-panel {{
-  background-color: {th['glass_surface']};
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  background-color: {th['glass_elevated']};
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
   border: 1px solid {th['glass_border']};
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['elevated_shadow']};
   padding: 20px 22px;
+  transition: box-shadow 200ms ease-out;
 }}
 
 .ember-glass-legend {{
@@ -617,17 +716,17 @@ input:disabled,
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 13px;
   margin-top: 10px;
   background-color: {th['glass_elevated']};
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid {th['glass_border']};
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
 }}
 
-/* Content Layer structural surfaces (no glass in content layer) */
+/* LEVEL 1 Ambient Glass / Content Separators */
 .ember-hairline-top {{
   border-top: 1px solid {th['hairline']};
   padding-top: 22px;
@@ -639,14 +738,14 @@ input:disabled,
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 9px 4px;
+  padding: 9px 6px;
   border-bottom: 1px solid {th['hairline_soft']};
   transition: background-color 140ms ease-out;
 }}
 
 .ember-watchlist-row:hover {{
   background-color: {th['hover_overlay']};
-  border-radius: 8px;
+  border-radius: 9px;
 }}
 
 .ember-watchlist-row:last-child {{
@@ -655,7 +754,7 @@ input:disabled,
 
 .ember-summary-lead {{
   font-size: 0.9375rem;
-  line-height: 1.55;
+  line-height: 1.56;
   color: {pal.text_secondary};
   padding-bottom: 14px;
   margin-bottom: 14px;
@@ -664,20 +763,25 @@ input:disabled,
 
 .ember-fallback-banner {{
   background-color: {th['warning_banner_bg']};
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid {th['warning_banner_border']};
   border-left: 3px solid {pal.risk_moderate};
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 10px 16px;
   margin-bottom: 18px;
   color: {pal.text_primary};
   font-size: 0.85rem;
 }}
 
-/* Adaptive theme-aware data table */
+/* Adaptive Glass Data Table */
 .ember-table-wrap {{
-  background-color: {pal.surface};
-  border: 1px solid {th['hairline']};
-  border-radius: 12px;
+  background-color: {th['glass_primary']};
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid {th['glass_border']};
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
   overflow-x: auto;
   overflow-y: auto;
 }}
@@ -692,13 +796,11 @@ input:disabled,
 .ember-table th {{
   text-align: left;
   padding: 10px 14px;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: {pal.text_secondary};
   border-bottom: 1px solid {th['hairline']};
-  background-color: {pal.surface};
+  background-color: {th['glass_elevated']};
   position: sticky;
   top: 0;
   white-space: nowrap;
@@ -719,31 +821,44 @@ input:disabled,
   border-bottom: none;
 }}
 
-/* Editorial reader measure */
+/* Editorial Liquid Glass reading sheet on Intelligence Reports */
+.st-key-report_reader_doc {{
+  background-color: {th['glass_primary']} !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  border: 1px solid {th['glass_border']} !important;
+  border-radius: 18px !important;
+  padding: 22px 26px !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']} !important;
+}}
+
 .st-key-report_reader_doc [data-testid="stMarkdownContainer"] p,
 .st-key-report_reader_doc [data-testid="stMarkdownContainer"] li {{
   max-width: 74ch;
-  line-height: 1.62;
+  line-height: 1.64;
   color: {pal.text_primary};
 }}
 
 .ember-card {{
-  background-color: {pal.surface};
-  border: 1px solid {th['hairline']};
-  border-radius: 14px;
+  background-color: {th['glass_primary']};
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid {th['glass_border']};
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
   padding: 16px 20px;
   margin-bottom: 14px;
 }}
 
 .ember-card-elevated {{
   background-color: {th['glass_elevated']};
-  border: 1px solid {th['hairline']};
-  border-radius: 12px;
+  border: 1px solid {th['glass_border']};
+  border-radius: 13px;
   padding: 14px 16px;
 }}
 
 .ember-skeleton {{
-  background-color: {pal.surface};
+  background-color: {th['glass_ambient']};
   border: 1px solid {th['hairline']};
   border-radius: 12px;
 }}
@@ -752,18 +867,18 @@ input:disabled,
 code {{
   font-family: {MONO_STACK} !important;
   color: {pal.text_primary} !important;
-  background-color: {th['hover_overlay']} !important;
+  background-color: {th['glass_ambient']} !important;
   border: 1px solid {th['hairline']} !important;
   border-radius: 6px !important;
   padding: 0.1rem 0.35rem !important;
 }}
 
 [data-testid="stImage"] img {{
-  border-radius: 12px !important;
-  border: 1px solid {th['hairline']} !important;
+  border-radius: 14px !important;
+  border: 1px solid {th['glass_border']} !important;
+  box-shadow: {th['glass_shadow']} !important;
 }}
 
-/* Scrollbars */
 ::-webkit-scrollbar {{
   width: 8px;
   height: 8px;
@@ -776,16 +891,36 @@ code {{
   border-radius: 999px;
 }}
 
-/* Accessibility fallbacks: Reduce Transparency & Reduce Motion (liquid-glass.md) */
+/* Solid-color fallback when backdrop-filter is unsupported or Reduce Transparency is enabled */
+@supports not (backdrop-filter: blur(1px)) {{
+  [data-testid="stSidebar"],
+  [data-testid="stVerticalBlockBorderWrapper"],
+  [data-testid="stPlotlyChart"],
+  [data-baseweb="tab-list"],
+  .st-key-report_reader_doc,
+  .ember-telemetry-strip,
+  .ember-glass-panel,
+  .ember-glass-legend,
+  .ember-table-wrap,
+  .ember-card {{
+    background-color: {pal.surface_elevated} !important;
+  }}
+}}
+
 @media (prefers-reduced-transparency: reduce) {{
   [data-testid="stSidebar"],
   [data-testid="stVerticalBlockBorderWrapper"],
+  [data-testid="stPlotlyChart"],
+  [data-baseweb="tab-list"],
+  .st-key-report_reader_doc,
   .ember-telemetry-strip,
   .ember-glass-panel,
-  .ember-glass-legend {{
+  .ember-glass-legend,
+  .ember-table-wrap,
+  .ember-card {{
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background-color: {pal.surface} !important;
+    background-color: {pal.surface_elevated} !important;
   }}
 }}
 
@@ -797,10 +932,10 @@ code {{
   }}
 }}
 
-/* Responsive adjustments */
+/* Responsive rules: 1920, 1440, 1366, 1024, 768, <520px */
 @media (max-width: 1120px) {{
   [data-testid="stMainBlockContainer"] {{
-    padding: 0.75rem 1.4rem 2.5rem 1.4rem !important;
+    padding: 0.75rem 1.35rem 2.5rem 1.35rem !important;
   }}
   .ember-telemetry-strip {{
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -826,7 +961,7 @@ code {{
     flex: 1 1 100% !important;
   }}
   .ember-display {{
-    font-size: 1.625rem;
+    font-size: 1.65rem;
     line-height: 2rem;
   }}
 }}

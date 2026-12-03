@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+from datetime import date
 
 import pandas as pd
 import streamlit as st
@@ -10,13 +11,19 @@ import streamlit as st
 from src.dashboard.api_client import ApiClientError, get_api_client
 from src.dashboard.components.empty_state import render_empty_state
 from src.dashboard.components.error_state import render_error_state
-from src.dashboard.components.map_view import render_risk_band_legend, render_risk_map
+from src.dashboard.components.map_view import (
+    BASEMAP_CHOICES,
+    render_risk_band_legend,
+    render_risk_map,
+    resolve_map_style,
+)
 from src.dashboard.components.risk_chip import render_risk_chip
 from src.dashboard.components.section_header import render_page_header, render_section_header
 from src.dashboard.components.shap_charts import render_shap_waterfall
 from src.dashboard.components.status_badge import render_simulated_weather_banner
 from src.dashboard.data_access import (
     build_grid_geojson,
+    get_place_name,
     load_cell_weather_series,
     load_firms_timeseries,
     load_forecast_for_date,
@@ -46,11 +53,12 @@ def _render_cell_diagnostics(
     lat_c = float(g_row["lat_c"])
     lon_c = float(g_row["lon_c"])
     state_name = str(g_row.get("state", "India"))
+    place_name = str(g_row.get("place_name") or get_place_name(cell_id))
 
     st.markdown(
         f'<div class="ember-card-elevated" style="margin-bottom:14px;">'
-        f'<div class="ember-eyebrow">Selected Grid Cell</div>'
-        f'<div class="ember-title ember-mono" style="margin-top:4px;">{html.escape(str(cell_id))} · {html.escape(state_name)}</div>'
+        f'<div class="ember-eyebrow">Selected Location</div>'
+        f'<div class="ember-title" style="margin-top:4px;">{html.escape(place_name)} · {html.escape(state_name)}</div>'
         f'<div class="ember-caption ember-mono" style="margin-top:6px;line-height:1.5;">'
         f'Centroid: {lat_c:.2f}°N, {lon_c:.2f}°E<br/>'
         f'Bounds: [{float(g_row["lat_min"]):.1f}, {float(g_row["lat_max"]):.1f}]°N × '
@@ -59,22 +67,47 @@ def _render_cell_diagnostics(
         unsafe_allow_html=True,
     )
 
+    p_row = None
     if not pred_df.empty:
         p_match = pred_df[pred_df["cell_id"].astype(str) == str(cell_id)]
         if not p_match.empty:
             p_row = p_match.iloc[0]
             render_risk_chip(str(p_row["risk_band"]), probability=float(p_row["score"]))
 
-    tmax_audit = f"{float(g_row['max_daily_tmax']):.1f} °C" if "max_daily_tmax" in g_row else "Not available"
-    tmin_audit = f"{float(g_row['min_daily_tmax']):.1f} °C" if "min_daily_tmax" in g_row else "Not available"
+    tmax_live = (
+        f"{float(p_row['temp_max_c']):.1f} °C"
+        if p_row is not None and "temp_max_c" in p_row.index and pd.notna(p_row["temp_max_c"])
+        else (f"{float(g_row['max_daily_tmax']):.1f} °C" if "max_daily_tmax" in g_row else "Not available")
+    )
+    tmin_live = (
+        f"{float(p_row['temp_min_c']):.1f} °C"
+        if p_row is not None and "temp_min_c" in p_row.index and pd.notna(p_row["temp_min_c"])
+        else (f"{float(g_row['min_daily_tmax']):.1f} °C" if "min_daily_tmax" in g_row else "Not available")
+    )
+    tmax_label = "Day Max Temp" if (p_row is not None and "temp_max_c" in p_row.index) else "Audit Peak Tmax"
+    tmin_label = "Day Min Temp" if (p_row is not None and "temp_min_c" in p_row.index) else "Audit Min Tmax"
+    kbdi_val = (
+        f"{float(p_row['kbdi']):.0f}"
+        if p_row is not None and "kbdi" in p_row.index and pd.notna(p_row["kbdi"])
+        else "Use Live API below"
+    )
+    precip_val = (
+        f"{float(p_row['precip_24h_mm']):.1f} mm"
+        if p_row is not None and "precip_24h_mm" in p_row.index and pd.notna(p_row["precip_24h_mm"])
+        else "Use Live API below"
+    )
     weather_info = load_cell_weather_series(cell_id)
 
     st.markdown(
-        f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0;border-top:1px solid {th["hairline"]};border-bottom:1px solid {th["hairline"]};margin-bottom:14px;">'
-        f'<div><div class="ember-eyebrow">Audit Max Tmax</div><div class="ember-title ember-tabular" style="margin-top:4px;color:{pal.text_primary};">{tmax_audit}</div></div>'
-        f'<div><div class="ember-eyebrow">Audit Min Tmax</div><div class="ember-title ember-tabular" style="margin-top:4px;color:{pal.text_primary};">{tmin_audit}</div></div>'
+        f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px 0;border-top:1px solid {th["hairline"]};border-bottom:1px solid {th["hairline"]};margin-bottom:12px;">'
+        f'<div><div class="ember-eyebrow">{tmax_label}</div><div class="ember-title ember-tabular" style="margin-top:3px;color:{pal.text_primary};">{tmax_live}</div></div>'
+        f'<div><div class="ember-eyebrow">{tmin_label}</div><div class="ember-title ember-tabular" style="margin-top:3px;color:{pal.text_primary};">{tmin_live}</div></div>'
+        f'<div><div class="ember-eyebrow">KBDI (0–800)</div><div class="ember-caption ember-tabular" style="margin-top:3px;color:{pal.accent_text};font-weight:600;">{kbdi_val}</div></div>'
+        f'<div><div class="ember-eyebrow">24h Precipitation</div><div class="ember-caption ember-tabular" style="margin-top:3px;color:{pal.text_primary};">{precip_val}</div></div>'
+        f'<div><div class="ember-eyebrow">Humidity (RH)</div><div class="ember-caption" style="margin-top:3px;color:{pal.text_muted};">Not in Model v1</div></div>'
+        f'<div><div class="ember-eyebrow">Wind Speed</div><div class="ember-caption" style="margin-top:3px;color:{pal.text_muted};">Not in Model v1</div></div>'
         f"</div>"
-        f'<div class="ember-caption" style="margin-bottom:14px;">Weather cache: {html.escape(str(weather_info["source"]))}</div>',
+        f'<div class="ember-caption" style="margin-bottom:14px;">Weather cache: {html.escape(str(weather_info["source"]))} · Open-Meteo v1 omits RH/wind</div>',
         unsafe_allow_html=True,
     )
 
@@ -91,11 +124,13 @@ def _render_cell_diagnostics(
         '<div class="ember-headline" style="margin:6px 0 8px 0;">Live API Scoring &amp; SHAP (/predict + /explain)</div>',
         unsafe_allow_html=True,
     )
-    default_tmax = float(g_row.get("max_daily_tmax", 36.5))
+    default_tmax = float(p_row["temp_max_c"]) if (p_row is not None and "temp_max_c" in p_row.index and pd.notna(p_row["temp_max_c"])) else float(g_row.get("max_daily_tmax", 36.5))
+    default_kbdi = float(p_row["kbdi"]) if (p_row is not None and "kbdi" in p_row.index and pd.notna(p_row["kbdi"])) else 480.0
+    default_rain = float(p_row["precip_24h_mm"]) if (p_row is not None and "precip_24h_mm" in p_row.index and pd.notna(p_row["precip_24h_mm"])) else 0.0
     with st.expander("Input weather / drought telemetry for API call", expanded=not local_shap["available"]):
         in_tmax = st.number_input("Max Temp (°C)", min_value=-60.0, max_value=60.0, value=min(60.0, default_tmax), step=0.5, key=f"geo_tmax_{cell_id}")
-        in_kbdi = st.number_input("KBDI (0–800)", min_value=0.0, max_value=800.0, value=480.0, step=10.0, key=f"geo_kbdi_{cell_id}")
-        in_rain = st.number_input("24h Precip (mm)", min_value=0.0, max_value=500.0, value=0.0, step=1.0, key=f"geo_rain_{cell_id}")
+        in_kbdi = st.number_input("KBDI (0–800)", min_value=0.0, max_value=800.0, value=min(800.0, max(0.0, default_kbdi)), step=10.0, key=f"geo_kbdi_{cell_id}")
+        in_rain = st.number_input("24h Precip (mm)", min_value=0.0, max_value=500.0, value=max(0.0, default_rain), step=1.0, key=f"geo_rain_{cell_id}")
 
     if st.button("Score & Explain Cell via API", type="primary", width="stretch", key=f"geo_api_btn_{cell_id}"):
         client = get_api_client()
@@ -107,7 +142,7 @@ def _render_cell_diagnostics(
             "temp_max_rolling_mean_7d": round(float(in_tmax) - 0.8, 1),
         }
         try:
-            with st.spinner(f"Querying FastAPI for cell {cell_id}..."):
+            with st.spinner(f"Querying FastAPI for {place_name}, {state_name}..."):
                 pred_res = client.predict(lat_c, lon_c, features=payload_feats)
                 exp_res = client.explain(lat_c, lon_c, features=payload_feats)
             st.session_state[f"live_api_{cell_id}"] = (pred_res, exp_res)
@@ -118,7 +153,7 @@ def _render_cell_diagnostics(
     if cached_live:
         pred_res, exp_res = cached_live
         render_risk_chip(risk_band(pred_res.fire_probability), probability=pred_res.fire_probability)
-        st.caption(f"Live API response · grid_id={pred_res.grid_id} · timestamp={pred_res.prediction_time[:19]}Z")
+        st.caption(f"Live API response · {place_name}, {state_name} · timestamp={pred_res.prediction_time[:19]}Z")
         all_contribs = [
             {"feature": f.feature, "label": f.feature, "impact": f.impact}
             for f in (exp_res.top_risk_drivers + exp_res.top_mitigating_factors)
@@ -132,7 +167,6 @@ def _render_cell_diagnostics(
 def render() -> None:
     """Render the Geospatial Intelligence page."""
     init_state()
-    th = get_theme(get_appearance())
     date_str = str(st.session_state["selected_date"])
     horizon = str(st.session_state["selected_horizon"])
     region = str(st.session_state["region_filter"])
@@ -159,11 +193,15 @@ def render() -> None:
             "Per-day forecast parquet absent; showing 0.5° grid audit Tmax layer with live API cell scoring"
         )
 
-    available_ids = (
-        sorted(pred_df["cell_id"].astype(str).tolist())
-        if not pred_df.empty
-        else (sorted(grid_df["cell_id"].astype(str).tolist()) if not grid_df.empty else [])
-    )
+    source_df = pred_df if not pred_df.empty else grid_df
+    place_labels: dict[str, str] = {}
+    if not source_df.empty:
+        for row in source_df.itertuples(index=False):
+            cid = str(row.cell_id)
+            pname = str(getattr(row, "place_name", "") or get_place_name(cid))
+            st_lbl = str(getattr(row, "state", "India"))
+            place_labels[cid] = f"{pname}, {st_lbl}"
+    available_ids = sorted(place_labels.keys(), key=lambda c: place_labels[c])
     current_sel = st.session_state.get("selected_cell_id")
     if current_sel not in available_ids and available_ids:
         current_sel = available_ids[0]
@@ -171,8 +209,23 @@ def render() -> None:
 
     # Floating Glass Filter Toolbar Strip
     with st.container(border=True, key="geo_filter_toolbar"):
-        tb1, tb2, tb3, tb4 = st.columns([2.0, 1.0, 1.0, 1.2], gap="medium")
+        tb1, tb2, tb3, tb4 = st.columns([1.05, 1.7, 1.15, 1.2], gap="medium")
         with tb1:
+            try:
+                cur_dt = date.fromisoformat(date_str)
+            except ValueError:
+                cur_dt = date(2024, 5, 15)
+            geo_date = st.date_input(
+                "Forecast Date",
+                value=cur_dt,
+                min_value=date(2015, 1, 1),
+                max_value=date(2026, 12, 31),
+                key="geo_date_input",
+            )
+            if geo_date.isoformat() != date_str:
+                st.session_state["selected_date"] = geo_date.isoformat()
+                st.rerun()
+        with tb2:
             selected_bands = st.multiselect(
                 "Risk Classification Filter",
                 options=list(RISK_BAND_ORDER),
@@ -180,40 +233,75 @@ def render() -> None:
                 key="geo_band_filter",
             )
             st.session_state["band_filter"] = selected_bands
-        with tb2:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            show_firms = st.checkbox(
-                "FIRMS Detections",
-                value=False,
-                disabled=firms["detections_day"].empty,
-                help="Overlay daily NASA FIRMS detections when processed detections parquet exists.",
-                key="geo_show_firms",
-            )
         with tb3:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            offline_canvas = st.checkbox(
-                "No-Basemap Canvas",
-                value=False,
-                key="geo_offline_canvas",
+            prob_threshold = st.slider(
+                "Min Risk Threshold",
+                min_value=0.0,
+                max_value=0.95,
+                value=float(st.session_state.get("prob_threshold", 0.0)),
+                step=0.05,
+                disabled=not data_avail,
+                help="Filter grid cells above calibrated ignition probability (active when forecast parquet exists).",
+                key="geo_prob_threshold",
             )
+            st.session_state["prob_threshold"] = float(prob_threshold)
         with tb4:
             if available_ids:
                 chosen = st.selectbox(
-                    "Search / Inspect Cell",
+                    "Search / Inspect Location",
                     options=available_ids,
                     index=available_ids.index(current_sel) if current_sel in available_ids else 0,
+                    format_func=lambda cid: place_labels.get(cid, cid),
                     key="geo_cell_selector",
                 )
                 if chosen != current_sel:
                     set_selected_cell(chosen)
                     current_sel = chosen
 
-    # ~70% Map Workspace / ~30% Floating Liquid Glass Inspector
-    map_col, insp_col = st.columns([2.25, 1.0], gap="large")
+        sub1, sub2, sub3 = st.columns([1.35, 1.1, 2.1], gap="medium")
+        with sub1:
+            basemap_opts = list(BASEMAP_CHOICES.keys())
+            cur_bm = str(st.session_state.get("basemap_choice", "Auto (Theme)"))
+            basemap_choice = st.selectbox(
+                "Basemap Style",
+                options=basemap_opts,
+                index=basemap_opts.index(cur_bm) if cur_bm in basemap_opts else 0,
+                key="geo_basemap_select",
+            )
+            st.session_state["basemap_choice"] = basemap_choice
+        with sub2:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            show_firms = st.checkbox(
+                "FIRMS Detections",
+                value=not firms["detections_day"].empty,
+                disabled=firms["detections_day"].empty,
+                help="Overlay daily NASA FIRMS detections when processed detections parquet exists.",
+                key="geo_show_firms",
+            )
+        with sub3:
+            style_code = resolve_map_style(basemap_choice, get_appearance())
+            _style_labels = {
+                "carto-positron": "CartoDB Positron",
+                "carto-darkmatter": "CartoDB DarkMatter",
+                "open-street-map": "OpenStreetMap",
+                "white-bg": "No-Basemap Canvas",
+            }
+            basemap_label = _style_labels.get(style_code, basemap_choice)
+            st.markdown(
+                f'<div class="ember-caption ember-tabular" style="padding-top:32px;">'
+                f'Active Scope: {html.escape(region)} · Horizon: {html.escape(horizon)} · Basemap: {html.escape(basemap_label)}'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+
+    # 70% Map Workspace / 30% Floating Liquid Glass Inspector
+    map_col, insp_col = st.columns([2.3, 1.0], gap="large")
 
     with map_col:
         if data_avail and not pred_df.empty:
             filtered = pred_df[pred_df["risk_band"].isin(selected_bands)] if selected_bands else pred_df.iloc[0:0]
+            if prob_threshold > 0.0 and not filtered.empty:
+                filtered = filtered[filtered["score"] >= prob_threshold]
             render_section_header(
                 "0.5-Degree Spatial Risk Canvas",
                 f"Showing {len(filtered):,} of {len(pred_df):,} primary cells ({region}). Click any cell polygon to inspect.",
@@ -221,7 +309,7 @@ def render() -> None:
             if filtered.empty:
                 render_empty_state(
                     "No grid cells match current filter",
-                    "Adjust the Risk Classification Filter or Region Filter in the sidebar.",
+                    "Adjust the Risk Classification Filter, Min Risk Threshold, or Region Filter.",
                 )
             else:
                 clicked = render_risk_map(
@@ -231,16 +319,19 @@ def render() -> None:
                     hover_mode="risk",
                     detections_df=firms["detections_day"] if show_firms else None,
                     selected_cell_id=st.session_state.get("selected_cell_id"),
+                    basemap_choice=basemap_choice,
                     height=680,
                     interactive=True,
-                    offline_canvas=offline_canvas,
                     key="geo_main_risk_map",
                 )
                 if clicked and clicked != st.session_state.get("selected_cell_id"):
                     set_selected_cell(clicked)
                     st.rerun()
                 counts = filtered["risk_band"].value_counts().to_dict()
-                render_risk_band_legend({b: int(counts.get(b, 0)) for b in RISK_BAND_ORDER})
+                render_risk_band_legend(
+                    {b: int(counts.get(b, 0)) for b in RISK_BAND_ORDER},
+                    basemap_label=basemap_label,
+                )
         elif not grid_df.empty:
             render_section_header(
                 "0.5-Degree Spatial Monitoring Canvas",
@@ -253,18 +344,17 @@ def render() -> None:
                 value_col=val_col,
                 hover_mode="audit_tmax" if val_col == "max_daily_tmax" else "grid_only",
                 selected_cell_id=st.session_state.get("selected_cell_id"),
+                basemap_choice=basemap_choice,
                 height=680,
                 interactive=True,
-                offline_canvas=offline_canvas,
                 key="geo_audit_risk_map",
             )
             if clicked and clicked != st.session_state.get("selected_cell_id"):
                 set_selected_cell(clicked)
                 st.rerun()
-            basemap_name = "CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron"
             st.markdown(
                 f'<div class="ember-glass-legend">'
-                f'<span class="ember-caption">Basemap: {basemap_name}</span>'
+                f'<span class="ember-caption">Basemap: {html.escape(basemap_label)}</span>'
                 f'<span class="ember-caption">·</span>'
                 f'<span class="ember-caption">Color scale: 2014–2025 Open-Meteo Archive Max Tmax (°C)</span>'
                 f"</div>",

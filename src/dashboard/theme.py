@@ -1,4 +1,4 @@
-"""Single source of truth for EMBER Light/Dark Liquid Glass design tokens & Plotly templates."""
+"""Single source of truth for EMBER Electric Blue & Cyan Bold Liquid Glass design tokens."""
 
 from __future__ import annotations
 
@@ -55,50 +55,56 @@ class Palette:
     border: str
     text_primary: str
     text_secondary: str
+    text_muted: str
     accent: str
+    secondary_accent: str
     accent_text: str
-    risk_extreme: str
-    risk_high: str
-    risk_moderate: str
     risk_low: str
+    risk_moderate: str
+    risk_high: str
+    risk_extreme: str
     shadow_base: str
 
 
 LIGHT_PALETTE = Palette(
-    background="#F4F5F7",
+    background="#F1F4F9",
     sidebar="#FFFFFF",
     surface="#FFFFFF",
     surface_elevated="#FFFFFF",
-    border="#D6DAE2",
-    text_primary="#202124",
-    text_secondary="#5D626D",
-    accent="#FF754F",
-    accent_text="#C84620",
-    risk_extreme="#D93025",
-    risk_high="#DF5B26",
-    risk_moderate="#AD7408",
-    risk_low="#1D8348",
+    border="#D5DCE8",
+    text_primary="#182033",
+    text_secondary="#59647A",
+    text_muted="#929BAD",
+    accent="#3478F6",
+    secondary_accent="#55B8FF",
+    accent_text="#2260D8",
+    risk_low="#36B879",
+    risk_moderate="#E9B44C",
+    risk_high="#F28B45",
+    risk_extreme="#E45454",
     shadow_base="#0F172A",
 )
 
 DARK_PALETTE = Palette(
-    background="#14161A",
-    sidebar="#1A1D24",
-    surface="#1C1F26",
-    surface_elevated="#242832",
-    border="#2E3340",
-    text_primary="#F5F5F7",
-    text_secondary="#A1A6B3",
-    accent="#FF754F",
-    accent_text="#FF8A68",
-    risk_extreme="#FF453A",
-    risk_high="#FF754F",
-    risk_moderate="#F5A623",
-    risk_low="#38B86A",
-    shadow_base="#000000",
+    background="#111827",
+    sidebar="#1A2335",
+    surface="#232F44",
+    surface_elevated="#2F3D54",
+    border="#33425C",
+    text_primary="#F5F8FF",
+    text_secondary="#A7B4C9",
+    text_muted="#7F8CA3",
+    accent="#65A5FF",
+    secondary_accent="#69D1FF",
+    accent_text="#7CB4FF",
+    risk_low="#36B879",
+    risk_moderate="#E9B44C",
+    risk_high="#F28B45",
+    risk_extreme="#E45454",
+    shadow_base="#030712",
 )
 
-# Default appearance is Light per Liquid Glass specification
+# Light mode is default for first-time visitors
 PALETTE = LIGHT_PALETTE
 
 
@@ -112,41 +118,47 @@ def hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 RISK_BAND_ORDER: tuple[RiskBand, ...] = ("Low", "Moderate", "High", "Extreme")
 
-FONT_STACK = (
-    "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', "
-    "'Inter', 'Segoe UI', Roboto, sans-serif"
-)
+FONT_STACK = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif"
 MONO_STACK = "'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
 
 
-def build_risk_band_meta(pal: Palette) -> dict[RiskBand, dict[str, str]]:
-    """Build accessible risk band metadata (symbol + contrast-safe color/bg) for a palette."""
+def build_risk_band_meta(pal: Palette, is_dark: bool = False) -> dict[RiskBand, dict[str, str]]:
+    """Build accessible risk band metadata (symbol + color/bg) while keeping semantic hues consistent."""
+    # Ensure text contrast >= 4.5:1 on light translucent glass badges while preserving semantic color dots
+    mod_txt = pal.risk_moderate if is_dark else "#9A6708"
+    low_txt = pal.risk_low if is_dark else "#1D8051"
+    high_txt = pal.risk_high if is_dark else "#C25814"
+    ext_txt = pal.risk_extreme if is_dark else "#C53030"
     return {
         "Low": {
             "color": pal.risk_low,
-            "bg": hex_to_rgba(pal.risk_low, 0.12),
-            "border": hex_to_rgba(pal.risk_low, 0.35),
+            "text_color": low_txt,
+            "bg": hex_to_rgba(pal.risk_low, 0.14),
+            "border": hex_to_rgba(pal.risk_low, 0.36),
             "icon": "○",
             "rule": f"< {THRESHOLDS['p90']:.3f} (< P90)",
         },
         "Moderate": {
             "color": pal.risk_moderate,
-            "bg": hex_to_rgba(pal.risk_moderate, 0.13),
-            "border": hex_to_rgba(pal.risk_moderate, 0.36),
+            "text_color": mod_txt,
+            "bg": hex_to_rgba(pal.risk_moderate, 0.16),
+            "border": hex_to_rgba(pal.risk_moderate, 0.38),
             "icon": "●",
             "rule": f"{THRESHOLDS['p90']:.3f}–{THRESHOLDS['p97']:.3f} (P90–P97)",
         },
         "High": {
             "color": pal.risk_high,
-            "bg": hex_to_rgba(pal.risk_high, 0.14),
-            "border": hex_to_rgba(pal.risk_high, 0.38),
+            "text_color": high_txt,
+            "bg": hex_to_rgba(pal.risk_high, 0.16),
+            "border": hex_to_rgba(pal.risk_high, 0.40),
             "icon": "▲",
             "rule": f"{THRESHOLDS['p97']:.3f}–{THRESHOLDS['p99_5']:.3f} (P97–P99.5)",
         },
         "Extreme": {
             "color": pal.risk_extreme,
-            "bg": hex_to_rgba(pal.risk_extreme, 0.14),
-            "border": hex_to_rgba(pal.risk_extreme, 0.40),
+            "text_color": ext_txt,
+            "bg": hex_to_rgba(pal.risk_extreme, 0.16),
+            "border": hex_to_rgba(pal.risk_extreme, 0.42),
             "icon": "◆",
             "rule": f">= {THRESHOLDS['p99_5']:.3f} (>= P99.5 / Critical)",
         },
@@ -154,46 +166,58 @@ def build_risk_band_meta(pal: Palette) -> dict[RiskBand, dict[str, str]]:
 
 
 def get_theme(appearance: str = "light") -> dict[str, Any]:
-    """Return full Liquid Glass token bundle for 'light' (default) or 'dark'."""
+    """Return full 3-level Bold Liquid Glass token bundle for 'light' or 'dark'."""
     is_dark = str(appearance).lower() == "dark"
     pal = DARK_PALETTE if is_dark else LIGHT_PALETTE
 
     if is_dark:
-        glass_sidebar = hex_to_rgba(pal.sidebar, 0.74)
-        glass_surface = hex_to_rgba(pal.surface, 0.76)
-        glass_elevated = hex_to_rgba(pal.surface_elevated, 0.84)
-        glass_border = hex_to_rgba(pal.text_primary, 0.12)
-        glass_specular = hex_to_rgba(pal.text_primary, 0.08)
-        hairline = hex_to_rgba(pal.text_primary, 0.09)
-        hairline_soft = hex_to_rgba(pal.text_primary, 0.05)
-        grid_line = hex_to_rgba(pal.text_primary, 0.07)
-        hover_overlay = hex_to_rgba(pal.text_primary, 0.06)
-        active_overlay = hex_to_rgba(pal.text_primary, 0.10)
+        # Three glass levels (Dark appearance)
+        glass_ambient = hex_to_rgba(pal.sidebar, 0.42)
+        glass_sidebar = hex_to_rgba(pal.sidebar, 0.64)
+        glass_primary = hex_to_rgba(pal.surface, 0.50)
+        glass_elevated = hex_to_rgba(pal.surface_elevated, 0.68)
+        glass_border = hex_to_rgba("#FFFFFF", 0.14)
+        glass_specular = hex_to_rgba("#FFFFFF", 0.13)
+        accent_glow = hex_to_rgba(pal.accent, 0.28)
+        cyan_glow = hex_to_rgba(pal.secondary_accent, 0.19)
+        hairline = hex_to_rgba(pal.text_primary, 0.10)
+        hairline_soft = hex_to_rgba(pal.text_primary, 0.06)
+        grid_line = hex_to_rgba(pal.text_primary, 0.08)
+        hover_overlay = hex_to_rgba(pal.accent, 0.10)
+        active_overlay = hex_to_rgba(pal.accent, 0.16)
         glass_shadow = (
-            f"0 12px 34px {hex_to_rgba(pal.shadow_base, 0.36)}, "
-            f"0 1px 2px {hex_to_rgba(pal.shadow_base, 0.24)}"
+            f"0 14px 36px {hex_to_rgba(pal.shadow_base, 0.45)}, "
+            f"0 2px 6px {hex_to_rgba(pal.shadow_base, 0.28)}"
         )
-        ambient_glow = hex_to_rgba(pal.accent, 0.07)
-        button_primary_fg = "#FFFFFF"
+        elevated_shadow = (
+            f"0 18px 44px {hex_to_rgba(pal.shadow_base, 0.52)}, "
+            f"0 0 24px {hex_to_rgba(pal.accent, 0.14)}"
+        )
         map_style = "carto-darkmatter"
         template_name = "ember_dark"
     else:
-        glass_sidebar = hex_to_rgba(pal.sidebar, 0.68)
-        glass_surface = hex_to_rgba(pal.surface, 0.68)
-        glass_elevated = hex_to_rgba(pal.surface_elevated, 0.82)
-        glass_border = hex_to_rgba(pal.surface, 0.65)
-        glass_specular = hex_to_rgba(pal.surface, 0.92)
-        hairline = hex_to_rgba(pal.text_primary, 0.08)
+        # Three glass levels (Light appearance)
+        glass_ambient = hex_to_rgba("#FFFFFF", 0.38)
+        glass_sidebar = hex_to_rgba("#FFFFFF", 0.56)
+        glass_primary = hex_to_rgba("#FFFFFF", 0.52)
+        glass_elevated = hex_to_rgba("#FFFFFF", 0.72)
+        glass_border = hex_to_rgba("#FFFFFF", 0.82)
+        glass_specular = hex_to_rgba("#FFFFFF", 0.96)
+        accent_glow = hex_to_rgba(pal.accent, 0.24)
+        cyan_glow = hex_to_rgba(pal.secondary_accent, 0.20)
+        hairline = hex_to_rgba(pal.text_primary, 0.09)
         hairline_soft = hex_to_rgba(pal.text_primary, 0.05)
         grid_line = hex_to_rgba(pal.text_primary, 0.06)
-        hover_overlay = hex_to_rgba(pal.text_primary, 0.045)
-        active_overlay = hex_to_rgba(pal.text_primary, 0.075)
+        hover_overlay = hex_to_rgba(pal.accent, 0.08)
+        active_overlay = hex_to_rgba(pal.accent, 0.13)
         glass_shadow = (
-            f"0 10px 30px {hex_to_rgba(pal.shadow_base, 0.06)}, "
-            f"0 1px 3px {hex_to_rgba(pal.shadow_base, 0.04)}"
+            f"0 12px 32px {hex_to_rgba(pal.shadow_base, 0.07)}, "
+            f"0 2px 6px {hex_to_rgba(pal.shadow_base, 0.04)}"
         )
-        ambient_glow = hex_to_rgba(pal.accent, 0.055)
-        button_primary_fg = "#FFFFFF"
+        elevated_shadow = (
+            f"0 18px 42px {hex_to_rgba(pal.shadow_base, 0.09)}, "
+            f"0 0 24px {hex_to_rgba(pal.accent, 0.08)}"
+        )
         map_style = "carto-positron"
         template_name = "ember_light"
 
@@ -208,37 +232,46 @@ def get_theme(appearance: str = "light") -> dict[str, Any]:
         "mode": "dark" if is_dark else "light",
         "is_dark": is_dark,
         "palette": pal,
+        "glass_ambient": glass_ambient,
         "glass_sidebar": glass_sidebar,
-        "glass_surface": glass_surface,
+        "glass_primary": glass_primary,
+        "glass_surface": glass_primary,
         "glass_elevated": glass_elevated,
         "glass_border": glass_border,
         "glass_specular": glass_specular,
         "glass_shadow": glass_shadow,
-        "ambient_glow": ambient_glow,
+        "elevated_shadow": elevated_shadow,
+        "accent_glow": accent_glow,
+        "cyan_glow": cyan_glow,
         "hairline": hairline,
         "hairline_soft": hairline_soft,
         "grid_line": grid_line,
         "hover_overlay": hover_overlay,
         "active_overlay": active_overlay,
-        "focus_ring": hex_to_rgba(pal.accent, 0.38),
-        "accent_tint": hex_to_rgba(pal.accent, 0.12),
-        "button_primary_fg": button_primary_fg,
-        "shap_positive": hex_to_rgba(pal.accent, 0.90),
-        "shap_negative": hex_to_rgba(pal.text_secondary, 0.65),
+        "focus_ring": hex_to_rgba(pal.accent, 0.36),
+        "accent_tint": hex_to_rgba(pal.accent, 0.13),
+        "cyan_tint": hex_to_rgba(pal.secondary_accent, 0.14),
+        "button_primary_fg": DARK_PALETTE.background if is_dark else "#FFFFFF",
+        "button_primary_bg": (
+            f"linear-gradient(135deg, {pal.accent}, {pal.secondary_accent})"
+            if is_dark
+            else f"linear-gradient(135deg, {pal.accent_text}, {pal.accent})"
+        ),
+        "shap_positive": hex_to_rgba(pal.risk_high, 0.90),
+        "shap_negative": hex_to_rgba(pal.accent, 0.72),
         "transparent": hex_to_rgba(pal.background, 0.0),
-        "warning_banner_bg": hex_to_rgba(pal.risk_moderate, 0.09),
-        "warning_banner_border": hex_to_rgba(pal.risk_moderate, 0.35),
-        "text_muted": hex_to_rgba(pal.text_secondary, 0.78),
+        "warning_banner_bg": hex_to_rgba(pal.risk_moderate, 0.11),
+        "warning_banner_border": hex_to_rgba(pal.risk_moderate, 0.40),
+        "text_muted": pal.text_muted,
         "map_style": map_style,
         "plotly_template": template_name,
         "sequential_scale": seq_scale,
-        "risk_band_meta": build_risk_band_meta(pal),
+        "risk_band_meta": build_risk_band_meta(pal, is_dark=is_dark),
     }
 
 
 _DEFAULT_LIGHT = get_theme("light")
 
-# Backwards-compatible module constants mapped to default Light theme
 DERIVED = {
     "hover_overlay": _DEFAULT_LIGHT["hover_overlay"],
     "active_overlay": _DEFAULT_LIGHT["active_overlay"],
@@ -282,11 +315,12 @@ def register_ember_plotly_template(appearance: str = "light") -> str:
             plot_bgcolor=th["transparent"],
             font=dict(family=FONT_STACK, size=12, color=pal.text_primary),
             colorway=[
+                pal.accent,
+                pal.secondary_accent,
+                pal.risk_high,
                 pal.risk_low,
                 pal.risk_moderate,
-                pal.risk_high,
                 pal.risk_extreme,
-                pal.text_secondary,
             ],
             xaxis=dict(
                 automargin=True,
@@ -308,7 +342,7 @@ def register_ember_plotly_template(appearance: str = "light") -> str:
             ),
             hoverlabel=dict(
                 bgcolor=pal.surface_elevated,
-                bordercolor=pal.border,
+                bordercolor=pal.accent,
                 font=dict(family=FONT_STACK, size=12, color=pal.text_primary),
             ),
             legend=dict(

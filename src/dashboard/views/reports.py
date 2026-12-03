@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+import html
+import io
 import json
+import re
+import textwrap
 from datetime import UTC, datetime
 from typing import Any
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
+from matplotlib.backends.backend_pdf import PdfPages
 
 from src.dashboard.components.empty_state import render_empty_state
 from src.dashboard.components.error_state import render_error_state
@@ -15,7 +24,81 @@ from src.dashboard.components.report_card import render_report_card
 from src.dashboard.components.section_header import render_page_header, render_section_header
 from src.dashboard.data_access import load_forecast_for_date, load_global_shap_artifacts
 from src.dashboard.state import append_report_history, init_state
+from src.dashboard.theme import get_theme
 from src.reports.llm_report import generate_fire_risk_report
+
+
+def markdown_to_pdf_bytes(title: str, markdown_body: str, metadata: dict[str, str]) -> bytes:
+    """Render an intelligence briefing Markdown document into a multi-page PDF."""
+    pal = get_theme("light")["palette"]
+    buf = io.BytesIO()
+
+    lines: list[tuple[str, str]] = []
+    for raw_line in markdown_body.splitlines():
+        ascii_line = raw_line.replace("—", "-").replace("–", "-").replace("·", "|").replace("°", " deg ")
+        ascii_line = ascii_line.encode("ascii", "ignore").decode("ascii")
+        stripped = ascii_line.strip()
+        if not stripped:
+            lines.append(("blank", ""))
+            continue
+        if stripped.startswith("### "):
+            lines.append(("h3", stripped[4:].strip()))
+        elif stripped.startswith("## "):
+            lines.append(("h2", stripped[3:].strip()))
+        elif stripped.startswith("# "):
+            lines.append(("h1", stripped[2:].strip()))
+        else:
+            clean = re.sub(r"[`*_]", "", stripped)
+            wrapped = textwrap.wrap(clean, width=88) or [clean]
+            for w in wrapped:
+                lines.append(("body", w))
+
+    lines_per_page = 42
+    pages = [lines[i : i + lines_per_page] for i in range(0, max(1, len(lines)), lines_per_page)]
+
+    with PdfPages(buf) as pdf:
+        for page_idx, page_lines in enumerate(pages, start=1):
+            fig = plt.figure(figsize=(8.27, 11.69), dpi=150)
+            ax = fig.add_axes([0.08, 0.06, 0.84, 0.88])
+            ax.axis("off")
+
+            y = 0.98
+            if page_idx == 1:
+                ax.text(0.0, y, "EMBER · WILDFIRE INTELLIGENCE BRIEFING", fontsize=9, fontweight="bold", color=pal.accent)
+                y -= 0.032
+                ax.text(0.0, y, title, fontsize=15, fontweight="bold", color=pal.text_primary)
+                y -= 0.024
+                meta_str = "  |  ".join(f"{k}: {v}" for k, v in metadata.items())
+                ax.text(0.0, y, meta_str, fontsize=8.5, color=pal.text_secondary)
+                y -= 0.018
+                ax.plot([0.0, 1.0], [y, y], color=pal.accent, linewidth=1.2)
+                y -= 0.025
+
+            for kind, text_line in page_lines:
+                if y < 0.04:
+                    break
+                if kind == "blank":
+                    y -= 0.012
+                elif kind == "h1":
+                    y -= 0.01
+                    ax.text(0.0, y, text_line, fontsize=13, fontweight="bold", color=pal.text_primary)
+                    y -= 0.024
+                elif kind == "h2":
+                    y -= 0.008
+                    ax.text(0.0, y, text_line, fontsize=11, fontweight="bold", color=pal.accent_text)
+                    y -= 0.021
+                elif kind == "h3":
+                    ax.text(0.0, y, text_line, fontsize=10, fontweight="bold", color=pal.text_primary)
+                    y -= 0.019
+                else:
+                    ax.text(0.0, y, text_line, fontsize=9.2, color=pal.text_primary)
+                    y -= 0.018
+
+            ax.text(0.0, 0.005, f"EMBER Operational Archive · Page {page_idx} of {len(pages)}", fontsize=8, color=pal.text_muted)
+            pdf.savefig(fig, facecolor="white")
+            plt.close(fig)
+
+    return buf.getvalue()
 
 
 def _assemble_real_evidence(
@@ -48,7 +131,7 @@ def _assemble_real_evidence(
         top_df = pred_df.sort_values("score", ascending=False).head(5)
         top_cells = [
             {
-                "grid_id": str(r.cell_id),
+                "grid_id": f"{getattr(r, 'place_name', r.cell_id)} ({getattr(r, 'state', 'India')})",
                 "latitude": float(r.lat_c),
                 "longitude": float(r.lon_c),
                 "fire_probability": float(r.score),
@@ -98,7 +181,7 @@ def render() -> None:
     )
 
     with st.container(border=True, key="reports_toolbar_glass"):
-        c1, c2, c3, c4 = st.columns([1.4, 1.0, 1.0, 1.0], gap="medium")
+        c1, c2, c3, c4, c5 = st.columns([1.3, 0.95, 1.0, 0.9, 0.9], gap="medium")
         with c1:
             audience = st.selectbox(
                 "Target Audience",
@@ -145,6 +228,8 @@ def render() -> None:
                     "horizon": horizon,
                     "audience": audience,
                     "provider": "Deterministic Template (src/reports/llm_report.py)",
+                    "model_provenance": "Model v1 (2024–2025 locked test protocol)",
+                    "data_sources": "NASA FIRMS MODIS C6.1 · Open-Meteo Tmax/Precip/KBDI · Global TreeSHAP",
                     "is_fallback": True,
                     "timestamp": datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC"),
                     "markdown": report_md,
@@ -164,12 +249,33 @@ def render() -> None:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
             if history:
                 st.download_button(
-                    "Download Markdown",
+                    "Download MD",
                     data=history[0]["markdown"].encode("utf-8"),
                     file_name=f"ember_briefing_{history[0]['date']}.md",
                     mime="text/markdown",
                     width="stretch",
                     key="reports_download_md",
+                )
+        with c5:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            if history:
+                pdf_bytes = markdown_to_pdf_bytes(
+                    title=history[0]["title"],
+                    markdown_body=history[0]["markdown"],
+                    metadata={
+                        "Date": history[0]["date"],
+                        "Horizon": history[0].get("horizon", horizon),
+                        "Audience": history[0].get("audience", audience),
+                        "Generated": history[0]["timestamp"],
+                    },
+                )
+                st.download_button(
+                    "Download PDF",
+                    data=pdf_bytes,
+                    file_name=f"ember_briefing_{history[0]['date']}.pdf",
+                    mime="application/pdf",
+                    width="stretch",
+                    key="reports_download_pdf",
                 )
 
     st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
@@ -187,7 +293,7 @@ def render() -> None:
         with st.container(border=True, key="reports_archive_glass"):
             render_section_header(
                 "Briefing Archive & Provenance",
-                "Note: src/reports/llm_report.py uses a deterministic template (no external LLM API configured).",
+                "Deterministic operational briefing compiled from verified repository telemetry.",
             )
             if len(history) > 1:
                 idx = st.selectbox(
@@ -199,6 +305,14 @@ def render() -> None:
             else:
                 idx = 0
             active = history[idx]
+            st.markdown(
+                f'<div class="ember-caption" style="line-height:1.55;margin-bottom:10px;">'
+                f'<strong>Data sources:</strong> {html.escape(str(active.get("data_sources", "NASA FIRMS · Open-Meteo · TreeSHAP")))}<br/>'
+                f'<strong>Model provenance:</strong> {html.escape(str(active.get("model_provenance", "Model v1")))}<br/>'
+                f'<strong>Generation timestamp:</strong> <span class="ember-tabular">{html.escape(str(active["timestamp"]))}</span>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
             with st.expander("Verified evidence passed to generator", expanded=True):
                 st.code(json.dumps(active["evidence"], indent=2), language="json")
 

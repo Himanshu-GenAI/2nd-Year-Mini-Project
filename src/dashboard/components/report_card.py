@@ -20,7 +20,8 @@ def render_report_card(
     """Render an editorial operational briefing with clear provenance header and readable measure."""
     th = get_theme(get_appearance())
     pal = th["palette"]
-    badge_color = pal.risk_moderate if is_fallback else pal.risk_low
+    meta = th["risk_band_meta"]
+    badge_color = meta["Moderate"]["text_color"] if is_fallback else meta["Low"]["text_color"]
     badge_prefix = "Deterministic Template Fallback" if is_fallback else "LLM Briefing"
     st.markdown(
         f'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;'

@@ -42,6 +42,7 @@ BREAKDOWN_CSV = DOCS_AUDIT_DIR / "model_v1_breakdown.csv"
 SHAP_GLOBAL_FEATURES_CSV = DOCS_AUDIT_DIR / "shap_global_v1_features.csv"
 SHAP_GLOBAL_GROUPS_CSV = DOCS_AUDIT_DIR / "shap_global_v1_groups.csv"
 FIRMS_YEARLY_CSV = DOCS_AUDIT_DIR / "firms_yearly_summary.csv"
+CELL_PLACES_CSV = PROJECT_ROOT / "src" / "dashboard" / "cell_places.csv"
 MODEL_V1_FROZEN_YAML = PROJECT_ROOT / "configs" / "model_v1_frozen.yaml"
 TIERS_V1_FROZEN_YAML = PROJECT_ROOT / "configs" / "tiers_v1_frozen.yaml"
 
@@ -50,6 +51,13 @@ SHAP_LOCAL_V1_PATH = PROCESSED_DIR / "shap" / "model_v1_dev.parquet"
 SHAP_LOCAL_FEAT_V1_PATH = PROCESSED_DIR / "shap" / "model_v1_dev_by_feature.parquet"
 FIRE_CELL_DAY_PATH = PROCESSED_DIR / "fire_cell_day.parquet"
 DETECTIONS_CLEAN_PATH = PROCESSED_DIR / "detections_clean.parquet"
+
+LIVE_DIR = PROCESSED_DIR / "live"
+LIVE_FORECAST_PATH = LIVE_DIR / "forecast_live.parquet"
+LIVE_FIRE_DAY_PATH = LIVE_DIR / "fire_cell_day_live.parquet"
+LIVE_DETECTIONS_PATH = LIVE_DIR / "detections_live.parquet"
+LIVE_WEATHER_PATH = LIVE_DIR / "weather_live.parquet"
+LIVE_SHAP_FEAT_PATH = LIVE_DIR / "shap_live_by_feature.parquet"
 
 
 def _cell_id_to_geometry(cell_id: str) -> dict[str, float]:
@@ -78,20 +86,47 @@ def _cell_id_to_geometry(cell_id: str) -> dict[str, float]:
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
+def load_cell_place_map() -> dict[str, str]:
+    """Load verified GeoNames Indian town/locality names keyed by canonical cell_id."""
+    if not CELL_PLACES_CSV.exists():
+        return {}
+    try:
+        df = pd.read_csv(CELL_PLACES_CSV)
+        if {"cell_id", "place_name"}.issubset(df.columns):
+            return dict(zip(df["cell_id"].astype(str), df["place_name"].astype(str)))
+    except Exception:
+        pass
+    return {}
+
+
+def get_place_name(cell_id: str, state: str | None = None, include_state: bool = False) -> str:
+    """Resolve a human-readable Indian place name for a cell_id (never exposes codes when mapped)."""
+    cid = str(cell_id)
+    place = load_cell_place_map().get(cid, cid)
+    if include_state and state:
+        return f"{place}, {state}"
+    return place
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
 def load_grid_metadata() -> tuple[pd.DataFrame, str]:
     """Load the 1,167 India 0.5-degree grid cells from parquet or committed audit CSV."""
+    place_map = load_cell_place_map()
     if GRID_PATH.exists():
         df = pd.read_parquet(GRID_PATH)
+        df["place_name"] = df["cell_id"].astype(str).map(place_map).fillna(df["cell_id"].astype(str))
         return df, "processed_parquet"
 
     if CELLS_AUDIT_CSV.exists():
         audit_df = pd.read_csv(CELLS_AUDIT_CSV)
         rows = []
         for rec in audit_df.itertuples(index=False):
-            geom = _cell_id_to_geometry(str(rec.cell_id))
+            cid = str(rec.cell_id)
+            geom = _cell_id_to_geometry(cid)
             rows.append(
                 {
-                    "cell_id": str(rec.cell_id),
+                    "cell_id": cid,
+                    "place_name": place_map.get(cid, cid),
                     "state": str(rec.state),
                     "max_daily_tmax": float(rec.max_daily_tmax),
                     "min_daily_tmax": float(rec.min_daily_tmax),
@@ -121,6 +156,7 @@ def build_grid_geojson(grid_source: str = "auto") -> dict[str, Any]:
                 "id": cid,
                 "properties": {
                     "cell_id": cid,
+                    "place_name": str(getattr(rec, "place_name", cid)),
                     "state": str(getattr(rec, "state", "")),
                     "lat_c": float(rec.lat_c),
                     "lon_c": float(rec.lon_c),
@@ -183,17 +219,35 @@ def validate_forecast_records(
     return valid_df, n_excluded
 
 
+def get_default_live_date():
+    """Return latest real live forecast date (capped at today) if live cache exists."""
+    from datetime import date as _date
+
+    if LIVE_FORECAST_PATH.exists():
+        try:
+            dates = pd.to_datetime(pd.read_parquet(LIVE_FORECAST_PATH, columns=["date"])["date"]).dt.date
+            today = _date.today()
+            le_today = dates[dates <= today]
+            if not le_today.empty:
+                return le_today.max()
+            if not dates.empty:
+                return dates.max()
+        except Exception:
+            pass
+    return _date(2023, 5, 15)
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def load_forecast_for_date(
     date_str: str,
     horizon: str,
     region_filter: str = "All States",
 ) -> dict[str, Any]:
-    """Load real predictions for (date_str, horizon) if processed parquet exists.
+    """Load real predictions for (date_str, horizon) from Model v1 or live Open-Meteo/FIRMS parquet.
 
-    Never generates random probabilities or synthetic forecasts. When
-    model_v1_dev.parquet is absent (fresh clone), reports unavailability cleanly
-    while still returning the validated 1,167 India grid cells for inspection.
+    Never generates random probabilities or synthetic forecasts. When no forecast
+    parquet is available locally, reports unavailability cleanly while still
+    returning the validated 1,167 India grid cells for inspection.
     """
     grid_df, grid_source = load_grid_metadata()
     known_cells = set(grid_df["cell_id"].astype(str)) if not grid_df.empty else set()
@@ -203,20 +257,26 @@ def load_forecast_for_date(
     else:
         grid_view = grid_df.copy()
 
-    if not PREDICTIONS_V1_PATH.exists():
+    if PREDICTIONS_V1_PATH.exists():
+        pred_path = PREDICTIONS_V1_PATH
+        source_label = "data/processed/predictions/model_v1_dev.parquet"
+    elif LIVE_FORECAST_PATH.exists():
+        pred_path = LIVE_FORECAST_PATH
+        source_label = "Live Open-Meteo + NASA FIRMS (XGBoost)"
+    else:
         return {
             "predictions": pd.DataFrame(),
             "grid": grid_view,
             "grid_source": grid_source,
             "data_available": False,
-            "data_source": "Unavailable (processed model_v1_dev.parquet not on disk)",
+            "data_source": "Unavailable (processed forecast parquet not on disk)",
             "freshness_date": "Not available",
             "n_excluded": 0,
             "available_dates": [],
             "horizon": horizon,
         }
 
-    pred_df = pd.read_parquet(PREDICTIONS_V1_PATH)
+    pred_df = pd.read_parquet(pred_path)
     pred_df["date"] = pd.to_datetime(pred_df["date"], errors="coerce")
     avail_dates = sorted(pred_df["date"].dropna().dt.strftime("%Y-%m-%d").unique().tolist())
     freshness = avail_dates[-1] if avail_dates else "Not available"
@@ -224,13 +284,13 @@ def load_forecast_for_date(
     target_dt = pd.to_datetime(date_str)
     day_df = pred_df[pred_df["date"] == target_dt].copy()
     if day_df.empty and avail_dates:
-        # Nearest available date only if requested date not in 2023 val set
         day_df = pd.DataFrame()
 
     if not day_df.empty and not grid_df.empty:
         day_df["cell_id"] = day_df["cell_id"].astype(str)
+        merge_cols = [c for c in ["cell_id", "place_name", "state", "lat_c", "lon_c", "lat_min", "lat_max", "lon_min", "lon_max"] if c in grid_df.columns]
         day_df = day_df.merge(
-            grid_df[["cell_id", "state", "lat_c", "lon_c", "lat_min", "lat_max", "lon_min", "lon_max"]],
+            grid_df[merge_cols],
             on="cell_id",
             how="left",
         )
@@ -244,7 +304,7 @@ def load_forecast_for_date(
         "grid": grid_view,
         "grid_source": grid_source,
         "data_available": not valid_df.empty,
-        "data_source": "data/processed/predictions/model_v1_dev.parquet",
+        "data_source": source_label,
         "freshness_date": freshness,
         "n_excluded": n_excluded,
         "available_dates": avail_dates,
@@ -259,8 +319,9 @@ def load_firms_timeseries(date_str: str | None = None) -> dict[str, Any]:
     detections_df = pd.DataFrame()
     daily_df = pd.DataFrame()
 
-    if FIRE_CELL_DAY_PATH.exists():
-        fcd = pd.read_parquet(FIRE_CELL_DAY_PATH, columns=["cell_id", "date", "n_det", "frp_sum"])
+    fcd_path = FIRE_CELL_DAY_PATH if FIRE_CELL_DAY_PATH.exists() else (LIVE_FIRE_DAY_PATH if LIVE_FIRE_DAY_PATH.exists() else None)
+    if fcd_path is not None:
+        fcd = pd.read_parquet(fcd_path, columns=["cell_id", "date", "n_det", "frp_sum"])
         fcd["date"] = pd.to_datetime(fcd["date"])
         daily_df = (
             fcd.groupby("date", as_index=False)
@@ -268,8 +329,9 @@ def load_firms_timeseries(date_str: str | None = None) -> dict[str, Any]:
             .sort_values("date")
         )
 
-    if DETECTIONS_CLEAN_PATH.exists() and date_str:
-        det = pd.read_parquet(DETECTIONS_CLEAN_PATH)
+    det_path = DETECTIONS_CLEAN_PATH if DETECTIONS_CLEAN_PATH.exists() else (LIVE_DETECTIONS_PATH if LIVE_DETECTIONS_PATH.exists() else None)
+    if det_path is not None and date_str:
+        det = pd.read_parquet(det_path)
         det["acq_date"] = pd.to_datetime(det["acq_date"]).dt.strftime("%Y-%m-%d")
         detections_df = det[det["acq_date"] == date_str].copy()
 
@@ -295,6 +357,16 @@ def load_cell_weather_series(cell_id: str) -> dict[str, Any]:
             "source": f"Open-Meteo Archive cache ({cache_path.name})",
             "is_fallback": False,
         }
+    if LIVE_WEATHER_PATH.exists():
+        wdf = pd.read_parquet(LIVE_WEATHER_PATH)
+        sub = wdf[wdf["cell_id"].astype(str) == str(cell_id)].copy()
+        if not sub.empty:
+            sub["date"] = pd.to_datetime(sub["date"], errors="coerce")
+            return {
+                "df": sub.sort_values("date").reset_index(drop=True),
+                "source": "Live Open-Meteo Archive + Forecast (48 days)",
+                "is_fallback": False,
+            }
     return {
         "df": pd.DataFrame(),
         "source": "Open-Meteo cell parquet not cached locally",
@@ -305,16 +377,16 @@ def load_cell_weather_series(cell_id: str) -> dict[str, Any]:
 @st.cache_data(ttl=600, show_spinner=False)
 def load_local_shap_for_cell(cell_id: str, date_str: str) -> dict[str, Any]:
     """Load precomputed grouped & per-feature local SHAP from parquet if available."""
-    if not SHAP_LOCAL_V1_PATH.exists():
-        return {"grouped": pd.DataFrame(), "by_feature": pd.DataFrame(), "available": False}
-
-    grp = pd.read_parquet(SHAP_LOCAL_V1_PATH)
-    grp["date_str"] = pd.to_datetime(grp["date"]).dt.strftime("%Y-%m-%d")
-    grp_sub = grp[(grp["cell_id"].astype(str) == str(cell_id)) & (grp["date_str"] == date_str)].copy()
+    grp_sub = pd.DataFrame()
+    if SHAP_LOCAL_V1_PATH.exists():
+        grp = pd.read_parquet(SHAP_LOCAL_V1_PATH)
+        grp["date_str"] = pd.to_datetime(grp["date"]).dt.strftime("%Y-%m-%d")
+        grp_sub = grp[(grp["cell_id"].astype(str) == str(cell_id)) & (grp["date_str"] == date_str)].copy()
 
     feat_sub = pd.DataFrame()
-    if SHAP_LOCAL_FEAT_V1_PATH.exists():
-        feat_df = pd.read_parquet(SHAP_LOCAL_FEAT_V1_PATH)
+    feat_path = SHAP_LOCAL_FEAT_V1_PATH if SHAP_LOCAL_FEAT_V1_PATH.exists() else (LIVE_SHAP_FEAT_PATH if LIVE_SHAP_FEAT_PATH.exists() else None)
+    if feat_path is not None:
+        feat_df = pd.read_parquet(feat_path)
         feat_df["date_str"] = pd.to_datetime(feat_df["date"]).dt.strftime("%Y-%m-%d")
         feat_sub = feat_df[
             (feat_df["cell_id"].astype(str) == str(cell_id)) & (feat_df["date_str"] == date_str)

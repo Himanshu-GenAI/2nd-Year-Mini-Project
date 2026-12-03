@@ -17,6 +17,7 @@ from src.dashboard.components.kpi_card import render_telemetry_strip
 from src.dashboard.components.section_header import render_page_header, render_section_header
 from src.dashboard.components.shap_charts import render_global_shap_bars, render_shap_waterfall
 from src.dashboard.data_access import (
+    get_place_name,
     load_global_shap_artifacts,
     load_grid_metadata,
     load_local_shap_for_cell,
@@ -200,7 +201,7 @@ def render() -> None:
                             x=cm_df["Threshold"],
                             y=cm_df["Pooled Recall"],
                             name="Pooled Recall (%)",
-                            marker_color=pal.text_secondary,
+                            marker_color=pal.secondary_accent,
                             hovertemplate="%{x}<br>Recall: %{y:.1f}%<extra></extra>",
                         )
                     )
@@ -259,8 +260,9 @@ def render() -> None:
 
     with l_col:
         with st.container(border=True, key="model_local_shap_glass"):
+            selected_place = get_place_name(selected_cell)
             render_section_header(
-                f"Local SHAP Explanation — Cell {selected_cell}",
+                f"Local SHAP Explanation — {selected_place}",
                 "Top 10 contributions in log-odds margin units (base -> prediction).",
             )
             local_shap = load_local_shap_for_cell(selected_cell, date_str)

@@ -15,8 +15,10 @@ from src.dashboard.components.charts import (
 )
 from src.dashboard.components.data_table import render_data_table
 from src.dashboard.components.empty_state import render_empty_state
+from src.dashboard.components.kpi_card import render_telemetry_strip
 from src.dashboard.components.section_header import render_page_header, render_section_header
 from src.dashboard.data_access import (
+    get_place_name,
     load_cell_weather_series,
     load_firms_timeseries,
     load_forecast_for_date,
@@ -58,6 +60,45 @@ def render() -> None:
         as_of_date=date_str,
         data_source="FIRMS + Open-Meteo Archive Audits",
         horizon=horizon,
+    )
+
+    mean_peak_tmax = (
+        f"{float(grid_df['max_daily_tmax'].mean()):.1f} °C"
+        if not grid_df.empty and "max_daily_tmax" in grid_df.columns
+        else "Not available"
+    )
+    total_firms = (
+        f"{int(firms['yearly']['kept_rows'].sum()):,}"
+        if not firms["yearly"].empty and "kept_rows" in firms["yearly"].columns
+        else "Not available"
+    )
+    render_telemetry_strip(
+        [
+            {
+                "label": "Mean Cell Peak Tmax",
+                "value": mean_peak_tmax,
+                "caption": f"Open-Meteo archive · {len(grid_df):,} cells",
+                "value_color": pal.accent_text,
+            },
+            {
+                "label": "FIRMS Kept Detections",
+                "value": total_firms,
+                "caption": "2015–2025 MODIS C6.1 vegetation fires",
+                "value_color": pal.text_primary,
+            },
+            {
+                "label": "Precipitation & KBDI",
+                "value": "Archive + API",
+                "caption": "Daily precip_24h_mm feeds recursive KBDI",
+                "value_color": pal.secondary_accent,
+            },
+            {
+                "label": "Humidity & Wind Speed",
+                "value": "Deferred",
+                "caption": "Not in Model v1 Open-Meteo inputs",
+                "value_color": pal.text_secondary,
+            },
+        ]
     )
 
     # Row 1: Asymmetric 62% / 38% Temporal + Seasonal Band (content layer)
@@ -127,7 +168,7 @@ def render() -> None:
                     x=season_df["bucket"],
                     y=season_df["base_rate"] * 100.0,
                     name="Ignition Rate (%)",
-                    marker_color=pal.risk_high,
+                    marker_color=pal.accent,
                     hovertemplate="<b>%{x}</b><br>Base Rate: %{y:.2f}%<extra></extra>",
                 )
             )
@@ -137,7 +178,7 @@ def render() -> None:
                     y=season_df["recall_top10"] * 100.0,
                     name="Recall@10% (%)",
                     mode="lines+markers",
-                    line=dict(color=pal.risk_low, width=2.2),
+                    line=dict(color=pal.secondary_accent, width=2.4),
                     yaxis="y2",
                     hovertemplate="<b>%{x}</b><br>Recall@10%: %{y:.1f}%<extra></extra>",
                 )
@@ -177,7 +218,7 @@ def render() -> None:
                     x=state_df["base_rate"] * 100.0,
                     y=state_df["bucket"],
                     orientation="h",
-                    marker_color=pal.risk_high,
+                    marker_color=pal.accent,
                     text=(state_df["base_rate"] * 100.0).map(lambda v: f"{v:.2f}%"),
                     textposition="outside",
                     cliponaxis=False,
@@ -233,9 +274,10 @@ def render() -> None:
         w_left, w_right = st.columns([1.2, 1.0], gap="large")
         with w_left:
             target_cell = selected_cell or (str(grid_df.iloc[0]["cell_id"]) if not grid_df.empty else "r30c24")
+            target_place = get_place_name(target_cell)
             weather_info = load_cell_weather_series(target_cell)
             render_section_header(
-                f"Cell Meteorological Timeseries — {target_cell}",
+                f"Location Meteorological Timeseries — {target_place}",
                 f"Open-Meteo Tmax & Precipitation (KBDI input). Source: {weather_info['source']}.",
             )
             if not weather_info["df"].empty:
@@ -270,18 +312,31 @@ def render() -> None:
 
     with tab_table:
         render_section_header(
-            "Ranked Grid Cells Explorer & Export",
-            f"Filtered cells ({region}) with geographic centroids and measured thermal extremes.",
+            "Ranked Locations Explorer & Export",
+            f"Filtered locations ({region}) with real place names, coordinates, and measured thermal extremes.",
         )
         if not grid_df.empty:
-            cols = [c for c in ["cell_id", "state", "lat_c", "lon_c", "max_daily_tmax", "min_daily_tmax"] if c in grid_df.columns]
-            table_df = grid_df[cols].sort_values(cols[-1], ascending=False)
+            cols = [c for c in ["place_name", "state", "lat_c", "lon_c", "max_daily_tmax", "min_daily_tmax"] if c in grid_df.columns]
+            table_df = (
+                grid_df[cols]
+                .sort_values("max_daily_tmax" if "max_daily_tmax" in cols else cols[-1], ascending=False)
+                .rename(
+                    columns={
+                        "place_name": "Location",
+                        "state": "State",
+                        "lat_c": "Lat (°N)",
+                        "lon_c": "Lon (°E)",
+                        "max_daily_tmax": "Peak Tmax (°C)",
+                        "min_daily_tmax": "Min Tmax (°C)",
+                    }
+                )
+            )
             render_data_table(table_df, max_height_px=340, max_rows=200, float_precision=2)
             st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
             st.download_button(
-                "Download Filtered Cells CSV",
+                "Download Filtered Locations CSV",
                 data=table_df.to_csv(index=False).encode("utf-8"),
-                file_name=f"ember_cells_{date_str}.csv",
+                file_name=f"ember_locations_{date_str}.csv",
                 mime="text/csv",
                 key="analytics_download_csv",
             )
