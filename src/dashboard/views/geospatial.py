@@ -1,4 +1,4 @@
-"""Geospatial Intelligence view — Apple Maps-inspired split canvas & live cell inspector."""
+"""Geospatial Intelligence view — Apple Maps-inspired Liquid Glass workspace & inspector."""
 
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ from src.dashboard.data_access import (
     load_forecast_for_date,
     load_local_shap_for_cell,
 )
-from src.dashboard.state import init_state, set_selected_cell
-from src.dashboard.theme import DERIVED, RISK_BAND_ORDER, risk_band
+from src.dashboard.state import get_appearance, init_state, set_selected_cell
+from src.dashboard.theme import RISK_BAND_ORDER, get_theme, risk_band
 
 
 @st.fragment
@@ -33,10 +33,13 @@ def _render_cell_diagnostics(
     pred_df: pd.DataFrame,
     grid_df: pd.DataFrame,
 ) -> None:
-    """Render unified inspector pane with cell telemetry and live /predict + /explain."""
+    """Render floating Liquid Glass cell inspector with live /predict + /explain."""
+    th = get_theme(get_appearance())
+    pal = th["palette"]
+
     grid_match = grid_df[grid_df["cell_id"].astype(str) == str(cell_id)]
     if grid_match.empty:
-        render_empty_state("No cell selected", "Click any 0.5° grid polygon on the map or choose a cell above.")
+        render_empty_state("No cell selected", "Click any 0.5° grid polygon on the map or search above.")
         return
 
     g_row = grid_match.iloc[0]
@@ -67,9 +70,9 @@ def _render_cell_diagnostics(
     weather_info = load_cell_weather_series(cell_id)
 
     st.markdown(
-        f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0;border-top:1px solid {DERIVED["hairline"]};border-bottom:1px solid {DERIVED["hairline"]};margin-bottom:14px;">'
-        f'<div><div class="ember-eyebrow">Audit Max Tmax</div><div class="ember-title ember-tabular" style="margin-top:4px;">{tmax_audit}</div></div>'
-        f'<div><div class="ember-eyebrow">Audit Min Tmax</div><div class="ember-title ember-tabular" style="margin-top:4px;">{tmin_audit}</div></div>'
+        f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0;border-top:1px solid {th["hairline"]};border-bottom:1px solid {th["hairline"]};margin-bottom:14px;">'
+        f'<div><div class="ember-eyebrow">Audit Max Tmax</div><div class="ember-title ember-tabular" style="margin-top:4px;color:{pal.text_primary};">{tmax_audit}</div></div>'
+        f'<div><div class="ember-eyebrow">Audit Min Tmax</div><div class="ember-title ember-tabular" style="margin-top:4px;color:{pal.text_primary};">{tmin_audit}</div></div>'
         f"</div>"
         f'<div class="ember-caption" style="margin-bottom:14px;">Weather cache: {html.escape(str(weather_info["source"]))}</div>',
         unsafe_allow_html=True,
@@ -129,6 +132,7 @@ def _render_cell_diagnostics(
 def render() -> None:
     """Render the Geospatial Intelligence page."""
     init_state()
+    th = get_theme(get_appearance())
     date_str = str(st.session_state["selected_date"])
     horizon = str(st.session_state["selected_horizon"])
     region = str(st.session_state["region_filter"])
@@ -144,7 +148,7 @@ def render() -> None:
 
     render_page_header(
         title="Geospatial Intelligence",
-        description="Interactive 0.5-degree polygon hazard grid, MODIS FIRMS anomalies, and cell-level SHAP diagnostics.",
+        description="Interactive 0.5-degree India spatial workspace, MODIS FIRMS anomalies, and live cell diagnostics.",
         as_of_date=date_str,
         data_source=forecast["data_source"] if data_avail else "docs/audit/cells_final_tmax_audit.csv",
         horizon=horizon,
@@ -155,7 +159,6 @@ def render() -> None:
             "Per-day forecast parquet absent; showing 0.5° grid audit Tmax layer with live API cell scoring"
         )
 
-    # Single-row unified map toolbar
     available_ids = (
         sorted(pred_df["cell_id"].astype(str).tolist())
         if not pred_df.empty
@@ -166,45 +169,47 @@ def render() -> None:
         current_sel = available_ids[0]
         set_selected_cell(current_sel)
 
-    tb1, tb2, tb3, tb4 = st.columns([2.0, 1.1, 1.0, 1.1], gap="medium")
-    with tb1:
-        selected_bands = st.multiselect(
-            "Risk Band Filter",
-            options=list(RISK_BAND_ORDER),
-            default=bands,
-            key="geo_band_filter",
-        )
-        st.session_state["band_filter"] = selected_bands
-    with tb2:
-        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-        show_firms = st.checkbox(
-            "FIRMS Detections",
-            value=False,
-            disabled=firms["detections_day"].empty,
-            help="Overlay daily NASA FIRMS detections when processed detections parquet exists.",
-            key="geo_show_firms",
-        )
-    with tb3:
-        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-        offline_canvas = st.checkbox(
-            "Offline Dark Canvas",
-            value=False,
-            key="geo_offline_canvas",
-        )
-    with tb4:
-        if available_ids:
-            chosen = st.selectbox(
-                "Inspect Grid Cell",
-                options=available_ids,
-                index=available_ids.index(current_sel) if current_sel in available_ids else 0,
-                key="geo_cell_selector",
+    # Floating Glass Filter Toolbar Strip
+    with st.container(border=True, key="geo_filter_toolbar"):
+        tb1, tb2, tb3, tb4 = st.columns([2.0, 1.0, 1.0, 1.2], gap="medium")
+        with tb1:
+            selected_bands = st.multiselect(
+                "Risk Classification Filter",
+                options=list(RISK_BAND_ORDER),
+                default=bands,
+                key="geo_band_filter",
             )
-            if chosen != current_sel:
-                set_selected_cell(chosen)
-                current_sel = chosen
+            st.session_state["band_filter"] = selected_bands
+        with tb2:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            show_firms = st.checkbox(
+                "FIRMS Detections",
+                value=False,
+                disabled=firms["detections_day"].empty,
+                help="Overlay daily NASA FIRMS detections when processed detections parquet exists.",
+                key="geo_show_firms",
+            )
+        with tb3:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            offline_canvas = st.checkbox(
+                "No-Basemap Canvas",
+                value=False,
+                key="geo_offline_canvas",
+            )
+        with tb4:
+            if available_ids:
+                chosen = st.selectbox(
+                    "Search / Inspect Cell",
+                    options=available_ids,
+                    index=available_ids.index(current_sel) if current_sel in available_ids else 0,
+                    key="geo_cell_selector",
+                )
+                if chosen != current_sel:
+                    set_selected_cell(chosen)
+                    current_sel = chosen
 
-    # Split Workspace: ~68% Open Map Stage | ~32% Inspector Panel
-    map_col, insp_col = st.columns([2.15, 1.0], gap="large")
+    # ~70% Map Workspace / ~30% Floating Liquid Glass Inspector
+    map_col, insp_col = st.columns([2.25, 1.0], gap="large")
 
     with map_col:
         if data_avail and not pred_df.empty:
@@ -216,7 +221,7 @@ def render() -> None:
             if filtered.empty:
                 render_empty_state(
                     "No grid cells match current filter",
-                    "Adjust the Risk Band Filter or Region Filter in the sidebar.",
+                    "Adjust the Risk Classification Filter or Region Filter in the sidebar.",
                 )
             else:
                 clicked = render_risk_map(
@@ -239,7 +244,7 @@ def render() -> None:
         elif not grid_df.empty:
             render_section_header(
                 "0.5-Degree Spatial Monitoring Canvas",
-                f"Showing {len(grid_df):,} India grid cells ({region}). Click any polygon to load cell diagnostics.",
+                f"Showing {len(grid_df):,} India grid cells ({region}). Click any polygon to load diagnostics.",
             )
             val_col = "max_daily_tmax" if "max_daily_tmax" in grid_df.columns else "lat_c"
             clicked = render_risk_map(
@@ -256,15 +261,23 @@ def render() -> None:
             if clicked and clicked != st.session_state.get("selected_cell_id"):
                 set_selected_cell(clicked)
                 st.rerun()
-            st.caption("Color scale: historical max daily Tmax (°C) across 2014–2025 Open-Meteo archive audit.")
+            basemap_name = "CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron"
+            st.markdown(
+                f'<div class="ember-glass-legend">'
+                f'<span class="ember-caption">Basemap: {basemap_name}</span>'
+                f'<span class="ember-caption">·</span>'
+                f'<span class="ember-caption">Color scale: 2014–2025 Open-Meteo Archive Max Tmax (°C)</span>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
         else:
             render_empty_state("Grid layer unavailable", "Verify docs/audit/cells_final_tmax_audit.csv exists.")
 
     with insp_col:
-        with st.container(border=True):
+        with st.container(border=True, key="geo_inspector_glass"):
             render_section_header(
                 "Cell Inspector",
-                "Telemetry, audit weather bounds, and live SHAP attribution.",
+                "Geographic metadata, thermal bounds & live SHAP.",
             )
             if available_ids and current_sel:
                 _render_cell_diagnostics(current_sel, date_str, pred_df, grid_df)

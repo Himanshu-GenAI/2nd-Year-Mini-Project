@@ -6,22 +6,25 @@ import html
 
 import streamlit as st
 
-from src.dashboard.theme import PALETTE
+from src.dashboard.state import get_appearance
+from src.dashboard.theme import get_theme
 
 
 def status_badge_html(label: str, online: bool = True, neutral: bool = False) -> str:
-    """Return an inline status pill with icon and semantic color."""
+    """Return an inline status pill with icon and appearance-adaptive semantic color."""
+    th = get_theme(get_appearance())
+    pal = th["palette"]
     if neutral:
-        color = PALETTE.text_secondary
+        color = pal.text_secondary
         icon = "○"
     elif online:
-        color = PALETTE.risk_low
+        color = pal.risk_low
         icon = "●"
     else:
-        color = PALETTE.risk_moderate
+        color = pal.risk_moderate
         icon = "◐"
     return (
-        f'<span class="ember-chip" style="color:{color};background:{PALETTE.surface_elevated};border-color:{PALETTE.border};">'
+        f'<span class="ember-chip" style="color:{color};background:{th["glass_elevated"]};border-color:{th["hairline"]};">'
         f"{icon} {html.escape(label)}</span>"
     )
 
@@ -32,14 +35,12 @@ def render_status_badge(label: str, online: bool = True, neutral: bool = False) 
 
 
 def render_simulated_weather_banner(reason: str = "") -> None:
-    """Render persistent amber-bordered notice when simulated weather fallback is active."""
+    """Render slim amber-accented provenance notice when forecast/weather parquets are absent."""
     detail = f" ({reason})" if reason else ""
     st.markdown(
-        f"""
-        <div class="ember-fallback-banner">
-          <strong>Simulated weather data in use</strong>{html.escape(detail)} —
-          Open-Meteo per-cell reanalysis parquets are unavailable locally. Displayed weather fields are tagged accordingly.
-        </div>
-        """,
+        f'<div class="ember-fallback-banner">'
+        f"<strong>Audit baseline active</strong>{html.escape(detail)} — "
+        f"Open-Meteo per-cell reanalysis parquets are unavailable locally. Displayed telemetry fields are labeled accordingly."
+        f"</div>",
         unsafe_allow_html=True,
     )

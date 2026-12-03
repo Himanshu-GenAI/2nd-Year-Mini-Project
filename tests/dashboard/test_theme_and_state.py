@@ -13,12 +13,14 @@ from src.dashboard.state import (
     DEFAULT_STATE,
     NAV_PAGE_NAMES,
     append_report_history,
+    get_appearance,
     init_state,
+    set_appearance,
     set_page,
     set_selected_cell,
 )
 from src.dashboard.styles import build_ember_css
-from src.dashboard.theme import PALETTE, THRESHOLDS, risk_band
+from src.dashboard.theme import DARK_PALETTE, LIGHT_PALETTE, PALETTE, THRESHOLDS, get_theme, risk_band
 
 
 def test_risk_band_frozen_boundaries():
@@ -89,3 +91,18 @@ def test_telemetry_strip_handles_empty_and_populated(monkeypatch):
     assert len(rendered) == 1
     assert "ember-telemetry-strip" in rendered[0]
     assert "1,167" in rendered[0]
+
+
+def test_appearance_switching_and_adaptive_css():
+    st.session_state.clear()
+    init_state()
+    assert get_appearance() == "light"
+    assert get_theme("light")["palette"] == LIGHT_PALETTE
+    assert get_theme("dark")["palette"] == DARK_PALETTE
+
+    set_appearance("dark")
+    assert get_appearance() == "dark"
+    dark_css = build_ember_css("dark")
+    assert DARK_PALETTE.background in dark_css
+    assert "carto-darkmatter" == get_theme("dark")["map_style"]
+    assert "carto-positron" == get_theme("light")["map_style"]

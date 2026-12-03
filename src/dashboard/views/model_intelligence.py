@@ -10,6 +10,7 @@ import streamlit as st
 
 from src.dashboard.api_client import ApiClientError, get_api_client
 from src.dashboard.components.charts import render_benchmark_comparison
+from src.dashboard.components.data_table import render_data_table
 from src.dashboard.components.empty_state import render_empty_state
 from src.dashboard.components.error_state import render_error_state
 from src.dashboard.components.kpi_card import render_telemetry_strip
@@ -21,11 +22,10 @@ from src.dashboard.data_access import (
     load_local_shap_for_cell,
     load_model_intelligence_artifacts,
 )
-from src.dashboard.state import init_state
+from src.dashboard.state import get_appearance, init_state
 from src.dashboard.theme import (
-    PALETTE,
-    RISK_BAND_META,
     RISK_BAND_ORDER,
+    get_theme,
     plotly_config,
     register_ember_plotly_template,
 )
@@ -34,6 +34,11 @@ from src.dashboard.theme import (
 def render() -> None:
     """Render the Model Intelligence transparency and evaluation page."""
     init_state()
+    appearance = get_appearance()
+    th = get_theme(appearance)
+    pal = th["palette"]
+    tname = register_ember_plotly_template(appearance)
+
     date_str = str(st.session_state["selected_date"])
     horizon = str(st.session_state["selected_horizon"])
     selected_cell = st.session_state.get("selected_cell_id") or "r30c24"
@@ -62,8 +67,6 @@ def render() -> None:
         data_source=f"Model {model_ver}",
         horizon=horizon,
     )
-
-    register_ember_plotly_template()
 
     def _test_val(model_name: str, metric: str) -> float | None:
         if test_df.empty:
@@ -94,30 +97,30 @@ def render() -> None:
                 "label": "Test PR-AUC (Model v1)",
                 "value": f"{pr_auc_test:.4f}" if pr_auc_test is not None else "Not available",
                 "caption": lift_cap,
-                "value_color": PALETTE.accent,
+                "value_color": pal.accent_text,
             },
             {
                 "label": "Test Recall@Top 10%",
                 "value": f"{rec10_test:.1%}" if rec10_test is not None else "Not available",
                 "caption": "Per-day top-10% operational capacity",
-                "value_color": PALETTE.risk_low,
+                "value_color": pal.risk_low,
             },
             {
                 "label": "Test Brier Score",
                 "value": f"{brier_test:.4f}" if brier_test is not None else "Not available",
                 "caption": "2024–2025 locked test (lower is better)",
-                "value_color": PALETTE.text_primary,
+                "value_color": pal.text_primary,
             },
             {
                 "label": "Test ROC-AUC / ECE",
                 "value": "Not available",
-                "caption": "Logged test CSV tracks PR-AUC, Recall@10%, Prec@5%, Brier",
-                "value_color": PALETTE.text_secondary,
+                "caption": "Saved artifacts log PR-AUC, Recall@10%, Prec@5%, Brier",
+                "value_color": pal.text_secondary,
             },
         ]
     )
 
-    # Row 1: Evaluation & Calibration Workbench (50% / 50% open canvas)
+    # Row 1: Benchmark Performance & Calibration Workbench
     eval_left, eval_right = st.columns(2, gap="large")
 
     with eval_left:
@@ -143,7 +146,7 @@ def render() -> None:
                 ]
                 pivot = pivot[col_order]
                 render_benchmark_comparison(pivot, metric_col="pr_auc", height=230)
-                st.dataframe(pivot.round(4), width="stretch", hide_index=True)
+                render_data_table(pivot, max_height_px=200, float_precision=4)
             else:
                 render_empty_state("Test benchmark CSV missing", "Run python scripts/run_test_once.py.")
 
@@ -156,13 +159,13 @@ def render() -> None:
                 ].drop_duplicates(subset=["model"], keep="last")
                 render_benchmark_comparison(prim_val, metric_col="pr_auc", height=300)
                 show_cols = [c for c in ["model", "pr_auc", "pr_auc_over_base", "recall_top10", "precision_top5", "brier"] if c in prim_val.columns]
-                st.dataframe(prim_val[show_cols].sort_values("pr_auc", ascending=False), width="stretch", hide_index=True, height=220)
+                render_data_table(prim_val[show_cols].sort_values("pr_auc", ascending=False), max_height_px=240, float_precision=4)
             else:
                 render_empty_state("Validation CSV missing", "docs/results.csv not found.")
 
         with tab_boot:
             if not boot_df.empty:
-                st.dataframe(boot_df, width="stretch", hide_index=True)
+                render_data_table(boot_df, max_height_px=300, float_precision=4)
             else:
                 render_empty_state("Bootstrap CSV missing", "docs/audit/test_bootstrap.csv not found.")
 
@@ -188,7 +191,7 @@ def render() -> None:
                             x=cm_df["Threshold"],
                             y=cm_df["Precision (PPV)"],
                             name="Precision / Hit Rate (%)",
-                            marker_color=PALETTE.accent,
+                            marker_color=pal.accent,
                             hovertemplate="%{x}<br>Precision: %{y:.1f}%<extra></extra>",
                         )
                     )
@@ -197,14 +200,14 @@ def render() -> None:
                             x=cm_df["Threshold"],
                             y=cm_df["Pooled Recall"],
                             name="Pooled Recall (%)",
-                            marker_color=PALETTE.text_secondary,
+                            marker_color=pal.text_secondary,
                             hovertemplate="%{x}<br>Recall: %{y:.1f}%<extra></extra>",
                         )
                     )
                     fig.update_layout(
-                        template="ember_dark",
+                        template=tname,
                         barmode="group",
-                        height=330,
+                        height=340,
                         xaxis_title="Frozen Alert Threshold (2024–2025 Test)",
                         yaxis_title="Percentage (%)",
                     )
@@ -217,9 +220,9 @@ def render() -> None:
             if rel_png and Path(rel_png).exists():
                 st.image(rel_png, caption="Model v1 Reliability Diagram (2023 Validation Primary Set; docs/audit/model_v1_reliability.png)", width="stretch")
             else:
-                render_empty_state("Reliability diagram image not found", "Run python scripts/run_phase_e.py to generate docs/audit/model_v1_reliability.png.")
+                render_empty_state("Reliability diagram image not found", "Run python scripts/run_phase_e.py.")
 
-    # Row 2: Hairline Divider + Asymmetric 58% / 42% Explainability Studio
+    # Row 2: Global TreeSHAP + Floating Glass Local SHAP Inspector
     st.markdown('<div class="ember-hairline-top"></div>', unsafe_allow_html=True)
     g_col, l_col = st.columns([1.35, 1.0], gap="large")
 
@@ -252,13 +255,13 @@ def render() -> None:
                     for f, g in shap_art["driver_groups"].items()
                 ]
             )
-            st.dataframe(map_df, width="stretch", hide_index=True, height=330)
+            render_data_table(map_df, max_height_px=340)
 
     with l_col:
-        with st.container(border=True):
+        with st.container(border=True, key="model_local_shap_glass"):
             render_section_header(
-                f"Local SHAP Waterfall — Cell {selected_cell}",
-                "Top 10 contributions in log-odds margin units (base -> prediction). Choose any cell in Geospatial Intelligence.",
+                f"Local SHAP Explanation — Cell {selected_cell}",
+                "Top 10 contributions in log-odds margin units (base -> prediction).",
             )
             local_shap = load_local_shap_for_cell(selected_cell, date_str)
             if local_shap["available"] and not local_shap["by_feature"].empty:
@@ -268,7 +271,6 @@ def render() -> None:
                 ]
                 render_shap_waterfall(contribs, top_n=10, height=350)
             else:
-                # Resolve real cell coordinates from loaded India mesh
                 lat_val, lon_val = 21.25, 79.25
                 if not grid_df.empty:
                     c_match = grid_df[grid_df["cell_id"].astype(str) == str(selected_cell)]
@@ -296,13 +298,14 @@ def render() -> None:
                         "python scripts/run_shap_v1.py",
                     )
 
-    # Row 3: Hairline Divider + Audit Provenance & Leakage Ledger
+    # Row 3: Audit Provenance & Leakage Ledger
     st.markdown('<div class="ember-hairline-top"></div>', unsafe_allow_html=True)
     render_section_header(
         "Data Provenance, Risk Band Thresholds & Anti-Leakage Guarantee",
         "Chronological boundaries from src/config.py and frozen percentile tiers from configs/tiers_v1_frozen.yaml.",
     )
     splits = model_art.get("splits", {})
+    meta_map = th["risk_band_meta"]
     c_s1, c_s2 = st.columns(2, gap="large")
     with c_s1:
         st.markdown(
@@ -318,10 +321,10 @@ def render() -> None:
         )
     with c_s2:
         tier_rows = [
-            {"Band": b, "Threshold Rule": RISK_BAND_META[b]["rule"], "Frozen Name": "Critical" if b == "Extreme" else b}
+            {"Band": b, "Threshold Rule": meta_map[b]["rule"], "Frozen Name": "Critical" if b == "Extreme" else b}
             for b in RISK_BAND_ORDER
         ]
-        st.dataframe(pd.DataFrame(tier_rows), width="stretch", hide_index=True)
+        render_data_table(pd.DataFrame(tier_rows), max_height_px=220)
         tier_ver = str(frozen_tiers.get("model_version") or model_ver)
         st.caption(
             f"Frozen version: {tier_ver} · Cutoffs frozen from 2023 validation primary set (never recomputed on test)."

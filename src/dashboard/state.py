@@ -1,4 +1,4 @@
-"""Centralized Streamlit session state schema and cache management."""
+"""Centralized Streamlit session state schema, appearance persistence & cache helpers."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ SUPPORTED_HORIZONS: tuple[str, ...] = ("48h (t+1..t+2)",)
 
 DEFAULT_STATE: dict[str, Any] = {
     "current_page": "Overview",
+    "appearance": "light",
     "selected_horizon": "48h (t+1..t+2)",
     "selected_date": date(2023, 5, 15),
     "selected_cell_id": None,
@@ -38,7 +39,7 @@ DEFAULT_STATE: dict[str, Any] = {
 
 
 def init_state() -> None:
-    """Initialize all canonical session_state keys exactly once."""
+    """Initialize all canonical session_state keys and sync persisted appearance."""
     for key, default_val in DEFAULT_STATE.items():
         if key not in st.session_state:
             if isinstance(default_val, list):
@@ -47,6 +48,31 @@ def init_state() -> None:
                 st.session_state[key] = dict(default_val)
             else:
                 st.session_state[key] = default_val
+
+    # Restore persisted appearance from query params on fresh browser tabs
+    try:
+        qp_theme = st.query_params.get("theme")
+        if qp_theme in ("light", "dark") and "appearance_user_set" not in st.session_state:
+            st.session_state["appearance"] = qp_theme
+    except Exception:
+        pass
+
+
+def get_appearance() -> str:
+    """Return active appearance mode ('light' default or 'dark')."""
+    val = str(st.session_state.get("appearance", "light")).lower()
+    return "dark" if val == "dark" else "light"
+
+
+def set_appearance(mode: str) -> None:
+    """Persist selected appearance mode across navigation and browser reloads."""
+    normalized = "dark" if str(mode).lower() == "dark" else "light"
+    st.session_state["appearance"] = normalized
+    st.session_state["appearance_user_set"] = True
+    try:
+        st.query_params["theme"] = normalized
+    except Exception:
+        pass
 
 
 def set_page(page_name: str) -> None:

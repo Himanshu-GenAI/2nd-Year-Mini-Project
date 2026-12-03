@@ -1,22 +1,23 @@
-"""EMBER CSS design system generated strictly from theme.py tokens.
+"""EMBER adaptive Light/Dark Liquid Glass CSS design system.
 
-Designed desktop-first (1440px & 1920px) with full-width canvas, macOS source-list
-sidebar navigation with monochrome vector glyphs, hairline surface hierarchy, and
-responsive mobile fallback below 900px.
+All colors and translucencies come strictly from src/dashboard/theme.py tokens.
+Implements Apple's two-layer discipline: Liquid Glass on the floating functional
+layer (sidebar, toolbars, telemetry strip, inspector, floating map controls) and
+crisp high-contrast surfaces on the content layer.
 """
 
 from __future__ import annotations
 
 from urllib.parse import quote
 
-from src.dashboard.theme import DERIVED, FONT_STACK, MONO_STACK, PALETTE
+from src.dashboard.theme import FONT_STACK, MONO_STACK, Palette, get_theme
 
 
 def _svg_mask_uri(svg_inner: str) -> str:
-    """Encode an SVG fragment as a CSS mask-image data URI with zero hex literals."""
+    """Encode an SVG fragment as a CSS mask-image URI with zero hex literals."""
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
-        f'stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+        f'stroke="black" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'
         f"{svg_inner}</svg>"
     )
     return f'url("data:image/svg+xml;utf8,{quote(svg)}")'
@@ -53,8 +54,11 @@ _NAV_MASKS = {
 }
 
 
-def build_ember_css() -> str:
-    """Return the complete EMBER dark stylesheet parameterized strictly by theme.py."""
+def build_ember_css(appearance: str = "light") -> str:
+    """Return adaptive Light/Dark Liquid Glass stylesheet parameterized by theme.py."""
+    th = get_theme(appearance)
+    pal: Palette = th["palette"]
+
     nav_icon_rules = "\n".join(
         f"""
 .st-key-sidebar_nav_{idx} button::before {{
@@ -73,10 +77,11 @@ def build_ember_css() -> str:
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-  opacity: 0.85;
+  opacity: 0.78;
+  transition: opacity 150ms ease-out;
 }}
 .st-key-sidebar_nav_{idx} button[kind="primary"]::before {{
-  background-color: {PALETTE.accent} !important;
+  background-color: {pal.accent} !important;
   opacity: 1;
 }}"""
         for idx, mask_uri in _NAV_MASKS.items()
@@ -85,30 +90,32 @@ def build_ember_css() -> str:
     return f"""
 <style>
 :root {{
-  --ember-bg: {PALETTE.background};
-  --ember-sidebar: {PALETTE.sidebar};
-  --ember-surface: {PALETTE.surface};
-  --ember-elevated: {PALETTE.surface_elevated};
-  --ember-border: {PALETTE.border};
-  --ember-hairline: {DERIVED['hairline']};
-  --ember-text: {PALETTE.text_primary};
-  --ember-text-sec: {PALETTE.text_secondary};
-  --ember-accent: {PALETTE.accent};
-  --ember-focus: {DERIVED['focus_ring']};
-  --ember-hover: {DERIVED['hover_overlay']};
+  --ember-bg: {pal.background};
+  --ember-sidebar: {th['glass_sidebar']};
+  --ember-surface: {pal.surface};
+  --ember-glass: {th['glass_elevated']};
+  --ember-border: {pal.border};
+  --ember-hairline: {th['hairline']};
+  --ember-text: {pal.text_primary};
+  --ember-text-sec: {pal.text_secondary};
+  --ember-accent: {pal.accent};
+  --ember-accent-text: {pal.accent_text};
+  color-scheme: {th['mode']};
 }}
 
-/* Global charcoal canvas */
+/* Global Canvas Layer (warm Light off-white or deep graphite Dark) */
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-  background-color: {PALETTE.background} !important;
-  color: {PALETTE.text_primary} !important;
+  background-color: {pal.background} !important;
+  background-image: radial-gradient(ellipse 75% 45% at 82% -8%, {th['ambient_glow']}, {th['transparent']}) !important;
+  color: {pal.text_primary} !important;
   font-family: {FONT_STACK} !important;
   font-size: 15px;
   line-height: 1.48;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms ease-out, color 220ms ease-out;
 }}
 
-/* Remove Streamlit top chrome bar & decoration while preserving sidebar toggle */
+/* Transparent Streamlit top chrome preserving mobile drawer toggle */
 [data-testid="stHeader"] {{
   background: transparent !important;
   border-bottom: none !important;
@@ -123,107 +130,135 @@ footer {{
   display: none !important;
 }}
 
-/* Full-width desktop canvas (eliminates narrow centered container) */
+/* Full-width fluid desktop layout */
 [data-testid="stMainBlockContainer"] {{
   max-width: none !important;
   width: 100% !important;
   padding: 0.75rem 2.25rem 3rem 2.25rem !important;
 }}
 
-/* Fixed macOS-grade 260px sidebar on desktop */
+/* Liquid Glass Floating Sidebar (~252px desktop) */
 [data-testid="stSidebar"] {{
-  background-color: {PALETTE.sidebar} !important;
-  border-right: 1px solid {DERIVED['hairline']} !important;
+  background-color: {th['glass_sidebar']} !important;
+  backdrop-filter: blur(24px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.45) !important;
+  border-right: 1px solid {th['glass_border']} !important;
+  box-shadow: inset -1px 0 0 {th['hairline']}, {th['glass_shadow']} !important;
 }}
 
 @media (min-width: 901px) {{
   [data-testid="stSidebar"] {{
-    min-width: 260px !important;
-    max-width: 260px !important;
+    min-width: 252px !important;
+    max-width: 252px !important;
   }}
 }}
 
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-  padding: 1.15rem 0.9rem 1.25rem 0.9rem !important;
+  padding: 1.15rem 0.85rem 1.25rem 0.85rem !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stSidebarNav"] {{
   display: none !important;
 }}
 
-/* Source-list navigation buttons */
+/* Source-list navigation items */
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button {{
   width: 100%;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
   min-height: 40px !important;
-  padding: 0.5rem 0.75rem !important;
+  padding: 0.45rem 0.72rem !important;
   margin-bottom: 2px !important;
-  border-radius: 9px !important;
+  border-radius: 10px !important;
   border: 1px solid transparent !important;
   background-color: transparent !important;
-  color: {PALETTE.text_secondary} !important;
+  color: {pal.text_secondary} !important;
   font-weight: 500 !important;
-  font-size: 0.89rem !important;
+  font-size: 0.885rem !important;
   text-align: left !important;
-  transition: background-color 150ms ease-out, color 150ms ease-out;
+  box-shadow: none !important;
+  transition: background-color 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
 }}
 
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button:hover {{
-  background-color: {DERIVED['hover_overlay']} !important;
-  color: {PALETTE.text_primary} !important;
+  background-color: {th['hover_overlay']} !important;
+  color: {pal.text_primary} !important;
 }}
 
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button[kind="primary"] {{
-  background-color: {DERIVED['active_overlay']} !important;
-  color: {PALETTE.text_primary} !important;
-  border-color: transparent !important;
-  box-shadow: inset 2.5px 0 0 {PALETTE.accent} !important;
+  background-color: {th['glass_elevated']} !important;
+  color: {pal.text_primary} !important;
+  border: 1px solid {th['glass_border']} !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, 0 2px 8px {th['hairline']} !important;
   font-weight: 600 !important;
 }}
 
 {nav_icon_rules}
 
+/* Appearance segmented buttons in sidebar */
+[data-testid="stSidebar"] [class*="st-key-appearance_btn_"] button {{
+  min-height: 34px !important;
+  padding: 0.25rem 0.5rem !important;
+  border-radius: 8px !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  border: 1px solid {th['hairline']} !important;
+  background-color: transparent !important;
+  color: {pal.text_secondary} !important;
+}}
+
+[data-testid="stSidebar"] [class*="st-key-appearance_btn_"] button[kind="primary"] {{
+  background-color: {th['glass_elevated']} !important;
+  color: {pal.text_primary} !important;
+  border-color: {th['glass_border']} !important;
+  box-shadow: 0 1px 4px {th['hairline']} !important;
+  font-weight: 600 !important;
+}}
+
 /* General interactive buttons & touch targets */
 .stButton > button,
 .stDownloadButton > button {{
   min-height: 40px !important;
-  border-radius: 9px !important;
-  border: 1px solid {DERIVED['hairline']} !important;
-  background-color: {PALETTE.surface_elevated} !important;
-  color: {PALETTE.text_primary} !important;
+  border-radius: 10px !important;
+  border: 1px solid {th['hairline']} !important;
+  background-color: {th['glass_elevated']} !important;
+  color: {pal.text_primary} !important;
   font-weight: 500 !important;
   font-size: 0.875rem !important;
-  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  box-shadow: 0 1px 2px {th['hairline_soft']} !important;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out, box-shadow 160ms ease-out;
 }}
 
 .stButton > button:hover,
 .stDownloadButton > button:hover {{
-  background-color: {DERIVED['active_overlay']} !important;
-  border-color: {PALETTE.border} !important;
+  background-color: {th['active_overlay']} !important;
+  border-color: {pal.border} !important;
+  transform: translateY(-1px);
 }}
 
 .stButton > button[kind="primary"]:not([data-testid="stSidebar"] *),
 .stDownloadButton > button[kind="primary"] {{
-  background-color: {PALETTE.accent} !important;
-  border-color: {PALETTE.accent} !important;
-  color: {PALETTE.background} !important;
+  background-color: {pal.accent} !important;
+  border-color: {pal.accent} !important;
+  color: {th['button_primary_fg']} !important;
   font-weight: 600 !important;
+  box-shadow: 0 4px 14px {th['focus_ring']} !important;
 }}
 
-/* Sidebar utility refresh link-button */
 [data-testid="stSidebar"] .st-key-sidebar_refresh_btn button {{
   min-height: 36px !important;
   background-color: transparent !important;
-  border: 1px solid {DERIVED['hairline']} !important;
-  color: {PALETTE.text_secondary} !important;
+  border: 1px solid {th['hairline']} !important;
+  color: {pal.text_secondary} !important;
   font-size: 0.82rem !important;
+  box-shadow: none !important;
 }}
 
 [data-testid="stSidebar"] .st-key-sidebar_refresh_btn button:hover {{
-  color: {PALETTE.text_primary} !important;
-  background-color: {DERIVED['hover_overlay']} !important;
+  color: {pal.text_primary} !important;
+  background-color: {th['hover_overlay']} !important;
+  transform: none;
 }}
 
 /* Focus accessibility rings */
@@ -232,63 +267,214 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {{
-  outline: 2px solid {PALETTE.accent} !important;
-  box-shadow: 0 0 0 4px {DERIVED['focus_ring']} !important;
+  outline: 2px solid {pal.accent} !important;
+  box-shadow: 0 0 0 4px {th['focus_ring']} !important;
   outline-offset: 1px !important;
 }}
 
-/* Inputs & selectboxes */
+/* Theme-consistent Markdown, Labels, Captions across Light & Dark */
+[data-testid="stMain"] p,
+[data-testid="stMain"] li,
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stWidgetLabel"] label,
+[data-testid="stWidgetLabel"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p,
+[data-testid="stCheckbox"] label span {{
+  color: {pal.text_primary} !important;
+}}
+
+[data-testid="stCaptionContainer"] p,
+.stCaption {{
+  color: {pal.text_secondary} !important;
+}}
+
+/* Theme-consistent Inputs, Selectboxes, DateInput, Popovers, Steppers, Checkboxes */
+[data-testid="stSelectbox"] > div > div,
+[data-testid="stMultiSelect"] > div > div,
+[data-testid="stDateInputField"],
+[data-testid="stDateInput"] > div > div,
+[data-testid="stNumberInput"] > div > div,
+[data-testid="stTextInput"] > div > div,
 [data-baseweb="select"] > div,
+[data-baseweb="select"] > div > div,
+[data-baseweb="input"],
+[data-baseweb="base-input"],
 [data-testid="stDateInput"] input,
 [data-testid="stNumberInput"] input,
 [data-testid="stTextInput"] input {{
-  background-color: {PALETTE.surface} !important;
-  border-color: {DERIVED['hairline']} !important;
-  color: {PALETTE.text_primary} !important;
-  border-radius: 9px !important;
+  background-color: {pal.surface_elevated} !important;
+  border-color: {th['hairline']} !important;
+  color: {pal.text_primary} !important;
+  -webkit-text-fill-color: {pal.text_primary} !important;
+  border-radius: 10px !important;
   min-height: 40px !important;
 }}
 
-/* Soften any Streamlit bordered container to hairline surface instead of boxy wireframes */
+input:disabled,
+[data-testid="stTextInput"] input:disabled {{
+  color: {pal.text_secondary} !important;
+  -webkit-text-fill-color: {pal.text_secondary} !important;
+  opacity: 0.9 !important;
+}}
+
+[data-testid="stSelectbox"] span,
+[data-testid="stSelectbox"] div,
+[data-testid="stSelectbox"] input,
+[data-testid="stDateInputField"] span,
+[data-testid="stDateInputFieldsScroller"] span,
+[data-baseweb="select"] span,
+[data-baseweb="select"] div {{
+  color: {pal.text_primary} !important;
+}}
+
+[data-testid="stSelectbox"] svg,
+[data-testid="stDateInput"] svg,
+[data-testid="stNumberInput"] button svg,
+[data-testid="stTooltipIcon"] svg {{
+  color: {pal.text_secondary} !important;
+}}
+
+[data-testid="stNumberInput"] button,
+[data-testid="stNumberInputStepDown"],
+[data-testid="stNumberInputStepUp"] {{
+  background-color: {pal.surface} !important;
+  border-left: 1px solid {th['hairline']} !important;
+  color: {pal.text_primary} !important;
+}}
+
+[data-testid="stNumberInput"] button:hover {{
+  background-color: {th['hover_overlay']} !important;
+}}
+
+[data-testid="stCheckbox"] label > span:first-child {{
+  background-color: {pal.surface_elevated} !important;
+  border-color: {pal.border} !important;
+}}
+
+[data-testid="stCheckbox"] input:checked + span,
+[data-testid="stCheckbox"] [aria-checked="true"] {{
+  background-color: {pal.accent} !important;
+  border-color: {pal.accent} !important;
+}}
+
+[data-baseweb="popover"] > div,
+[data-baseweb="menu"],
+[role="listbox"],
+[data-baseweb="calendar"] {{
+  background-color: {pal.surface_elevated} !important;
+  color: {pal.text_primary} !important;
+  border: 1px solid {th['hairline']} !important;
+  border-radius: 12px !important;
+  box-shadow: {th['glass_shadow']} !important;
+}}
+
+[role="option"] {{
+  background-color: transparent !important;
+  color: {pal.text_primary} !important;
+}}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {{
+  background-color: {th['hover_overlay']} !important;
+}}
+
+[data-baseweb="tag"] {{
+  background-color: {th['accent_tint']} !important;
+  color: {pal.accent_text} !important;
+  border: 1px solid {th['focus_ring']} !important;
+  border-radius: 7px !important;
+}}
+
+[data-baseweb="tag"] span {{
+  color: {pal.accent_text} !important;
+  font-weight: 600 !important;
+}}
+
+/* Liquid Glass Container overrides (used selectively for floating Inspector / Archive panes) */
 [data-testid="stVerticalBlockBorderWrapper"] {{
-  background-color: {PALETTE.surface} !important;
-  border: 1px solid {DERIVED['hairline']} !important;
-  border-radius: 14px !important;
-  padding: 0.5rem 0.65rem !important;
+  background-color: {th['glass_surface']} !important;
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+  border: 1px solid {th['glass_border']} !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']} !important;
+  padding: 0.65rem 0.85rem !important;
 }}
 
 /* Tabs */
 [data-baseweb="tab-list"] {{
-  gap: 1rem;
-  border-bottom: 1px solid {DERIVED['hairline']};
+  gap: 1.15rem;
+  border-bottom: 1px solid {th['hairline']};
 }}
 
 [data-baseweb="tab"] {{
   min-height: 40px;
-  color: {PALETTE.text_secondary} !important;
+  color: {pal.text_secondary} !important;
   font-weight: 500;
   font-size: 0.875rem !important;
+  background: transparent !important;
 }}
 
 [data-baseweb="tab"][aria-selected="true"] {{
-  color: {PALETTE.text_primary} !important;
-  border-bottom-color: {PALETTE.accent} !important;
+  color: {pal.text_primary} !important;
+  border-bottom-color: {pal.accent} !important;
+  font-weight: 600 !important;
 }}
 
-/* Expanders */
-[data-testid="stExpander"] {{
-  background-color: {PALETTE.surface} !important;
-  border: 1px solid {DERIVED['hairline']} !important;
+/* Expanders & JSON / Code blocks across Light & Dark */
+[data-testid="stExpander"],
+[data-testid="stExpander"] details,
+[data-testid="stExpanderDetails"] {{
+  background-color: {pal.surface} !important;
+  border-color: {th['hairline']} !important;
+  color: {pal.text_primary} !important;
+  border-radius: 12px !important;
+}}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary:hover {{
+  background-color: {pal.surface} !important;
+  color: {pal.text_primary} !important;
+  border-radius: 12px !important;
+}}
+
+[data-testid="stExpander"] summary svg {{
+  fill: {pal.text_secondary} !important;
+  color: {pal.text_secondary} !important;
+}}
+
+[data-testid="stJson"],
+[data-testid="stJson"] > div,
+.react-json-view {{
+  background-color: transparent !important;
+  color: {pal.text_primary} !important;
+}}
+
+[data-testid="stCode"],
+[data-testid="stCode"] pre {{
+  background-color: {pal.surface} !important;
+  color: {pal.text_primary} !important;
+  border: 1px solid {th['hairline']} !important;
   border-radius: 10px !important;
 }}
 
-/* Typography scale */
+[data-testid="stCode"] pre code {{
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}}
+
+/* Typography hierarchy */
 .ember-display {{
   font-size: 2rem;
   line-height: 2.3rem;
   font-weight: 600;
   letter-spacing: -0.025em;
-  color: {PALETTE.text_primary};
+  color: {pal.text_primary};
   margin: 0;
 }}
 
@@ -297,7 +483,7 @@ select:focus-visible,
   line-height: 1.65rem;
   font-weight: 600;
   letter-spacing: -0.015em;
-  color: {PALETTE.text_primary};
+  color: {pal.text_primary};
   margin: 0;
 }}
 
@@ -306,7 +492,7 @@ select:focus-visible,
   line-height: 1.45rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: {PALETTE.text_primary};
+  color: {pal.text_primary};
   margin: 0;
 }}
 
@@ -316,21 +502,21 @@ select:focus-visible,
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: {DERIVED['text_muted']};
+  color: {pal.text_secondary};
 }}
 
 .ember-body {{
   font-size: 0.9375rem;
   line-height: 1.5rem;
   font-weight: 400;
-  color: {PALETTE.text_primary};
+  color: {pal.text_primary};
 }}
 
 .ember-caption {{
   font-size: 0.8125rem;
-  line-height: 1.2rem;
+  line-height: 1.25rem;
   font-weight: 400;
-  color: {PALETTE.text_secondary};
+  color: {pal.text_secondary};
 }}
 
 .ember-tabular {{
@@ -342,7 +528,7 @@ select:focus-visible,
   font-variant-numeric: tabular-nums;
 }}
 
-/* Header bar & provenance pills */
+/* Header bar & floating provenance pills */
 .ember-header-row {{
   display: flex;
   flex-wrap: wrap;
@@ -351,7 +537,7 @@ select:focus-visible,
   gap: 16px;
   padding-bottom: 14px;
   margin-bottom: 18px;
-  border-bottom: 1px solid {DERIVED['hairline']};
+  border-bottom: 1px solid {th['hairline']};
 }}
 
 @media (min-width: 1121px) {{
@@ -365,30 +551,38 @@ select:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  border: 1px solid {DERIVED['hairline']};
+  border: 1px solid {th['hairline']};
   white-space: nowrap;
 }}
 
-/* Apple Stocks-inspired integrated 4-metric telemetry strip */
+/* Floating Liquid Glass 4-metric telemetry strip */
 .ember-telemetry-strip {{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background-color: {PALETTE.surface};
-  border: 1px solid {DERIVED['hairline']};
-  border-radius: 14px;
+  background-color: {th['glass_surface']};
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid {th['glass_border']};
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
   margin-bottom: 22px;
   overflow: hidden;
 }}
 
 .ember-telemetry-cell {{
   padding: 16px 22px;
-  border-right: 1px solid {DERIVED['hairline']};
+  border-right: 1px solid {th['hairline']};
   min-width: 0;
+  transition: background-color 160ms ease-out;
+}}
+
+.ember-telemetry-cell:hover {{
+  background-color: {th['hover_overlay']};
 }}
 
 .ember-telemetry-cell:last-child {{
@@ -407,16 +601,35 @@ select:focus-visible,
   text-overflow: ellipsis;
 }}
 
-/* Subtle surface & hairline structural utilities (replaces boxed cards) */
-.ember-panel {{
-  background-color: {PALETTE.surface};
-  border: 1px solid {DERIVED['hairline']};
-  border-radius: 14px;
+/* Floating Liquid Glass Inspector & Map Legend surfaces */
+.ember-glass-panel {{
+  background-color: {th['glass_surface']};
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid {th['glass_border']};
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
   padding: 20px 22px;
 }}
 
+.ember-glass-legend {{
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 10px;
+  background-color: {th['glass_elevated']};
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid {th['glass_border']};
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+}}
+
+/* Content Layer structural surfaces (no glass in content layer) */
 .ember-hairline-top {{
-  border-top: 1px solid {DERIVED['hairline']};
+  border-top: 1px solid {th['hairline']};
   padding-top: 22px;
   margin-top: 22px;
 }}
@@ -426,8 +639,14 @@ select:focus-visible,
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 10px 2px;
-  border-bottom: 1px solid {DERIVED['hairline_soft']};
+  padding: 9px 4px;
+  border-bottom: 1px solid {th['hairline_soft']};
+  transition: background-color 140ms ease-out;
+}}
+
+.ember-watchlist-row:hover {{
+  background-color: {th['hover_overlay']};
+  border-radius: 8px;
 }}
 
 .ember-watchlist-row:last-child {{
@@ -437,90 +656,148 @@ select:focus-visible,
 .ember-summary-lead {{
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: {PALETTE.text_secondary};
-  padding-bottom: 16px;
+  color: {pal.text_secondary};
+  padding-bottom: 14px;
   margin-bottom: 14px;
-  border-bottom: 1px solid {DERIVED['hairline']};
+  border-bottom: 1px solid {th['hairline']};
 }}
 
-/* Thin inline warning / fallback bar */
 .ember-fallback-banner {{
-  background-color: {DERIVED['warning_banner_bg']};
-  border: 1px solid {DERIVED['warning_banner_border']};
-  border-left: 3px solid {PALETTE.risk_moderate};
+  background-color: {th['warning_banner_bg']};
+  border: 1px solid {th['warning_banner_border']};
+  border-left: 3px solid {pal.risk_moderate};
   border-radius: 10px;
   padding: 10px 16px;
   margin-bottom: 18px;
-  color: {PALETTE.text_primary};
+  color: {pal.text_primary};
   font-size: 0.85rem;
 }}
 
-/* Editorial reader measure on Intelligence Reports */
-.ember-prose-reader,
+/* Adaptive theme-aware data table */
+.ember-table-wrap {{
+  background-color: {pal.surface};
+  border: 1px solid {th['hairline']};
+  border-radius: 12px;
+  overflow-x: auto;
+  overflow-y: auto;
+}}
+
+.ember-table {{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.835rem;
+  font-variant-numeric: tabular-nums;
+}}
+
+.ember-table th {{
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: {pal.text_secondary};
+  border-bottom: 1px solid {th['hairline']};
+  background-color: {pal.surface};
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+}}
+
+.ember-table td {{
+  padding: 9px 14px;
+  color: {pal.text_primary};
+  border-bottom: 1px solid {th['hairline_soft']};
+  white-space: nowrap;
+}}
+
+.ember-table tbody tr:hover {{
+  background-color: {th['hover_overlay']};
+}}
+
+.ember-table tbody tr:last-child td {{
+  border-bottom: none;
+}}
+
+/* Editorial reader measure */
 .st-key-report_reader_doc [data-testid="stMarkdownContainer"] p,
 .st-key-report_reader_doc [data-testid="stMarkdownContainer"] li {{
   max-width: 74ch;
-  line-height: 1.6;
+  line-height: 1.62;
+  color: {pal.text_primary};
 }}
 
 .ember-card {{
-  background-color: {PALETTE.surface};
-  border: 1px solid {DERIVED['hairline']};
-  border-radius: 12px;
+  background-color: {pal.surface};
+  border: 1px solid {th['hairline']};
+  border-radius: 14px;
   padding: 16px 20px;
   margin-bottom: 14px;
 }}
 
 .ember-card-elevated {{
-  background-color: {PALETTE.surface_elevated};
-  border-radius: 10px;
+  background-color: {th['glass_elevated']};
+  border: 1px solid {th['hairline']};
+  border-radius: 12px;
   padding: 14px 16px;
 }}
 
 .ember-skeleton {{
-  background-color: {PALETTE.surface_elevated};
-  border: 1px solid {DERIVED['hairline']};
-  border-radius: 10px;
+  background-color: {pal.surface};
+  border: 1px solid {th['hairline']};
+  border-radius: 12px;
 }}
 
-/* Monospace code spans */
+/* Inline code spans */
 code {{
   font-family: {MONO_STACK} !important;
-  color: {PALETTE.text_primary} !important;
-  background-color: {PALETTE.surface_elevated} !important;
-  border: 1px solid {DERIVED['hairline']} !important;
+  color: {pal.text_primary} !important;
+  background-color: {th['hover_overlay']} !important;
+  border: 1px solid {th['hairline']} !important;
   border-radius: 6px !important;
   padding: 0.1rem 0.35rem !important;
 }}
 
-/* Diagnostic image borders */
 [data-testid="stImage"] img {{
-  border-radius: 10px !important;
-  border: 1px solid {DERIVED['hairline']} !important;
+  border-radius: 12px !important;
+  border: 1px solid {th['hairline']} !important;
 }}
 
-/* Scrollbar styling */
+/* Scrollbars */
 ::-webkit-scrollbar {{
   width: 8px;
   height: 8px;
 }}
 ::-webkit-scrollbar-track {{
-  background: {PALETTE.background};
+  background: {pal.background};
 }}
 ::-webkit-scrollbar-thumb {{
-  background: {PALETTE.border};
+  background: {pal.border};
   border-radius: 999px;
 }}
 
-/* Reduced motion */
+/* Accessibility fallbacks: Reduce Transparency & Reduce Motion (liquid-glass.md) */
+@media (prefers-reduced-transparency: reduce) {{
+  [data-testid="stSidebar"],
+  [data-testid="stVerticalBlockBorderWrapper"],
+  .ember-telemetry-strip,
+  .ember-glass-panel,
+  .ember-glass-legend {{
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: {pal.surface} !important;
+  }}
+}}
+
 @media (prefers-reduced-motion: reduce) {{
   *, *::before, *::after {{
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    transform: none !important;
   }}
 }}
 
-/* Tablet / intermediate responsive adjustments */
+/* Responsive adjustments */
 @media (max-width: 1120px) {{
   [data-testid="stMainBlockContainer"] {{
     padding: 0.75rem 1.4rem 2.5rem 1.4rem !important;
@@ -533,11 +810,10 @@ code {{
   }}
   .ember-telemetry-cell:nth-child(1),
   .ember-telemetry-cell:nth-child(2) {{
-    border-bottom: 1px solid {DERIVED['hairline']};
+    border-bottom: 1px solid {th['hairline']};
   }}
 }}
 
-/* Mobile responsive stacking below 900px */
 @media (max-width: 900px) {{
   [data-testid="stMainBlockContainer"] {{
     padding: 0.5rem 1rem 2rem 1rem !important;
@@ -561,7 +837,7 @@ code {{
   }}
   .ember-telemetry-cell {{
     border-right: none !important;
-    border-bottom: 1px solid {DERIVED['hairline']};
+    border-bottom: 1px solid {th['hairline']};
   }}
   .ember-telemetry-cell:last-child {{
     border-bottom: none;

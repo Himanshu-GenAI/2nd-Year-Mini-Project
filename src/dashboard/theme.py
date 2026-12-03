@@ -1,4 +1,4 @@
-"""Single source of truth for EMBER design tokens, risk bands, and Plotly template."""
+"""Single source of truth for EMBER Light/Dark Liquid Glass design tokens & Plotly templates."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import plotly.io as pio
 import yaml
 
 RiskBand = Literal["Low", "Moderate", "High", "Extreme"]
+AppearanceMode = Literal["light", "dark"]
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TIERS_FROZEN_PATH = PROJECT_ROOT / "configs" / "tiers_v1_frozen.yaml"
@@ -45,23 +46,60 @@ THRESHOLDS = load_frozen_thresholds()
 
 @dataclass(frozen=True)
 class Palette:
-    """EMBER dark-only color tokens (no other file may define hex literals)."""
+    """Semantic palette tokens for EMBER (no hex literals permitted outside theme.py)."""
 
-    background: str = "#0E1013"
-    sidebar: str = "#131519"
-    surface: str = "#17191F"
-    surface_elevated: str = "#1F222A"
-    border: str = "#262932"
-    text_primary: str = "#F5F5F7"
-    text_secondary: str = "#A1A6B3"
-    accent: str = "#FF6B35"
-    risk_extreme: str = "#FF453A"
-    risk_high: str = "#FF6B35"
-    risk_moderate: str = "#F5A623"
-    risk_low: str = "#38B86A"
+    background: str
+    sidebar: str
+    surface: str
+    surface_elevated: str
+    border: str
+    text_primary: str
+    text_secondary: str
+    accent: str
+    accent_text: str
+    risk_extreme: str
+    risk_high: str
+    risk_moderate: str
+    risk_low: str
+    shadow_base: str
 
 
-PALETTE = Palette()
+LIGHT_PALETTE = Palette(
+    background="#F4F5F7",
+    sidebar="#FFFFFF",
+    surface="#FFFFFF",
+    surface_elevated="#FFFFFF",
+    border="#D6DAE2",
+    text_primary="#202124",
+    text_secondary="#5D626D",
+    accent="#FF754F",
+    accent_text="#C84620",
+    risk_extreme="#D93025",
+    risk_high="#DF5B26",
+    risk_moderate="#AD7408",
+    risk_low="#1D8348",
+    shadow_base="#0F172A",
+)
+
+DARK_PALETTE = Palette(
+    background="#14161A",
+    sidebar="#1A1D24",
+    surface="#1C1F26",
+    surface_elevated="#242832",
+    border="#2E3340",
+    text_primary="#F5F5F7",
+    text_secondary="#A1A6B3",
+    accent="#FF754F",
+    accent_text="#FF8A68",
+    risk_extreme="#FF453A",
+    risk_high="#FF754F",
+    risk_moderate="#F5A623",
+    risk_low="#38B86A",
+    shadow_base="#000000",
+)
+
+# Default appearance is Light per Liquid Glass specification
+PALETTE = LIGHT_PALETTE
 
 
 def hex_to_rgba(hex_color: str, alpha: float) -> str:
@@ -72,56 +110,7 @@ def hex_to_rgba(hex_color: str, alpha: float) -> str:
     return f"rgba({r}, {g}, {b}, {a:.3f})"
 
 
-# Derived tokens computed strictly from PALETTE
-DERIVED = {
-    "hover_overlay": hex_to_rgba(PALETTE.text_primary, 0.05),
-    "active_overlay": hex_to_rgba(PALETTE.text_primary, 0.08),
-    "focus_ring": hex_to_rgba(PALETTE.accent, 0.40),
-    "accent_tint": hex_to_rgba(PALETTE.accent, 0.14),
-    "hairline": hex_to_rgba(PALETTE.text_primary, 0.08),
-    "hairline_soft": hex_to_rgba(PALETTE.text_primary, 0.05),
-    "surface_subtle": hex_to_rgba(PALETTE.surface, 0.72),
-    "text_muted": hex_to_rgba(PALETTE.text_secondary, 0.76),
-    "grid_line": hex_to_rgba(PALETTE.text_primary, 0.06),
-    "shap_positive": hex_to_rgba(PALETTE.accent, 0.90),
-    "shap_negative": hex_to_rgba(PALETTE.text_secondary, 0.65),
-    "transparent": hex_to_rgba(PALETTE.background, 0.0),
-    "warning_banner_bg": hex_to_rgba(PALETTE.risk_moderate, 0.08),
-    "warning_banner_border": hex_to_rgba(PALETTE.risk_moderate, 0.36),
-}
-
 RISK_BAND_ORDER: tuple[RiskBand, ...] = ("Low", "Moderate", "High", "Extreme")
-
-RISK_BAND_META: dict[RiskBand, dict[str, str]] = {
-    "Low": {
-        "color": PALETTE.risk_low,
-        "bg": hex_to_rgba(PALETTE.risk_low, 0.14),
-        "border": hex_to_rgba(PALETTE.risk_low, 0.42),
-        "icon": "○",
-        "rule": f"< {THRESHOLDS['p90']:.3f} (< P90)",
-    },
-    "Moderate": {
-        "color": PALETTE.risk_moderate,
-        "bg": hex_to_rgba(PALETTE.risk_moderate, 0.14),
-        "border": hex_to_rgba(PALETTE.risk_moderate, 0.42),
-        "icon": "●",
-        "rule": f"{THRESHOLDS['p90']:.3f}–{THRESHOLDS['p97']:.3f} (P90–P97)",
-    },
-    "High": {
-        "color": PALETTE.risk_high,
-        "bg": hex_to_rgba(PALETTE.risk_high, 0.15),
-        "border": hex_to_rgba(PALETTE.risk_high, 0.45),
-        "icon": "▲",
-        "rule": f"{THRESHOLDS['p97']:.3f}–{THRESHOLDS['p99_5']:.3f} (P97–P99.5)",
-    },
-    "Extreme": {
-        "color": PALETTE.risk_extreme,
-        "bg": hex_to_rgba(PALETTE.risk_extreme, 0.16),
-        "border": hex_to_rgba(PALETTE.risk_extreme, 0.48),
-        "icon": "◆",
-        "rule": f">= {THRESHOLDS['p99_5']:.3f} (>= P99.5 / Critical)",
-    },
-}
 
 FONT_STACK = (
     "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', "
@@ -129,20 +118,148 @@ FONT_STACK = (
 )
 MONO_STACK = "'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
 
-SEQUENTIAL_RISK_SCALE = [
-    [0.0, PALETTE.surface_elevated],
-    [0.35, PALETTE.risk_moderate],
-    [0.70, PALETTE.risk_high],
-    [1.0, PALETTE.risk_extreme],
-]
+
+def build_risk_band_meta(pal: Palette) -> dict[RiskBand, dict[str, str]]:
+    """Build accessible risk band metadata (symbol + contrast-safe color/bg) for a palette."""
+    return {
+        "Low": {
+            "color": pal.risk_low,
+            "bg": hex_to_rgba(pal.risk_low, 0.12),
+            "border": hex_to_rgba(pal.risk_low, 0.35),
+            "icon": "○",
+            "rule": f"< {THRESHOLDS['p90']:.3f} (< P90)",
+        },
+        "Moderate": {
+            "color": pal.risk_moderate,
+            "bg": hex_to_rgba(pal.risk_moderate, 0.13),
+            "border": hex_to_rgba(pal.risk_moderate, 0.36),
+            "icon": "●",
+            "rule": f"{THRESHOLDS['p90']:.3f}–{THRESHOLDS['p97']:.3f} (P90–P97)",
+        },
+        "High": {
+            "color": pal.risk_high,
+            "bg": hex_to_rgba(pal.risk_high, 0.14),
+            "border": hex_to_rgba(pal.risk_high, 0.38),
+            "icon": "▲",
+            "rule": f"{THRESHOLDS['p97']:.3f}–{THRESHOLDS['p99_5']:.3f} (P97–P99.5)",
+        },
+        "Extreme": {
+            "color": pal.risk_extreme,
+            "bg": hex_to_rgba(pal.risk_extreme, 0.14),
+            "border": hex_to_rgba(pal.risk_extreme, 0.40),
+            "icon": "◆",
+            "rule": f">= {THRESHOLDS['p99_5']:.3f} (>= P99.5 / Critical)",
+        },
+    }
+
+
+def get_theme(appearance: str = "light") -> dict[str, Any]:
+    """Return full Liquid Glass token bundle for 'light' (default) or 'dark'."""
+    is_dark = str(appearance).lower() == "dark"
+    pal = DARK_PALETTE if is_dark else LIGHT_PALETTE
+
+    if is_dark:
+        glass_sidebar = hex_to_rgba(pal.sidebar, 0.74)
+        glass_surface = hex_to_rgba(pal.surface, 0.76)
+        glass_elevated = hex_to_rgba(pal.surface_elevated, 0.84)
+        glass_border = hex_to_rgba(pal.text_primary, 0.12)
+        glass_specular = hex_to_rgba(pal.text_primary, 0.08)
+        hairline = hex_to_rgba(pal.text_primary, 0.09)
+        hairline_soft = hex_to_rgba(pal.text_primary, 0.05)
+        grid_line = hex_to_rgba(pal.text_primary, 0.07)
+        hover_overlay = hex_to_rgba(pal.text_primary, 0.06)
+        active_overlay = hex_to_rgba(pal.text_primary, 0.10)
+        glass_shadow = (
+            f"0 12px 34px {hex_to_rgba(pal.shadow_base, 0.36)}, "
+            f"0 1px 2px {hex_to_rgba(pal.shadow_base, 0.24)}"
+        )
+        ambient_glow = hex_to_rgba(pal.accent, 0.07)
+        button_primary_fg = "#FFFFFF"
+        map_style = "carto-darkmatter"
+        template_name = "ember_dark"
+    else:
+        glass_sidebar = hex_to_rgba(pal.sidebar, 0.68)
+        glass_surface = hex_to_rgba(pal.surface, 0.68)
+        glass_elevated = hex_to_rgba(pal.surface_elevated, 0.82)
+        glass_border = hex_to_rgba(pal.surface, 0.65)
+        glass_specular = hex_to_rgba(pal.surface, 0.92)
+        hairline = hex_to_rgba(pal.text_primary, 0.08)
+        hairline_soft = hex_to_rgba(pal.text_primary, 0.05)
+        grid_line = hex_to_rgba(pal.text_primary, 0.06)
+        hover_overlay = hex_to_rgba(pal.text_primary, 0.045)
+        active_overlay = hex_to_rgba(pal.text_primary, 0.075)
+        glass_shadow = (
+            f"0 10px 30px {hex_to_rgba(pal.shadow_base, 0.06)}, "
+            f"0 1px 3px {hex_to_rgba(pal.shadow_base, 0.04)}"
+        )
+        ambient_glow = hex_to_rgba(pal.accent, 0.055)
+        button_primary_fg = "#FFFFFF"
+        map_style = "carto-positron"
+        template_name = "ember_light"
+
+    seq_scale = [
+        [0.0, pal.border if not is_dark else pal.surface_elevated],
+        [0.35, pal.risk_moderate],
+        [0.70, pal.risk_high],
+        [1.0, pal.risk_extreme],
+    ]
+
+    return {
+        "mode": "dark" if is_dark else "light",
+        "is_dark": is_dark,
+        "palette": pal,
+        "glass_sidebar": glass_sidebar,
+        "glass_surface": glass_surface,
+        "glass_elevated": glass_elevated,
+        "glass_border": glass_border,
+        "glass_specular": glass_specular,
+        "glass_shadow": glass_shadow,
+        "ambient_glow": ambient_glow,
+        "hairline": hairline,
+        "hairline_soft": hairline_soft,
+        "grid_line": grid_line,
+        "hover_overlay": hover_overlay,
+        "active_overlay": active_overlay,
+        "focus_ring": hex_to_rgba(pal.accent, 0.38),
+        "accent_tint": hex_to_rgba(pal.accent, 0.12),
+        "button_primary_fg": button_primary_fg,
+        "shap_positive": hex_to_rgba(pal.accent, 0.90),
+        "shap_negative": hex_to_rgba(pal.text_secondary, 0.65),
+        "transparent": hex_to_rgba(pal.background, 0.0),
+        "warning_banner_bg": hex_to_rgba(pal.risk_moderate, 0.09),
+        "warning_banner_border": hex_to_rgba(pal.risk_moderate, 0.35),
+        "text_muted": hex_to_rgba(pal.text_secondary, 0.78),
+        "map_style": map_style,
+        "plotly_template": template_name,
+        "sequential_scale": seq_scale,
+        "risk_band_meta": build_risk_band_meta(pal),
+    }
+
+
+_DEFAULT_LIGHT = get_theme("light")
+
+# Backwards-compatible module constants mapped to default Light theme
+DERIVED = {
+    "hover_overlay": _DEFAULT_LIGHT["hover_overlay"],
+    "active_overlay": _DEFAULT_LIGHT["active_overlay"],
+    "focus_ring": _DEFAULT_LIGHT["focus_ring"],
+    "accent_tint": _DEFAULT_LIGHT["accent_tint"],
+    "hairline": _DEFAULT_LIGHT["hairline"],
+    "hairline_soft": _DEFAULT_LIGHT["hairline_soft"],
+    "grid_line": _DEFAULT_LIGHT["grid_line"],
+    "shap_positive": _DEFAULT_LIGHT["shap_positive"],
+    "shap_negative": _DEFAULT_LIGHT["shap_negative"],
+    "transparent": _DEFAULT_LIGHT["transparent"],
+    "warning_banner_bg": _DEFAULT_LIGHT["warning_banner_bg"],
+    "warning_banner_border": _DEFAULT_LIGHT["warning_banner_border"],
+    "text_muted": _DEFAULT_LIGHT["text_muted"],
+}
+RISK_BAND_META = _DEFAULT_LIGHT["risk_band_meta"]
+SEQUENTIAL_RISK_SCALE = _DEFAULT_LIGHT["sequential_scale"]
 
 
 def risk_band(probability: float) -> RiskBand:
-    """Classify ignition probability [0, 1] into Low | Moderate | High | Extreme.
-
-    Uses frozen 2023 validation percentiles from configs/tiers_v1_frozen.yaml
-    (mapping frozen 'Critical' >= P99.5 to 'Extreme' per EMBER UI spec).
-    """
+    """Classify ignition probability [0, 1] into Low | Moderate | High | Extreme."""
     p = float(probability)
     if p != p or p < 0.0 or p > 1.0:
         raise ValueError(f"Probability must be within [0, 1], got {probability!r}")
@@ -155,58 +272,61 @@ def risk_band(probability: float) -> RiskBand:
     return "Low"
 
 
-def register_ember_plotly_template() -> str:
-    """Register and return the 'ember_dark' Plotly template."""
+def register_ember_plotly_template(appearance: str = "light") -> str:
+    """Register and activate adaptive 'ember_light' or 'ember_dark' Plotly template."""
+    th = get_theme(appearance)
+    pal: Palette = th["palette"]
     template = go.layout.Template(
         layout=go.Layout(
-            paper_bgcolor=DERIVED["transparent"],
-            plot_bgcolor=DERIVED["transparent"],
-            font=dict(family=FONT_STACK, size=12, color=PALETTE.text_primary),
+            paper_bgcolor=th["transparent"],
+            plot_bgcolor=th["transparent"],
+            font=dict(family=FONT_STACK, size=12, color=pal.text_primary),
             colorway=[
-                PALETTE.risk_low,
-                PALETTE.risk_moderate,
-                PALETTE.risk_high,
-                PALETTE.risk_extreme,
-                PALETTE.text_secondary,
+                pal.risk_low,
+                pal.risk_moderate,
+                pal.risk_high,
+                pal.risk_extreme,
+                pal.text_secondary,
             ],
             xaxis=dict(
                 automargin=True,
                 showgrid=False,
-                linecolor=DERIVED["hairline"],
-                tickcolor=DERIVED["hairline"],
+                linecolor=th["hairline"],
+                tickcolor=th["hairline"],
                 zeroline=False,
-                tickfont=dict(color=PALETTE.text_secondary, size=11),
-                title=dict(font=dict(color=PALETTE.text_secondary, size=12), standoff=10),
+                tickfont=dict(color=pal.text_secondary, size=11),
+                title=dict(font=dict(color=pal.text_secondary, size=12), standoff=10),
             ),
             yaxis=dict(
                 automargin=True,
-                gridcolor=DERIVED["grid_line"],
-                linecolor=DERIVED["hairline"],
-                tickcolor=DERIVED["hairline"],
+                gridcolor=th["grid_line"],
+                linecolor=th["hairline"],
+                tickcolor=th["hairline"],
                 zeroline=False,
-                tickfont=dict(color=PALETTE.text_secondary, size=11),
-                title=dict(font=dict(color=PALETTE.text_secondary, size=12), standoff=10),
+                tickfont=dict(color=pal.text_secondary, size=11),
+                title=dict(font=dict(color=pal.text_secondary, size=12), standoff=10),
             ),
             hoverlabel=dict(
-                bgcolor=PALETTE.surface_elevated,
-                bordercolor=PALETTE.border,
-                font=dict(family=FONT_STACK, size=12, color=PALETTE.text_primary),
+                bgcolor=pal.surface_elevated,
+                bordercolor=pal.border,
+                font=dict(family=FONT_STACK, size=12, color=pal.text_primary),
             ),
             legend=dict(
-                bgcolor=DERIVED["transparent"],
-                font=dict(color=PALETTE.text_secondary, size=11),
+                bgcolor=th["transparent"],
+                font=dict(color=pal.text_secondary, size=11),
                 orientation="h",
                 yanchor="bottom",
                 y=1.02,
                 xanchor="left",
                 x=0.0,
             ),
-            margin=dict(l=56, r=20, t=28, b=48),
+            margin=dict(l=54, r=20, t=24, b=46),
         )
     )
-    pio.templates["ember_dark"] = template
-    pio.templates.default = "ember_dark"
-    return "ember_dark"
+    tname = th["plotly_template"]
+    pio.templates[tname] = template
+    pio.templates.default = tname
+    return tname
 
 
 def plotly_config(allow_zoom: bool = True) -> dict[str, Any]:

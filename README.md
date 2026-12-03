@@ -65,7 +65,7 @@ An operational machine learning system for wildfire hazard risk forecasting, com
 
 6. **Serving & Dashboard (`src/api/` & `src/dashboard/`):**
    - **`api/main.py`**: FastAPI microservice exposing `/health`, `/info`, `/predict`, `/predict/batch`, and `/explain`.
-   - **`dashboard/app.py` (EMBER — Wildfire Risk Early Warning and Forecasting)**: Dark-mode Streamlit intelligence product built on `src/dashboard/theme.py`, `styles.py`, `state.py`, `api_client.py`, `data_access.py`, `components/`, and five views in `src/dashboard/views/`:
+   - **`dashboard/app.py` (EMBER — Wildfire Risk Early Warning and Forecasting)**: Adaptive Light (default) & Dark Liquid Glass Streamlit intelligence product built on `src/dashboard/theme.py`, `styles.py`, `state.py`, `api_client.py`, `data_access.py`, `components/`, and five views in `src/dashboard/views/`:
      - **Overview**: KPI summary strip, spatial grid overview / audit Tmax map, highest-risk cells or honest parquet status, tier share baseline, and 2015–2025 FIRMS trend.
      - **Geospatial Intelligence**: Interactive 0.5° India polygon Choroplethmap (`1,167` cells), FIRMS overlays, offline dark-canvas toggle, cell diagnostics, and live FastAPI `/predict` + `/explain` TreeSHAP waterfall inspection.
      - **Risk Analytics**: FIRMS multi-year activity, seasonal ignition rate & recall@10%, top-10 states by observed fire frequency, cell temperature climatology spread, per-cell Open-Meteo timeseries (when cached), spatial/thermal correlation heatmap, and CSV export.

@@ -1,4 +1,4 @@
-"""Error state component with expandable details and optional retry action."""
+"""Error state component with expandable diagnostic details and optional retry action."""
 
 from __future__ import annotations
 
@@ -7,7 +7,8 @@ from typing import Callable
 
 import streamlit as st
 
-from src.dashboard.theme import PALETTE, hex_to_rgba
+from src.dashboard.state import get_appearance
+from src.dashboard.theme import get_theme, hex_to_rgba
 
 
 def render_error_state(
@@ -16,15 +17,14 @@ def render_error_state(
     retry_key: str | None = None,
     on_retry: Callable[[], None] | None = None,
 ) -> None:
-    """Render a structured error card without exposing raw Python tracebacks."""
-    bg = hex_to_rgba(PALETTE.risk_extreme, 0.08)
-    border = hex_to_rgba(PALETTE.risk_extreme, 0.45)
+    """Render a structured error surface without exposing raw Python tracebacks."""
+    pal = get_theme(get_appearance())["palette"]
+    bg = hex_to_rgba(pal.risk_extreme, 0.08)
+    border = hex_to_rgba(pal.risk_extreme, 0.38)
     st.markdown(
-        f"""
-        <div class="ember-card" style="background:{bg};border-color:{border};">
-          <div class="ember-headline" style="color:{PALETTE.risk_extreme};">▲ {html.escape(summary)}</div>
-        </div>
-        """,
+        f'<div class="ember-card" style="background:{bg};border-color:{border};">'
+        f'<div class="ember-headline" style="color:{pal.risk_extreme};">▲ {html.escape(summary)}</div>'
+        f"</div>",
         unsafe_allow_html=True,
     )
     if details:

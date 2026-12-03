@@ -1,4 +1,4 @@
-"""Overview view — Apple-inspired situational briefing and centerpiece geospatial stage."""
+"""Overview view — Light/Dark Liquid Glass operational briefing & India map stage."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import streamlit as st
 
 from src.dashboard.components.charts import (
     render_risk_band_distribution,
+    render_scatter_driver,
     render_tier_share_bars,
     render_timeseries_chart,
 )
@@ -26,8 +27,8 @@ from src.dashboard.data_access import (
     load_global_shap_artifacts,
     load_model_intelligence_artifacts,
 )
-from src.dashboard.state import init_state
-from src.dashboard.theme import PALETTE, RISK_BAND_ORDER, THRESHOLDS
+from src.dashboard.state import get_appearance, init_state
+from src.dashboard.theme import RISK_BAND_ORDER, THRESHOLDS, get_theme
 
 
 def _extract_test_metric(test_df: pd.DataFrame, model_name: str, metric: str) -> float | None:
@@ -47,6 +48,10 @@ def _extract_test_metric(test_df: pd.DataFrame, model_name: str, metric: str) ->
 def render() -> None:
     """Render the Overview situational briefing page."""
     init_state()
+    appearance = get_appearance()
+    th = get_theme(appearance)
+    pal = th["palette"]
+
     date_str = str(st.session_state["selected_date"])
     horizon = str(st.session_state["selected_horizon"])
     region = str(st.session_state["region_filter"])
@@ -68,8 +73,8 @@ def render() -> None:
     test_lock: dict = model_art.get("test_lock", {})
 
     render_page_header(
-        title="Overview",
-        description="National wildfire hazard posture across the 0.5-degree India monitoring mesh.",
+        title="Wildfire Intelligence",
+        description=f"Regional context: {region} · 0.5-degree India monitoring mesh · Freshness: {forecast['freshness_date']}",
         as_of_date=date_str,
         data_source="Model v1 Parquet" if data_avail else "Audit Artifacts (Parquets Absent)",
         horizon=horizon,
@@ -83,97 +88,93 @@ def render() -> None:
     if forecast.get("n_excluded", 0) > 0:
         st.caption(f"Validation notice: {forecast['n_excluded']} invalid forecast records excluded.")
 
-    # Dynamically extract real locked test metrics (never hardcoded)
     pr_auc_v1 = _extract_test_metric(test_df, "model_v1", "pr_auc")
     pr_auc_clim = _extract_test_metric(test_df, "climatology", "pr_auc")
-    base_rate = _extract_test_metric(test_df, "model_v1", "base_rate")
-    rec10 = _extract_test_metric(test_df, "model_v1", "recall_top10")
     lock_date = str(test_lock.get("execution_timestamp_utc", ""))[:10] or "Not available"
 
-    # Integrated 4-Metric Telemetry Strip (zero individual boxes)
+    hot_cell_str = "Not available"
+    hot_cap = "Grid temperature audit unavailable"
+    if not grid_df.empty and "max_daily_tmax" in grid_df.columns:
+        hot = grid_df.sort_values("max_daily_tmax", ascending=False).iloc[0]
+        hot_cell_str = f"{float(hot['max_daily_tmax']):.1f} °C"
+        hot_cap = f"{hot['cell_id']} ({hot['lat_c']:.2f}°N, {hot['lon_c']:.2f}°E)"
+
     if data_avail and not pred_df.empty:
         high_ext = pred_df[pred_df["risk_band"].isin(["High", "Extreme"])]
         mean_risk = float(pred_df["score"].mean())
-        top_row = pred_df.sort_values("score", ascending=False).iloc[0]
-        strip_metrics = [
-            {
-                "label": "High / Extreme Cells",
-                "value": f"{len(high_ext):,}",
-                "caption": f"Of {len(pred_df):,} primary cells · {horizon}",
-                "value_color": PALETTE.risk_extreme if len(high_ext) > 0 else PALETTE.text_primary,
-            },
-            {
-                "label": "Mean Ignition Risk",
-                "value": f"{mean_risk:.2%}",
-                "caption": f"Calibrated probability · {horizon}",
-                "value_color": PALETTE.risk_high,
-            },
-            {
-                "label": "Highest-Risk Cell",
-                "value": str(top_row["cell_id"]),
-                "caption": f"{float(top_row['lat_c']):.2f}°N, {float(top_row['lon_c']):.2f}°E · {float(top_row['score']):.1%}",
-                "value_color": PALETTE.accent,
-            },
-            {
-                "label": "Model PR-AUC (Test)",
-                "value": f"{pr_auc_v1:.4f}" if pr_auc_v1 is not None else "Not available",
-                "caption": f"Recall@10% {rec10:.1%}" if rec10 is not None else f"Freshness {forecast['freshness_date']}",
-                "value_color": PALETTE.text_primary,
-            },
-        ]
-    else:
-        hot_cell_str = "Not available"
-        hot_cap = "Grid temperature audit unavailable"
-        if not grid_df.empty and "max_daily_tmax" in grid_df.columns:
-            hot = grid_df.sort_values("max_daily_tmax", ascending=False).iloc[0]
-            hot_cell_str = f"{float(hot['max_daily_tmax']):.1f} °C"
-            hot_cap = f"{hot['cell_id']} ({hot['lat_c']:.2f}°N, {hot['lon_c']:.2f}°E)"
-
-        lift_str = f"{pr_auc_v1 / base_rate:.2f}× base" if (pr_auc_v1 and base_rate) else "Locked test"
         strip_metrics = [
             {
                 "label": "Monitored Grid Cells",
-                "value": f"{len(grid_df):,}" if not grid_df.empty else "Not available",
-                "caption": f"0.5° India mesh ({region})",
-                "value_color": PALETTE.text_primary,
+                "value": f"{len(pred_df):,}",
+                "caption": f"Active primary cells ({region})",
+                "value_color": pal.text_primary,
             },
             {
                 "label": "High / Extreme Risk Cells",
-                "value": "Not available",
-                "caption": "Run dev_predictions.py for daily scores",
-                "value_color": PALETTE.text_secondary,
+                "value": f"{len(high_ext):,}",
+                "caption": f"Threshold >= P97 · {horizon}",
+                "value_color": pal.risk_extreme if len(high_ext) > 0 else pal.text_primary,
+            },
+            {
+                "label": "Mean Predicted Risk",
+                "value": f"{mean_risk:.2%}",
+                "caption": f"Calibrated probability · {horizon}",
+                "value_color": pal.risk_high,
             },
             {
                 "label": "Peak Audit Tmax",
                 "value": hot_cell_str,
                 "caption": hot_cap,
-                "value_color": PALETTE.accent,
+                "value_color": pal.accent_text,
+            },
+        ]
+    else:
+        strip_metrics = [
+            {
+                "label": "Monitored Grid Cells",
+                "value": f"{len(grid_df):,}" if not grid_df.empty else "Not available",
+                "caption": f"0.5° India mesh ({region})",
+                "value_color": pal.text_primary,
             },
             {
-                "label": "Locked Test PR-AUC",
-                "value": f"{pr_auc_v1:.4f}" if pr_auc_v1 is not None else "Not available",
-                "caption": f"{lift_str} · Verified {lock_date}",
-                "value_color": PALETTE.risk_low if pr_auc_v1 else PALETTE.text_secondary,
+                "label": "High / Extreme Risk Cells",
+                "value": "Not available",
+                "caption": "Run dev_predictions.py for daily scores",
+                "value_color": pal.text_secondary,
+            },
+            {
+                "label": "Mean Predicted Risk",
+                "value": "Not available",
+                "caption": f"Test PR-AUC: {pr_auc_v1:.4f} ({lock_date})" if pr_auc_v1 else "Forecast parquet absent",
+                "value_color": pal.text_secondary,
+            },
+            {
+                "label": "Peak Audit Tmax",
+                "value": hot_cell_str,
+                "caption": hot_cap,
+                "value_color": pal.accent_text,
             },
         ]
 
     render_telemetry_strip(strip_metrics)
 
-    # Centerpiece Map Stage (~65%) + Editorial Summary & Watchlist Rail (~35%)
+    # Centerpiece Map (~65%) + Floating Liquid Glass Intelligence Inspector (~35%)
     hero_map, hero_rail = st.columns([1.85, 1.0], gap="large")
 
     with hero_map:
         if data_avail and not pred_df.empty:
             render_section_header(
                 "National Ignition Hazard Map",
-                f"Estimated {horizon} ignition probability across {len(pred_df):,} primary India cells ({date_str}).",
+                f"Estimated {horizon} ignition risk across {len(pred_df):,} primary India cells ({date_str}).",
             )
             render_risk_map(
                 pred_df,
                 geojson=geojson,
                 value_col="score",
                 hover_mode="risk",
-                height=580,
+                detections_df=firms["detections_day"] if not firms["detections_day"].empty else None,
+                selected_cell_id=st.session_state.get("selected_cell_id"),
+                height=590,
                 interactive=False,
                 key="overview_compact_map",
             )
@@ -182,18 +183,27 @@ def render() -> None:
         elif not grid_df.empty and "max_daily_tmax" in grid_df.columns:
             render_section_header(
                 "India 0.5° Monitoring Mesh — Audit Peak Tmax",
-                f"Peak daily 2m temperature (°C) across {len(grid_df):,} validated India cells (docs/audit/cells_final_tmax_audit.csv).",
+                f"Peak daily 2m temperature (°C) across {len(grid_df):,} validated India cells.",
             )
             render_risk_map(
                 grid_df,
                 geojson=geojson,
                 value_col="max_daily_tmax",
                 hover_mode="audit_tmax",
-                height=580,
+                selected_cell_id=st.session_state.get("selected_cell_id"),
+                height=590,
                 interactive=False,
                 key="overview_audit_map",
             )
-            st.caption("Basemap: CartoDB DarkMatter (OpenStreetMap / CARTO) · Color encodes 2014–2025 Open-Meteo archive peak Tmax (°C).")
+            basemap_name = "CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron"
+            st.markdown(
+                f'<div class="ember-glass-legend">'
+                f'<span class="ember-caption">Basemap: {basemap_name}</span>'
+                f'<span class="ember-caption">·</span>'
+                f'<span class="ember-caption">Layer: 2014–2025 Open-Meteo Archive Peak Tmax (°C)</span>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
         else:
             render_empty_state(
                 "Spatial grid unavailable",
@@ -201,7 +211,6 @@ def render() -> None:
             )
 
     with hero_rail:
-        # Build non-fabricated situational brief from observed artifacts
         pr_v1_str = f"{pr_auc_v1:.4f}" if pr_auc_v1 is not None else "Not available"
         pr_clim_str = f"{pr_auc_clim:.4f}" if pr_auc_clim is not None else "Not available"
         top_driver = (
@@ -214,119 +223,124 @@ def render() -> None:
             n_high_ext = int(pred_df["risk_band"].isin(["High", "Extreme"]).sum())
             p97_cut = float(model_art.get("frozen_tiers", {}).get("thresholds", {}).get("p97", THRESHOLDS["p97"]))
             brief_text = (
-                f"Across {len(pred_df):,} primary grid cells for {date_str} ({horizon}), "
-                f"{n_high_ext:,} cells exceed the High threshold (>= {p97_cut:.3f}), "
-                f"with mean predicted ignition risk of {float(pred_df['score'].mean()):.2%}. "
-                f"Top global SHAP driver family: {top_driver}."
+                f"Across {len(pred_df):,} primary cells on {date_str} ({horizon}), "
+                f"{n_high_ext:,} cells exceed High threshold (>= {p97_cut:.3f}), "
+                f"with mean predicted ignition probability {float(pred_df['score'].mean()):.2%}."
             )
         else:
             brief_text = (
-                f"Monitoring {len(grid_df):,} validated 0.5° Indian cells ({region}). "
-                f"Model v1 achieves {pr_v1_str} pooled 2024–2025 test PR-AUC (vs {pr_clim_str} climatology baseline). "
-                f"Daily forecast probabilities are not cached locally; open Geospatial Intelligence to score any cell live via FastAPI."
+                f"Monitoring {len(grid_df):,} validated 0.5° India cells ({region}). "
+                f"Locked 2024–2025 Model v1 PR-AUC is {pr_v1_str} vs {pr_clim_str} climatology baseline. "
+                f"Daily probability parquets are absent locally; score any cell live on Geospatial Intelligence."
             )
 
         rows_html: list[str] = []
         if data_avail and not pred_df.empty:
             rail_title = "Highest-Risk Locations"
             rail_sub = "Calibrated top cells with frozen tier badges."
-            top_n = pred_df.sort_values("score", ascending=False).head(8)
+            top_n = pred_df.sort_values("score", ascending=False).head(7)
             for row in top_n.itertuples(index=False):
                 chip = risk_chip_html(row.risk_band, float(row.score))
                 rows_html.append(
                     f'<div class="ember-watchlist-row">'
-                    f'<div><div class="ember-mono" style="font-weight:600;color:{PALETTE.text_primary};">{html.escape(str(row.cell_id))}</div>'
+                    f'<div><div class="ember-mono" style="font-weight:600;color:{pal.text_primary};">{html.escape(str(row.cell_id))}</div>'
                     f'<div class="ember-caption">{html.escape(str(getattr(row, "state", "India")))} · {row.lat_c:.2f}°N, {row.lon_c:.2f}°E</div></div>'
                     f"<div>{chip}</div></div>"
                 )
         elif not grid_df.empty and "max_daily_tmax" in grid_df.columns:
-            rail_title = "Thermal Extremes Watchlist"
-            rail_sub = "Highest audit Tmax cells (forecast parquet absent)."
-            top_hot = grid_df.sort_values("max_daily_tmax", ascending=False).head(8)
+            rail_title = "Highest-Risk Thermal Hotspots"
+            rail_sub = "Top audit max Tmax cells (forecast parquet absent)."
+            top_hot = grid_df.sort_values("max_daily_tmax", ascending=False).head(7)
             for row in top_hot.itertuples(index=False):
                 rows_html.append(
                     f'<div class="ember-watchlist-row">'
-                    f'<div><div class="ember-mono" style="font-weight:600;color:{PALETTE.text_primary};">{html.escape(str(row.cell_id))}</div>'
+                    f'<div><div class="ember-mono" style="font-weight:600;color:{pal.text_primary};">{html.escape(str(row.cell_id))}</div>'
                     f'<div class="ember-caption">{html.escape(str(getattr(row, "state", "India")))} · {row.lat_c:.2f}°N, {row.lon_c:.2f}°E</div></div>'
-                    f'<div class="ember-mono" style="font-weight:600;color:{PALETTE.accent};">{float(row.max_daily_tmax):.1f} °C</div></div>'
+                    f'<div class="ember-mono" style="font-weight:600;color:{pal.accent_text};">{float(row.max_daily_tmax):.1f} °C</div></div>'
                 )
         else:
-            rail_title = "Watchlist Unavailable"
-            rail_sub = "No grid metadata available."
+            rail_title = "Highest-Risk Locations"
+            rail_sub = "Grid metadata unavailable."
 
-        remediation_html = (
-            ""
-            if data_avail
-            else f'<div class="ember-caption ember-mono" style="margin-top:14px;padding:8px 10px;background:{PALETTE.surface_elevated};border-radius:8px;font-size:0.74rem;color:{PALETTE.text_secondary};">python -m src.models.dev_predictions</div>'
+        env_summary = (
+            f"Top global SHAP driver: {top_driver} · "
+            f"Mean cell peak Tmax: {grid_df['max_daily_tmax'].mean():.1f} °C (Open-Meteo archive)"
+            if (not grid_df.empty and "max_daily_tmax" in grid_df.columns)
+            else f"Top global SHAP driver: {top_driver}"
         )
 
         st.markdown(
-            f'<div class="ember-panel">'
+            f'<div class="ember-glass-panel">'
             f'<div class="ember-eyebrow" style="margin-bottom:6px;">Situational Brief</div>'
             f'<div class="ember-summary-lead">{html.escape(brief_text)}</div>'
             f'<div class="ember-headline" style="margin-bottom:2px;">{html.escape(rail_title)}</div>'
             f'<div class="ember-caption" style="margin-bottom:10px;">{html.escape(rail_sub)}</div>'
             f'{"".join(rows_html)}'
-            f"{remediation_html}"
+            f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid {th["hairline"]};">'
+            f'<div class="ember-eyebrow" style="margin-bottom:4px;">Environmental Conditions</div>'
+            f'<div class="ember-caption">{html.escape(env_summary)}</div>'
+            f"</div>"
             f"</div>",
             unsafe_allow_html=True,
         )
 
-    # Bottom Hairline Band: Risk Distribution + NASA FIRMS Activity
+    # Bottom Band: Risk Distribution + Historical Fire Activity + Environmental Spread
     st.markdown('<div class="ember-hairline-top"></div>', unsafe_allow_html=True)
-    sec_left, sec_right = st.columns([1.05, 1.45], gap="large")
+    b1, b2, b3 = st.columns([1.0, 1.15, 1.05], gap="large")
 
-    with sec_left:
+    with b1:
         if data_avail and not pred_df.empty:
-            render_section_header(
-                "Risk Band Distribution",
-                f"Cell counts across frozen Model v1 thresholds ({date_str}).",
-            )
-            render_risk_band_distribution(pred_df, height=260)
+            render_section_header("Risk Distribution", f"Frozen Model v1 bands ({date_str}).")
+            render_risk_band_distribution(pred_df, height=250)
         else:
             shares = model_art.get("frozen_tiers", {}).get("observed_2023_val_shares", {})
             if shares:
-                render_section_header(
-                    "Frozen Validation Tier Share",
-                    "Observed 2023 primary-set proportions (configs/tiers_v1_frozen.yaml).",
-                )
-                render_tier_share_bars(shares, height=260)
+                render_section_header("Risk Distribution (2023 Val)", "Frozen primary-set tier proportions.")
+                render_tier_share_bars(shares, height=250)
             else:
                 render_empty_state("Tier shares unavailable", "configs/tiers_v1_frozen.yaml not found.")
 
-    with sec_right:
+    with b2:
         if firms["has_processed_firms"]:
-            render_section_header(
-                "Observed FIRMS Detections Trend",
-                "Daily active-fire detections from data/processed/fire_cell_day.parquet.",
-            )
+            render_section_header("FIRMS Fire Activity", "Daily detections (fire_cell_day.parquet).")
             render_timeseries_chart(
                 firms["daily"].tail(90),
                 x_col="date",
                 y_col="detections",
                 x_title="Date (UTC)",
-                y_title="Detections (count)",
-                line_color=PALETTE.accent,
-                height=260,
+                y_title="Detections",
+                line_color=pal.accent,
+                height=250,
                 hover_fmt=",.0f",
             )
         elif not firms["yearly"].empty:
-            render_section_header(
-                "Environmental & NASA FIRMS Fire Activity (2015–2025)",
-                "Annual MODIS vegetation detections (confidence >= 30, type == 0) from docs/audit/firms_yearly_summary.csv.",
-            )
+            render_section_header("NASA FIRMS Activity (2015–2025)", "Kept vegetation detections (count/yr).")
             render_timeseries_chart(
                 firms["yearly"],
                 x_col="year",
                 y_col="kept_rows",
                 x_title="Year",
-                y_title="Kept Detections (count)",
-                line_color=PALETTE.accent,
-                height=260,
+                y_title="Detections (count)",
+                line_color=pal.accent,
+                height=250,
                 hover_fmt=",.0f",
             )
         else:
-            render_empty_state("FIRMS summary unavailable", "No FIRMS audit or processed parquet found.")
+            render_empty_state("FIRMS summary unavailable", "No FIRMS audit file found.")
+
+    with b3:
+        if not grid_df.empty and {"max_daily_tmax", "min_daily_tmax"}.issubset(grid_df.columns):
+            render_section_header("Environmental Thermal Envelope", "Max vs Min Tmax (°C) across cells.")
+            render_scatter_driver(
+                grid_df,
+                x_col="min_daily_tmax",
+                y_col="max_daily_tmax",
+                x_title="Min Tmax (°C)",
+                y_title="Max Tmax (°C)",
+                height=250,
+            )
+        else:
+            render_empty_state("Thermal envelope unavailable", "Grid audit data not found.")
 
 
 if __name__ == "__main__":

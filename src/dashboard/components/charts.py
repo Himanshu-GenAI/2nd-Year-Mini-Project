@@ -1,4 +1,4 @@
-"""Reusable Plotly charts formatted with the EMBER dark template."""
+"""Reusable Plotly charts formatted with adaptive EMBER Light/Dark templates."""
 
 from __future__ import annotations
 
@@ -6,25 +6,25 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.dashboard.state import get_appearance
 from src.dashboard.theme import (
-    DERIVED,
-    PALETTE,
-    RISK_BAND_META,
     RISK_BAND_ORDER,
-    SEQUENTIAL_RISK_SCALE,
+    get_theme,
     plotly_config,
     register_ember_plotly_template,
 )
 
 
 def render_risk_band_distribution(df: pd.DataFrame, band_col: str = "risk_band", height: int = 260) -> None:
-    """Render horizontal stacked/bar distribution in fixed Low -> Extreme order."""
-    register_ember_plotly_template()
+    """Render risk band counts in fixed Low -> Extreme order."""
+    appearance = get_appearance()
+    tname = register_ember_plotly_template(appearance)
+    meta_map = get_theme(appearance)["risk_band_meta"]
     if df.empty or band_col not in df.columns:
         return
 
     counts = df[band_col].value_counts()
-    rows = [{"band": b, "count": int(counts.get(b, 0)), "color": RISK_BAND_META[b]["color"]} for b in RISK_BAND_ORDER]
+    rows = [{"band": b, "count": int(counts.get(b, 0)), "color": meta_map[b]["color"]} for b in RISK_BAND_ORDER]
     plot_df = pd.DataFrame(rows)
 
     fig = go.Figure(
@@ -34,11 +34,12 @@ def render_risk_band_distribution(df: pd.DataFrame, band_col: str = "risk_band",
             marker_color=plot_df["color"],
             text=plot_df["count"].map(lambda v: f"{v:,}"),
             textposition="outside",
+            cliponaxis=False,
             hovertemplate="<b>%{x}</b><br>Cells: %{y:,}<extra></extra>",
         )
     )
     fig.update_layout(
-        template="ember_dark",
+        template=tname,
         height=height,
         xaxis_title="Risk Band",
         yaxis_title="Grid Cells (count)",
@@ -49,7 +50,9 @@ def render_risk_band_distribution(df: pd.DataFrame, band_col: str = "risk_band",
 
 def render_tier_share_bars(shares: dict[str, float], height: int = 250) -> None:
     """Render horizontal proportional bars for frozen 2023 validation risk shares."""
-    register_ember_plotly_template()
+    appearance = get_appearance()
+    tname = register_ember_plotly_template(appearance)
+    meta_map = get_theme(appearance)["risk_band_meta"]
     if not shares:
         return
 
@@ -59,9 +62,9 @@ def render_tier_share_bars(shares: dict[str, float], height: int = 250) -> None:
         if key in shares:
             rows.append(
                 {
-                    "band": f"{RISK_BAND_META[band]['icon']} {band}",
+                    "band": f"{meta_map[band]['icon']} {band}",
                     "pct": float(shares[key]) * 100.0,
-                    "color": RISK_BAND_META[band]["color"],
+                    "color": meta_map[band]["color"],
                 }
             )
     if not rows:
@@ -82,7 +85,7 @@ def render_tier_share_bars(shares: dict[str, float], height: int = 250) -> None:
         )
     )
     fig.update_layout(
-        template="ember_dark",
+        template=tname,
         height=height,
         xaxis_title="2023 Validation Primary Share (%)",
         xaxis_range=[0.0, max_pct * 1.24 if max_pct > 0 else 100.0],
@@ -99,12 +102,15 @@ def render_timeseries_chart(
     y_col: str,
     x_title: str,
     y_title: str,
-    line_color: str = PALETTE.accent,
+    line_color: str | None = None,
     height: int = 260,
     hover_fmt: str = ".3f",
 ) -> None:
-    """Render a clean single-series line chart with ember_dark styling."""
-    register_ember_plotly_template()
+    """Render a clean single-series line chart with adaptive Light/Dark styling."""
+    appearance = get_appearance()
+    tname = register_ember_plotly_template(appearance)
+    pal = get_theme(appearance)["palette"]
+    color = line_color or pal.accent
     if df.empty or x_col not in df.columns or y_col not in df.columns:
         return
 
@@ -113,13 +119,13 @@ def render_timeseries_chart(
             x=df[x_col],
             y=df[y_col],
             mode="lines+markers",
-            line=dict(color=line_color, width=2.2),
-            marker=dict(size=5, color=line_color),
+            line=dict(color=color, width=2.4),
+            marker=dict(size=5.5, color=color),
             hovertemplate=f"%{{x}}<br>{y_title}: %{{y:{hover_fmt}}}<extra></extra>",
         )
     )
     fig.update_layout(
-        template="ember_dark",
+        template=tname,
         height=height,
         xaxis_title=x_title,
         yaxis_title=y_title,
@@ -129,8 +135,10 @@ def render_timeseries_chart(
 
 
 def render_correlation_heatmap(corr_df: pd.DataFrame, height: int = 360) -> None:
-    """Render feature correlation matrix using EMBER sequential dark scale (never rainbow)."""
-    register_ember_plotly_template()
+    """Render feature correlation matrix using EMBER sequential scale."""
+    appearance = get_appearance()
+    tname = register_ember_plotly_template(appearance)
+    th = get_theme(appearance)
     if corr_df.empty:
         return
 
@@ -139,14 +147,14 @@ def render_correlation_heatmap(corr_df: pd.DataFrame, height: int = 360) -> None
             z=corr_df.values,
             x=list(corr_df.columns),
             y=list(corr_df.index),
-            colorscale=SEQUENTIAL_RISK_SCALE,
+            colorscale=th["sequential_scale"],
             zmin=-1.0,
             zmax=1.0,
             hovertemplate="%{y} vs %{x}<br>Pearson r = %{z:.2f}<extra></extra>",
         )
     )
     fig.update_layout(
-        template="ember_dark",
+        template=tname,
         height=height,
         xaxis_title="Feature",
         yaxis_title="Feature",
@@ -156,13 +164,15 @@ def render_correlation_heatmap(corr_df: pd.DataFrame, height: int = 360) -> None
 
 def render_benchmark_comparison(df: pd.DataFrame, metric_col: str = "pr_auc", height: int = 300) -> None:
     """Render horizontal comparison bar chart of real models & baselines."""
-    register_ember_plotly_template()
+    appearance = get_appearance()
+    tname = register_ember_plotly_template(appearance)
+    pal = get_theme(appearance)["palette"]
     if df.empty or metric_col not in df.columns or "model" not in df.columns:
         return
 
     sorted_df = df.sort_values(metric_col, ascending=True)
     colors = [
-        PALETTE.accent if "xgb_v1_G3_tuned" in str(m) or "model_v1" in str(m) else PALETTE.text_secondary
+        pal.accent if "xgb_v1_G3_tuned" in str(m) or "model_v1" in str(m) else pal.text_secondary
         for m in sorted_df["model"]
     ]
     max_val = float(sorted_df[metric_col].max()) if not sorted_df.empty else 1.0
@@ -179,12 +189,12 @@ def render_benchmark_comparison(df: pd.DataFrame, metric_col: str = "pr_auc", he
         )
     )
     fig.update_layout(
-        template="ember_dark",
+        template=tname,
         height=height,
         xaxis_title=metric_col.upper().replace("_", "-"),
         xaxis_range=[0.0, max_val * 1.24 if max_val > 0 else 1.0],
         yaxis_title="",
-        margin=dict(l=20, r=40, t=20, b=48),
+        margin=dict(l=20, r=42, t=16, b=46),
         showlegend=False,
     )
     st.plotly_chart(fig, width="stretch", theme=None, config=plotly_config(allow_zoom=False))
@@ -198,8 +208,11 @@ def render_scatter_driver(
     y_title: str,
     height: int = 280,
 ) -> None:
-    """Render descriptive scatter/distribution plot with ember_dark styling."""
-    register_ember_plotly_template()
+    """Render descriptive scatter/distribution plot with adaptive Light/Dark styling."""
+    appearance = get_appearance()
+    tname = register_ember_plotly_template(appearance)
+    th = get_theme(appearance)
+    pal = th["palette"]
     if df.empty or x_col not in df.columns or y_col not in df.columns:
         return
 
@@ -208,12 +221,12 @@ def render_scatter_driver(
             x=df[x_col],
             y=df[y_col],
             mode="markers",
-            marker=dict(size=6, color=PALETTE.accent, opacity=0.65, line=dict(width=0.5, color=DERIVED["grid_line"])),
+            marker=dict(size=6, color=pal.accent, opacity=0.68, line=dict(width=0.5, color=th["grid_line"])),
             hovertemplate=f"{x_title}: %{{x:.2f}}<br>{y_title}: %{{y:.2f}}<extra></extra>",
         )
     )
     fig.update_layout(
-        template="ember_dark",
+        template=tname,
         height=height,
         xaxis_title=x_title,
         yaxis_title=y_title,
