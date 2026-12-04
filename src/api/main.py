@@ -4,6 +4,7 @@ Provides low-latency HTTP endpoints for single cell predictions, batch spatial g
 risk classifications, and SHAP feature explanations.
 """
 
+import logging
 import os
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -23,6 +24,7 @@ from src.explain.shap_utils import explain_prediction
 API_TITLE = "EMBER Wildfire Risk API"
 API_VERSION = "1.0.0"
 MAX_BATCH_SIZE = 2000
+logger = logging.getLogger("ember.api")
 SAVED_MODELS_DIR = Path(os.environ.get("EMBER_MODEL_DIR", str(PROJECT_ROOT / "models" / "saved_models")))
 PROTOTYPE_FEATURES = [
     "temp_max_c",
@@ -171,9 +173,20 @@ def _get_or_create_model() -> dict[str, Any]:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global model_bundle
-    model_bundle = _get_or_create_model()
+    try:
+        model_bundle = _get_or_create_model()
+        summary = model_bundle.get("summary", {}) if isinstance(model_bundle, dict) else {}
+        logger.info(
+            "EMBER API started (model_source=%s, features=%d)",
+            summary.get("source", summary.get("model_type", "unknown")),
+            len(model_bundle.get("features", [])),
+        )
+    except Exception:
+        logger.exception("Failed to initialize EMBER model bundle during startup")
+        raise
     yield
     model_bundle.clear()
+    logger.info("EMBER API shutdown complete")
 
 
 def _parse_cors_origins() -> list[str]:
@@ -193,9 +206,11 @@ app = FastAPI(
 )
 
 _cors_origins = _parse_cors_origins()
+_cors_origin_regex = os.environ.get("EMBER_CORS_ORIGIN_REGEX", "").strip() or None
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
+    allow_origin_regex=_cors_origin_regex,
     allow_credentials=("*" not in _cors_origins),
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],

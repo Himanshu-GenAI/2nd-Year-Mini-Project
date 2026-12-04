@@ -1,7 +1,11 @@
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/live/
+!data/processed/live/*.parquet
 .venv/
 .env
+.streamlit/secrets.toml
 __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
@@ -10,5 +14,7 @@ logs/
 archive/__pycache__/
 .coverage
 .coverage.*
-/models/
+/models/*
+!/models/saved_models/
+!/models/saved_models/wildfire_model.joblib
 

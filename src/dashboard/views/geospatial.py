@@ -383,11 +383,22 @@ def render() -> None:
             st.session_state["basemap_choice"] = basemap_choice
         with sub2:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            firms_avail = not firms["detections_day"].empty
+            firms_dt = firms.get("detections_date")
+            firms_label = (
+                f"FIRMS Detections ({firms_dt})"
+                if firms_avail and firms.get("detections_is_latest") and firms_dt
+                else "FIRMS Detections"
+            )
             show_firms = st.checkbox(
-                "FIRMS Detections",
-                value=not firms["detections_day"].empty,
-                disabled=firms["detections_day"].empty,
-                help="Overlay daily NASA FIRMS detections when processed detections parquet exists.",
+                firms_label,
+                value=firms_avail,
+                disabled=not firms_avail,
+                help=(
+                    f"Overlay NASA FIRMS active fire detections from {firms_dt or date_str}."
+                    if firms_avail
+                    else "No NASA FIRMS detections available on or before the selected date."
+                ),
                 key="geo_show_firms",
             )
         with sub3:

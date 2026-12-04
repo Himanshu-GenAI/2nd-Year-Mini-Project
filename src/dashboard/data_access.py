@@ -334,16 +334,29 @@ def load_firms_timeseries(date_str: str | None = None) -> dict[str, Any]:
             .sort_values("date")
         )
 
+    det_date_used: str | None = None
+    det_is_latest = False
     det_path = DETECTIONS_CLEAN_PATH if DETECTIONS_CLEAN_PATH.exists() else (LIVE_DETECTIONS_PATH if LIVE_DETECTIONS_PATH.exists() else None)
     if det_path is not None and date_str:
         det = pd.read_parquet(det_path)
         det["acq_date"] = pd.to_datetime(det["acq_date"]).dt.strftime("%Y-%m-%d")
         detections_df = det[det["acq_date"] == date_str].copy()
+        if not detections_df.empty:
+            det_date_used = date_str
+        else:
+            prior = det[det["acq_date"] <= date_str]
+            if not prior.empty:
+                latest_dt = str(prior["acq_date"].max())
+                detections_df = prior[prior["acq_date"] == latest_dt].copy()
+                det_date_used = latest_dt
+                det_is_latest = True
 
     return {
         "yearly": yearly_df,
         "daily": daily_df,
         "detections_day": detections_df,
+        "detections_date": det_date_used,
+        "detections_is_latest": det_is_latest,
         "has_processed_firms": not daily_df.empty,
     }
 

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ember-wildfire-api
+    runtime: python
+    plan: free
+    branch: DHRUV
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: EMBER_CORS_ORIGINS
+        value: https://share.streamlit.io,http://localhost:8501
+      - key: EMBER_CORS_ORIGIN_REGEX
+        value: https://.*\.streamlit\.app
