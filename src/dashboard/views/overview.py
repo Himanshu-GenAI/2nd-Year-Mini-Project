@@ -1,4 +1,4 @@
-"""Overview view — Light/Dark Liquid Glass operational briefing & India map stage."""
+"""Overview view: Light/Dark Liquid Glass operational briefing & India map stage."""
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ def render() -> None:
 
     render_page_header(
         title="Wildfire Intelligence Overview",
-        description=f"Regional context: {region} · 0.5-degree India monitoring mesh · Freshness: {forecast['freshness_date']}",
+        description=f"Regional context: {region} · 0.5° India monitoring mesh · Updated {forecast['freshness_date']}",
         as_of_date=date_str,
         data_source=forecast["data_source"] if data_avail else "Audit Artifacts (Parquets Absent)",
         horizon=horizon,
@@ -134,13 +134,13 @@ def render() -> None:
                 "label": "High / Extreme Risk Cells",
                 "value": f"{len(high_ext):,}",
                 "caption": f"Threshold >= P97 · {horizon}",
-                "value_color": pal.risk_extreme if len(high_ext) > 0 else pal.text_primary,
+                "value_color": th["risk_band_meta"]["Extreme"]["text_color"] if len(high_ext) > 0 else pal.text_primary,
             },
             {
                 "label": "Mean Predicted Risk",
                 "value": f"{mean_risk:.2%}",
                 "caption": f"Calibrated probability · {horizon}",
-                "value_color": pal.risk_high,
+                "value_color": th["risk_band_meta"]["High"]["text_color"],
             },
             fourth_card,
         ]
@@ -211,7 +211,7 @@ def render() -> None:
             )
         elif not grid_df.empty and "max_daily_tmax" in grid_df.columns:
             render_section_header(
-                "India 0.5° Monitoring Mesh — Audit Peak Tmax",
+                "India 0.5° Monitoring Mesh: Audit Peak Tmax",
                 f"Peak daily 2m temperature (°C) across {len(grid_df):,} validated India cells (audit Tmax, not forecast risk).",
             )
             render_risk_map(
@@ -310,7 +310,9 @@ def render() -> None:
 
         prov_summary = (
             f"{forecast['data_source']} · Model v1 lock {lock_date} · "
-            f"Freshness: {forecast['freshness_date']}"
+            f"Freshness: {forecast['freshness_date']} · "
+            f"Metrics: calibrated {horizon} probability, KBDI (0 to 800 duff moisture deficit), "
+            f"frozen tiers P90/P97/P99.5"
         )
 
         st.markdown(

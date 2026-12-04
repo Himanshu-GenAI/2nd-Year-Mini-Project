@@ -5,8 +5,10 @@ colorama==0.4.6
 contourpy==1.4.0
 coverage==7.17.2
 cycler==0.12.1
+fastapi==0.136.0
 fonttools==4.68.0
 geopandas==1.2.0
+httpx==0.28.1
 idna==3.20
 iniconfig==2.3.1
 joblib==1.6.0
@@ -20,6 +22,7 @@ pillow==13.0.0
 plotly==7.1.0
 pluggy==1.6.0
 pyarrow==26.0.0
+pydantic==2.12.5
 Pygments==2.21.0
 pyogrio==0.13.0
 pyparsing==3.3.3
@@ -36,8 +39,10 @@ shap==0.54.1
 shapely==2.2.0
 six==1.17.0
 slicer==0.0.8
+streamlit==1.67.0
 threadpoolctl==3.8.0
 tqdm==4.70.1
 tzdata==2026.5
 urllib3==2.8.0
+uvicorn==0.44.0
 xgboost==3.4.1

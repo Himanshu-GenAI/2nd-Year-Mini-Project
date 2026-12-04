@@ -71,7 +71,7 @@ def generate_fire_risk_report(
         drivers_list.append(f"- **{feat}** (attribution score: `+{impact:.3f}`): strong positive driver of ignition potential.")
     drivers_text = "\n".join(drivers_list) if drivers_list else "- Normal meteorological baseline within nominal tolerances."
 
-    report_content = f"""# 🌲 Wildfire Hazard Operational Intelligence Briefing
+    report_content = f"""# Wildfire Hazard Operational Intelligence Briefing
 **Date of Forecast:** {date_str}  
 **Generated At:** {datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}  
 **Regional Threat Status:** **{overall_alert}**

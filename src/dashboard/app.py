@@ -1,8 +1,9 @@
-"""EMBER — Wildfire Risk Early Warning & Forecasting Dashboard (Streamlit Entrypoint)."""
+"""EMBER: Wildfire Risk Early Warning & Forecasting Dashboard (Streamlit Entrypoint)."""
 
 from __future__ import annotations
 
 import html
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -20,12 +21,14 @@ from src.dashboard.data_access import (  # noqa: E402
     load_grid_metadata,
     load_model_intelligence_artifacts,
 )
+from src.dashboard.glass_fx import (  # noqa: E402
+    liquid_glass_svg_defs_html,
+    render_liquid_glass_runtime,
+)
 from src.dashboard.state import (  # noqa: E402
     SUPPORTED_HORIZONS,
     clear_all_caches,
-    get_appearance,
     init_state,
-    set_appearance,
 )
 from src.dashboard.styles import build_ember_css  # noqa: E402
 from src.dashboard.theme import get_theme  # noqa: E402
@@ -45,16 +48,17 @@ def _ember_logo_svg(primary_blue: str, cool_cyan: str) -> str:
 def main() -> None:
     """Configure EMBER Bold Liquid Glass shell, multipage navigation, sidebar & active view."""
     st.set_page_config(
-        page_title="EMBER — Wildfire Intelligence",
+        page_title="EMBER: Wildfire Intelligence",
         layout="wide",
         initial_sidebar_state="expanded",
     )
     init_state()
-    appearance = get_appearance()
+    st.session_state["appearance"] = "light"
+    appearance = "light"
     th = get_theme(appearance)
     pal = th["palette"]
 
-    st.markdown(build_ember_css(appearance), unsafe_allow_html=True)
+    st.markdown(build_ember_css(appearance) + liquid_glass_svg_defs_html(), unsafe_allow_html=True)
 
     pages = [
         st.Page("views/overview.py", title="Overview", url_path="overview", default=True),
@@ -79,10 +83,17 @@ def main() -> None:
     )
 
     with st.sidebar:
+        landing_url = os.getenv("EMBER_LANDING_URL", "http://localhost:3000").strip() or "http://localhost:3000"
         st.markdown(
             f'<div style="padding:2px 4px 14px 4px;border-bottom:1px solid {th["hairline"]};margin-bottom:12px;">'
+            f'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'
             f'<div style="display:flex;align-items:center;gap:9px;">{_ember_logo_svg(pal.accent, pal.secondary_accent)}'
             f'<span style="font-size:1.12rem;font-weight:700;letter-spacing:0.06em;color:{pal.text_primary};">EMBER</span></div>'
+            f'<a href="{html.escape(landing_url)}" target="_self" '
+            f'style="font-size:0.72rem;font-weight:600;color:{pal.accent};text-decoration:none;'
+            f'padding:4px 9px;border-radius:999px;border:1px solid {th["hairline"]};'
+            f'background:{pal.surface_elevated};white-space:nowrap;">← Overview</a>'
+            f"</div>"
             f'<div class="ember-caption" style="margin-top:4px;font-size:0.72rem;letter-spacing:0.06em;font-weight:600;color:{pal.text_secondary};">WILDFIRE INTELLIGENCE</div>'
             f"</div>",
             unsafe_allow_html=True,
@@ -109,35 +120,6 @@ def main() -> None:
         )
 
         st.markdown(
-            '<div class="ember-eyebrow" style="padding:0 4px 6px 4px;">Appearance</div>',
-            unsafe_allow_html=True,
-        )
-        ap_light, ap_dark = st.columns(2, gap="small")
-        with ap_light:
-            if st.button(
-                "☀ Light",
-                key="appearance_btn_light",
-                type="primary" if appearance == "light" else "secondary",
-                width="stretch",
-            ):
-                set_appearance("light")
-                st.rerun()
-        with ap_dark:
-            if st.button(
-                "☾ Dark",
-                key="appearance_btn_dark",
-                type="primary" if appearance == "dark" else "secondary",
-                width="stretch",
-            ):
-                set_appearance("dark")
-                st.rerun()
-
-        st.markdown(
-            f'<div style="border-top:1px solid {th["hairline"]};margin:14px 4px 12px 4px;"></div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
             '<div class="ember-eyebrow" style="padding:0 4px 8px 4px;">Forecast Scope</div>',
             unsafe_allow_html=True,
         )
@@ -150,6 +132,12 @@ def main() -> None:
         )
         st.session_state["selected_horizon"] = horizon
 
+        if "_pending_date_sync" in st.session_state:
+            sync_dt = st.session_state.pop("_pending_date_sync")
+            st.session_state["selected_date"] = sync_dt
+            st.session_state["sidebar_date_input"] = sync_dt
+            st.session_state["_prev_sidebar_date"] = sync_dt
+
         selected_dt = st.date_input(
             "Forecast Date",
             value=st.session_state["selected_date"],
@@ -157,7 +145,9 @@ def main() -> None:
             max_value=date(2026, 12, 31),
             key="sidebar_date_input",
         )
-        st.session_state["selected_date"] = selected_dt
+        if st.session_state.get("_prev_sidebar_date") != selected_dt:
+            st.session_state["_prev_sidebar_date"] = selected_dt
+            st.session_state["selected_date"] = selected_dt
 
         cur_region = st.session_state["region_filter"]
         reg_idx = states_list.index(cur_region) if cur_region in states_list else 0
@@ -186,6 +176,7 @@ def main() -> None:
             f"</div>",
             unsafe_allow_html=True,
         )
+        render_liquid_glass_runtime()
 
     active_page.run()
 

@@ -1,1168 +1,1168 @@
 cell_id,place_name
-r04c20,Tirunelveli
-r04c21,Thoothukudi
-r05c19,Kadayanallur
-r05c20,Sivakasi
-r05c21,Vilattikulam
-r06c19,Cumbum
-r06c20,Srivilliputhur
-r06c21,Madurai
-r06c22,Paramagudi
-r06c23,Tondi
-r07c19,Allinagaram
-r07c20,Dindigul
-r07c21,Melur
-r07c22,Karaikkudi
-r07c23,Pattukkottai
-r08c18,Palakkad
-r08c19,Pollachi
-r08c20,Dharapuram
-r08c21,Karur
-r08c22,Tiruchirappalli
-r08c23,Thanjavur
-r08c24,Nagapattinam
-r09c18,Coimbatore
-r09c19,Tiruppur
-r09c20,Erode
-r09c21,Namakkal
-r09c22,Perambalur
-r09c23,Jayamkondacholapuram
-r09c24,Mayiladuthurai
-r09c25,Near Sembadateruvu
-r10c18,Chamrajnagar
-r10c19,Sathyamangalam
-r10c20,Mettur
-r10c21,Salem
-r10c22,Kallakurichi
-r10c23,Neyveli
-r10c24,Puducherry
-r10c25,Near Virampatnam
-r11c17,Hunsur
-r11c18,Mysuru
-r11c19,Kollegal
-r11c20,Pennagaram
-r11c21,Dharmapuri
-r11c22,Tirupattur
-r11c23,Tiruvannamalai
-r11c24,Tindivanam
-r11c25,Cheyyur
-r12c16,Sakleshpur
-r12c17,Channarayapatna
-r12c18,Mandya
-r12c19,Closepet
-r12c20,Bengaluru
-r12c21,Robertsonpet
-r12c22,Ambur
-r12c23,Vellore
-r12c24,Kanchipuram
-r12c25,Pallavaram
-r13c16,Chikmagalur
-r13c17,Hassan
-r13c18,Chiknayakanhalli
-r13c19,Tumkur
-r13c20,Yelahanka
-r13c21,Kolar
-r13c22,Punganuru
-r13c23,Chittoor
-r13c24,Arakkonam
-r13c25,Chennai
-r14c15,Tirthahalli
-r14c16,Shivamogga
-r14c17,Kadur
-r14c18,Sira
-r14c19,Hindupur
-r14c20,Gauribidanur
-r14c21,Chelur
-r14c22,Madanapalle
-r14c23,Tirupati
-r14c24,Srikalahasti
-r14c25,Suluru
-r14c26,Near Pulinjerikuppam
-r15c15,Sagar
-r15c16,Davangere
-r15c17,Chitradurga
-r15c18,Challakere
-r15c19,Pavugada
-r15c20,Dharmavaram
-r15c21,Kadiri
-r15c22,Kadapa
-r15c23,Razampeta
-r15c24,Nellore
-r15c25,Epuru Bit - I - B
-r16c15,Haveri
-r16c16,Ranebennur
-r16c17,Kudligi
-r16c18,Rayadrug
-r16c19,Uravakonda
-r16c20,Anantapur
-r16c21,Tadpatri
-r16c22,Proddatur
-r16c23,Badvel
-r16c24,Kavali
-r16c25,Lebur Bit ? I
-r17c14,Dandeli
-r17c15,Hubballi
-r17c16,Gadag-Betageri
-r17c17,Hosapete
-r17c18,Ballari
-r17c19,Guntakal
-r17c20,Dhone
-r17c21,Nandyal
-r17c22,Giddalur
-r17c23,Pamuru
-r17c24,Kandukur
-r17c25,Singarayakonda
-r18c14,Belagavi
-r18c15,Saundatti
-r18c16,Gajendragarh
-r18c17,Ilkal
-r18c18,Sindhnur
-r18c19,Adoni
-r18c20,Veldurti
-r18c21,Kurnool
-r18c22,Atmakur
-r18c23,Markapur
-r18c24,Darsi
-r18c25,Ongole
-r19c13,Nipani
-r19c14,Gokak
-r19c15,Rabkavi-Banhatti
-r19c16,Bagalkot
-r19c17,Muddebihal
-r19c18,Lingsugur
-r19c19,Raichur
-r19c20,Gadwal
-r19c21,Wanparti
-r19c22,Srisailain
-r19c23,Macherla
-r19c24,Piduguralla
-r19c25,Guntur
-r19c26,Thenali
-r20c13,Kolhapur
-r20c14,Sangli
-r20c15,Jamkhandi
-r20c16,Vijayapura
-r20c17,Sindgi
-r20c18,Shahpur
-r20c19,Narayanpet
-r20c20,Mahbubnagar
-r20c21,Badepalli
-r20c22,Devarkonda
-r20c23,Vijayapuri North
-r20c24,Miryalaguda
-r20c25,Jaggaiahpet
-r20c26,Vijayawada
-r20c27,Eluru
-r20c28,Bhimavaram
-r21c13,Urun-Islampur
-r21c14,Vite
-r21c15,Sangola
-r21c16,Indi
-r21c17,Afzalpur
-r21c18,Kalaburagi
-r21c19,Sedam
-r21c20,Vikarabad
-r21c21,Hyderabad
-r21c22,Lal Bahadur Nagar
-r21c23,Nalgonda
-r21c24,Suriapet
-r21c25,Khammam
-r21c26,Sathupalli
-r21c27,Zangareddigudem
-r21c28,Rajamahendravaram
-r21c29,Samalkot
-r21c30,Tuni
-r22c12,Satara
-r22c13,Phaltan
-r22c14,Mhaswad
-r22c15,Pandharpur
-r22c16,Sholapur
-r22c17,Akalkot
-r22c18,Basavakalyan
-r22c19,Homnabad
-r22c20,Bidar
-r22c21,Quthbullapur
-r22c22,Secunderabad
-r22c23,Jangaon
-r22c24,Narsampet
-r22c25,Mahbubabad
-r22c26,Kottagudem
-r22c27,Konta
-r22c28,Villarti
-r22c29,Chintapalle
-r22c30,Narsipatnam
-r23c12,Kharakvasla
-r23c13,Sasvad
-r23c14,Baramati
-r23c15,Indapur
-r23c16,Barshi
-r23c17,Dharashiv
-r23c18,Latur
-r23c19,Udgir
-r23c20,Banswada
-r23c21,Kamareddi
-r23c22,Sirsilla
-r23c23,Karimnagar
-r23c24,Warangal
-r23c25,Kamalapuram
-r23c26,Venkatapuram
-r23c27,Penta
-r23c28,Sukma
-r23c29,Balimila
-r23c30,Kantabamsuguda
-r23c31,Vizianagaram
-r23c32,Srikakulam
-r24c12,Pune
-r24c13,Sirur
-r24c14,Shrigonda
-r24c15,Jamkhed
-r24c16,Beed
-r24c17,Ambajogai
-r24c18,Parli Vaijnath
-r24c19,Mukher
-r24c20,Bodhan
-r24c21,Nizamabad
-r24c22,Jagtial
-r24c23,Ramgundam
-r24c24,Chinnur
-r24c25,Bhopalpatnam
-r24c26,Bijapur
-r24c27,Bacheli
-r24c28,Suklapara
-r24c29,Temrupalle
-r24c30,Jeypore
-r24c31,Bobbili
-r24c32,Palkonda
-r24c33,Paralakhemundi
-r25c12,Kalamb
-r25c13,Wadjhire
-r25c14,Ahilyanagar
-r25c15,Paithan
-r25c16,Gevrai
-r25c17,Majalgaon
-r25c18,Parbhani
-r25c19,Nanded
-r25c20,Bhaisa
-r25c21,Nirmal
-r25c22,Utnur
-r25c23,Kagaznagar
-r25c24,Sirpur
-r25c25,Ahiri
-r25c26,Palli
-r25c27,Bhairamgarh
-r25c28,Bastar
-r25c29,Jagdalpur
-r25c30,Nowrangapur
-r25c31,Rayagada
-r25c32,Gunupur
-r25c33,Mohana
-r25c34,Brahmapur
-r26c12,Nashik
-r26c13,Sangamner
-r26c14,Shrirampur
-r26c15,Aurangabad
-r26c16,Jalna
-r26c17,Partur
-r26c18,Jintur
-r26c19,Hingoli
-r26c20,Pusad
-r26c21,Kinwat
-r26c22,Adilabad
-r26c23,Chanda
-r26c24,Gond Pipri
-r26c25,Surjagarh
-r26c26,Thadbai
-r26c27,Narayanpur
-r26c28,Kondagaon
-r26c29,Umarkot
-r26c30,Junagarh
-r26c31,Bhawanipatna
-r26c32,Bissamcuttack
-r26c33,Sorada
-r26c34,Polasara
-r26c35,Balugan
-r27c11,Amli
-r27c12,Ozar
-r27c13,Manmad
-r27c14,Nandgaon
-r27c15,Chalisgaon
-r27c16,Sillod
-r27c17,Chikhli
-r27c18,Mehkar
-r27c19,Washim
-r27c20,Digras
-r27c21,Yavatmal
-r27c22,Wani
-r27c23,Bhadravati
-r27c24,Mul
-r27c25,Garhchiroli
-r27c26,Pakhanjur
-r27c27,Kanker
-r27c28,Nagri
-r27c29,Taurenga
-r27c30,Kantabanji
-r27c31,Titlagarh
-r27c32,Baliguda
-r27c33,Phulbani
-r27c34,Daspalla
-r27c35,Balugaon
-r27c36,Bhubaneswar
-r28c12,Ahwa
-r28c13,Satana
-r28c14,Malegaon
-r28c15,Pachora
-r28c16,Jamner
-r28c17,Malkapur
-r28c18,Akola
-r28c19,Murtajapur
-r28c20,Amravati
-r28c21,Arvi
-r28c22,Wardha
-r28c23,Umred
-r28c24,Bramhapuri
-r28c25,Kurkhera
-r28c26,Dongargaon
-r28c27,Balod
-r28c28,Dhamtari
-r28c29,Gariaband
-r28c30,Khariar Road
-r28c31,Balangir
-r28c32,Sonepur
-r28c33,Baud
-r28c34,Athmallik
-r28c35,Angul
-r28c36,Dhenkanal
-r28c37,Byasanagar
-r28c38,Patamundai
-r29c07,Savarkundla
-r29c12,Navapur
-r29c13,Nandurbar
-r29c14,Shirpur
-r29c15,Amalner
-r29c16,Jalgaon
-r29c17,Burhanpur
-r29c18,Jalgaon Jamod
-r29c19,Akot
-r29c20,Achalpur
-r29c21,Warud
-r29c22,Katol
-r29c23,Nagpur
-r29c24,Bhandara
-r29c25,Gondia
-r29c26,Dongargarh
-r29c27,Bhilai
-r29c28,Raipur
-r29c29,Mahasamund
-r29c30,Deori
-r29c31,Saraipali
-r29c32,Sambalpur
-r29c33,Rampur
-r29c34,Sarapali
-r29c35,Rengali
-r29c36,Kandragadia
-r29c37,Anandpur
-r29c38,Balasore
-r29c39,Chandipur
-r30c06,Jetpur
-r30c07,Amreli
-r30c08,Palitana
-r30c09,Bhavnagar
-r30c11,Jhadeshwar
-r30c12,Rajpipla
-r30c13,Shahada
-r30c14,Khetia
-r30c15,Sendhwa
-r30c16,Khargone
-r30c17,Khandwa
-r30c18,Chhanera
-r30c19,Vikrampur
-r30c20,Betul
-r30c21,Amla
-r30c22,Pandhurna
-r30c23,Khawasa
-r30c24,Katangi
-r30c25,Balaghat
-r30c26,Lanji
-r30c27,Gandai
-r30c28,Bemetara
-r30c29,Baloda Bazar
-r30c30,Kharod
-r30c31,Raigarh
-r30c32,Brajarajnagar
-r30c33,Jharsuguda
-r30c34,Deogarh
-r30c35,Jajang
-r30c36,Keonjhargarh
-r30c37,Joshipur
-r30c38,Baripada
-r30c39,Jaleshwar
-r31c05,Jamnagar
-r31c06,Rajkot
-r31c07,Jasdan
-r31c08,Botad
-r31c09,Barwala
-r31c10,Khambhat
-r31c11,Vadodara
-r31c12,Bodeli
-r31c13,Chhota Udepur
-r31c14,Barwani
-r31c15,Dhamnod
-r31c16,Maheshwar
-r31c17,Punasa
-r31c18,Khirkiya
-r31c19,Harda
-r31c20,Ghoradongri
-r31c21,Sarni
-r31c22,Chhindwara
-r31c23,Amarwara
-r31c24,Seoni
-r31c25,Nainpur
-r31c26,Malajkhand
-r31c27,Kawardha
-r31c28,Mungeli
-r31c29,Bilaspur
-r31c30,Korba
-r31c31,Dharamjaigarh
-r31c32,Lelanga
-r31c33,Sundergarh
-r31c34,Rourkela
-r31c35,Barbil
-r31c36,Noamundi
-r31c37,Rairangpur
-r31c38,Jhargram
-r31c39,Kharagpur
-r31c40,Tamluk
-r31c41,Rajpur Sonarpur
-r31c42,Canning
-r31c43,Near Charalkhali
-r32c04,Mundra
-r32c05,Dhrol
-r32c06,Morvi
-r32c07,Dhrangadhra
-r32c08,Surendranagar
-r32c09,Sanand
-r32c10,Anand
-r32c11,Halol
-r32c12,Godhra
-r32c13,Dohad
-r32c14,Jhabua
-r32c15,Dhar
-r32c16,Indore
-r32c17,Dewas
-r32c18,Khategaon
-r32c19,Nasrullahganj
-r32c20,Narmadapuram
-r32c21,Piparia
-r32c22,Gadarwara
-r32c23,Narsimhapur
-r32c24,Bargi
-r32c25,Mandla
-r32c26,Sakke
-r32c27,Dindori
-r32c28,Gaurela
-r32c29,Pasan
-r32c30,Katghora
-r32c31,Pathalgaon
-r32c32,Kunkuri
-r32c33,Jashpur Nagar
-r32c34,Simdega
-r32c35,Torpa
-r32c36,Chaibasa
-r32c37,Jamshedpur
-r32c38,Khatra
-r32c39,Amlagora
-r32c40,Arambagh
-r32c41,Kolkata
-r32c42,Basirhat City
-r32c43,Near Nabatkati
-r32c51,Sangau ?E?
-r33c07,Halvad
-r33c08,Patdi
-r33c09,Kalol
-r33c10,Ahmedabad
-r33c11,Modasa
-r33c12,Lunavada
-r33c13,Jhalod
-r33c14,Thandla
-r33c15,Ratlam
-r33c16,Ujjain
-r33c17,Shajapur
-r33c18,Ashta
-r33c19,Bhopal
-r33c20,Mandideep
-r33c21,Bareli
-r33c22,Udaipura
-r33c23,Gotegaon
-r33c24,Jabalpur
-r33c25,Sihora
-r33c26,Nowrozabad
-r33c27,Shahdol
-r33c28,Dhanpuri
-r33c29,Chirmiri
-r33c30,Surajpur
-r33c31,Ambikapur
-r33c32,Kusmi
-r33c33,Neturhat
-r33c34,Lohardaga
-r33c35,Ranchi
-r33c36,Bundu
-r33c37,Puruliya
-r33c38,Adra
-r33c39,Bankura
-r33c40,Barddhaman
-r33c41,Shantipur
-r33c42,Bangaon
-r33c43,Near Bagdaha
-r33c51,North Vanlaiphai
-r34c03,Rawapur
-r34c04,Niruna
-r34c05,Suvi
-r34c06,Rapar
-r34c07,Varahi
-r34c08,Radhanpur
-r34c09,Mahesana
-r34c10,Himatnagar
-r34c11,Idar
-r34c12,Dungarpur
-r34c13,Banswara
-r34c14,Piploda
-r34c15,Jaora
-r34c16,Alot
-r34c17,Agar
-r34c18,Biaora
-r34c19,Narsinghgarh
-r34c20,Vidisha
-r34c21,Begamganj
-r34c22,Saugor
-r34c23,Damoh
-r34c24,Hindoria
-r34c25,Murwara
-r34c26,Umaria
-r34c27,Jaisinghnagar
-r34c28,Teloli
-r34c29,Singraul
-r34c30,Tarpathar
-r34c31,Wadrupnagar
-r34c32,Balrampur
-r34c33,Latehar
-r34c34,Chandwa
-r34c35,Hazaribagh
-r34c36,Ramgarh
-r34c37,Dhanbad
-r34c38,Asansol
-r34c39,Durgapur
-r34c40,Bolpur
-r34c41,Katoya
-r34c42,Karimpur
-r34c43,Near Gangni
-r34c49,Mamit
-r34c51,Khawzawl
-r34c52,Aihol
-r35c02,Near Lakhpat
-r35c03,Sadoriaja Goth
-r35c04,Near Kuran
-r35c05,Near Semri SE
-r35c06,Near Lodrani
-r35c07,Tharad W
-r35c08,Tharad E
-r35c09,Deesa
-r35c10,Abu Road
-r35c11,Khedbrahma
-r35c12,Rakhabh Dev
-r35c13,Salumbar
-r35c14,Nimach
-r35c15,Mandsaur
-r35c16,Bhawani Mandi
-r35c17,Jirapur
-r35c18,Rajgarh
-r35c19,Raghogarh
-r35c20,Sironj
-r35c21,Bina
-r35c22,Banda SW
-r35c23,Shahgarh
-r35c24,Hatta
-r35c25,Pawai
-r35c26,Maihar
-r35c27,Beohari
-r35c28,Sidhi
-r35c29,Sohar
-r35c30,Singrauli
-r35c31,Renukut
-r35c32,Garhwa
-r35c33,Medininagar
-r35c34,Chatra
-r35c35,Pelawal
-r35c36,Jhumri Telaiya
-r35c37,Giridih
-r35c38,Deoghar
-r35c39,Dumka
-r35c40,Rampur Hat
-r35c41,Baharampur
-r35c42,Debipur
-r35c48,Khowai
-r35c49,Dharmanagar
-r35c50,Kolasib
-r35c51,Pherzawl
-r35c52,Kakching
-r36c04,Near Semri NW
-r36c06,Near Jan Palio
-r36c07,Methavi
-r36c08,Sanchor
-r36c09,Bhinmal
-r36c10,Sirohi
-r36c11,Pindwara
-r36c12,Udaipur
-r36c13,Fatehnagar
-r36c14,Chittorgarh
-r36c15,Begun
-r36c16,Ramganj Mandi
-r36c17,Jhalawar
-r36c18,Chhabra
-r36c19,Guna
-r36c20,Ashoknagar
-r36c21,Lalitpur
-r36c22,Tikamgarh
-r36c23,Bijawar
-r36c24,Chhatarpur
-r36c25,Panna
-r36c26,Satna
-r36c27,Rewa
-r36c28,Mauganj
-r36c29,Hanumana
-r36c30,Ghorawal
-r36c31,Robertsganj
-r36c32,Chanari
-r36c33,Sasaram
-r36c34,Sherghati
-r36c35,Gaya
-r36c36,Nawada
-r36c37,Jamui
-r36c38,Banka
-r36c39,Godda
-r36c40,Dhulian
-r36c41,Suti
-r36c42,Near Jalangi
-r36c50,Silchar
-r36c51,Jiribam
-r36c52,Imphal
-r36c53,Yairipok
-r36c54,Kamjong
-r37c08,Jhab
-r37c09,Surana
-r37c10,Jalor
-r37c11,Sumerpur
-r37c12,Rajsamand
-r37c13,Gangapur SW
-r37c14,Bhilwara
-r37c15,Mandalgarh
-r37c16,Kota
-r37c17,Anta
-r37c18,Baran
-r37c19,Thana Kasba
-r37c20,Shivpuri
-r37c21,Babina
-r37c22,Jhansi
-r37c23,Nowgong
-r37c24,Mahoba
-r37c25,Banda NE
-r37c26,Atarra
-r37c27,Manikpur
-r37c28,Prayagraj
-r37c29,Gyanpur
-r37c30,Mirzapur
-r37c31,Varanasi
-r37c32,Bhabhua
-r37c33,Daudnagar
-r37c34,Jahanabad
-r37c35,Masaurhi Buzurg
-r37c36,Bihar Sharif
-r37c37,Begusarai
-r37c38,Bhagalpur
-r37c39,Naugachhia
-r37c40,Sahibganj
-r37c41,Malda
-r37c51,Haflong
-r37c52,Kangpokpi
-r37c53,Ukhrul
-r37c54,Poi
-r38c08,Sindari
-r38c09,Balotra
-r38c10,Samdari
-r38c11,Pali
-r38c12,Sojat
-r38c13,Asind
-r38c14,Bijaynagar
-r38c15,Kekri
-r38c16,Nainwa
-r38c17,Lakheri
-r38c18,Sheopur
-r38c19,Umri
-r38c20,Narwar
-r38c21,Datia
-r38c22,Bhander
-r38c23,Orai
-r38c24,Rath
-r38c25,Maudaha
-r38c26,Fatehpur
-r38c27,Manjhanpur
-r38c28,Bela
-r38c29,Machhlishahr
-r38c30,Jaunpur
-r38c31,Saidpur
-r38c32,Mau
-r38c33,Dumraon
-r38c34,Arrah
-r38c35,Patna
-r38c36,Samastipur
-r38c37,Khagaria
-r38c38,Saharsa
-r38c39,Purnia
-r38c40,Katihar
-r38c41,Raiganj
-r38c42,Samjhia
-r38c46,Resubelpara
-r38c47,Nongstoin
-r38c48,Shillong
-r38c49,Wahjajer
-r38c50,Hamren
-r38c51,Diphu
-r38c52,Dimapur
-r38c53,Kohima
-r38c54,Zunheboto
-r39c07,Shiv
-r39c08,Utarni
-r39c09,Thob
-r39c10,Salawas
-r39c11,Jodhpur
-r39c12,Bilara
-r39c13,Beawar
-r39c14,Ajmer
-r39c15,Malpura
-r39c16,Tonk
-r39c17,Sawai Madhopur
-r39c18,Gangapur NE
-r39c19,Karauli
-r39c20,Morena
-r39c21,Gwalior
-r39c22,Lahar
-r39c23,Jalaun
-r39c24,Auraiya
-r39c25,Kanpur
-r39c26,Bindki
-r39c27,Raebareli
-r39c28,Gauriganj
-r39c29,Sultanpur
-r39c30,Akbarpur
-r39c31,Azamgarh
-r39c32,Ghosi
-r39c33,Siwan
-r39c34,Barauli
-r39c35,Muzaffarpur
-r39c36,Darbhanga
-r39c37,Madhubani
-r39c38,Supaul
-r39c39,Forbesganj
-r39c40,Kishanganj
-r39c41,Islampur
-r39c42,Haldibari
-r39c46,Bongaigaon
-r39c47,Barpeta
-r39c48,Guwahati
-r39c49,Morigaon
-r39c50,Nagaon
-r39c51,Dokmoka
-r39c52,Bokajan
-r39c53,Wokha
-r39c54,Longleng
-r39c55,Tamkhung
-r40c06,Jaisalmer
-r40c07,Sirwa
-r40c08,Pokaran
-r40c09,Solankiyatada
-r40c10,Teori
-r40c11,Umednagar
-r40c12,Kuchera
-r40c13,Merta
-r40c14,Kishangarh
-r40c15,Phulera
-r40c16,Jaipur
-r40c17,Dausa
-r40c18,Todabhim
-r40c19,Hindaun
-r40c20,Dhaulpur
-r40c21,Ambah
-r40c22,Bhind
-r40c23,Etawah
-r40c24,Bidhuna
-r40c25,Unnao
-r40c26,Lucknow
-r40c27,Nawabganj
-r40c28,Tikaitnagar
-r40c29,Fyzabad
-r40c30,Basti
-r40c31,Gorakhpur
-r40c32,Kushinagar
-r40c33,Nautan
-r40c34,Bettiah
-r40c35,Sitamarhi
-r40c36,Dumra
-r40c37,Jainagar
-r40c38,Near Kunauli
-r40c39,Birpur
-r40c40,Near Dakupura
-r40c41,Siliguri
-r40c42,Jalpaiguri
-r40c44,Rajabhat Khawa
-r40c45,Ulubari
-r40c46,Barpeta Road
-r40c47,Mushalpur
-r40c48,Tangla
-r40c49,Dhekiajuli
-r40c50,Tezpur
-r40c51,Biswanath Chariali
-r40c52,Golaghat
-r40c53,Jorhat
-r40c54,Sibsagar
-r40c55,Mon
-r41c05,Shyambhar ki Dhani
-r41c06,Sultan
-r41c07,Sujio
-r41c08,Tekra
-r41c09,Phalodi
-r41c10,Mujasar
-r41c11,Tantwas
-r41c12,Nagaur
-r41c13,Tarnau
-r41c14,Makrana
-r41c15,Ramgarh
-r41c16,Chaumu
-r41c17,Viratnagar
-r41c18,Bandikui
-r41c19,Bharatpur
-r41c20,Fatehpur Sikri
-r41c21,Agra
-r41c22,Shikohabad
-r41c23,Mainpuri
-r41c24,Farrukhabad
-r41c25,Hardoi
-r41c26,Sandila
-r41c27,Mahmudabad
-r41c28,Gonda City
-r41c29,Balrampur
-r41c30,Bansi
-r41c31,Nautanwa
-r41c32,Maharaganj
-r41c33,Bagaha
-r41c34,Rampur
-r41c35,Near Lala Chhapra
-r41c36,Near Sonbarsa
-r41c42,Gangtok
-r41c43,Near Kupup
-r41c44,Near Pasakha
-r41c46,Near Amtika
-r41c47,Near Dihira
-r41c48,Near Dudunghar
-r41c49,Bomdila
-r41c50,Sakong
-r41c51,Lemmi
-r41c52,Itanagar
-r41c53,North Lakhimpur
-r41c54,Dibrugarh
-r41c55,Tinsukia
-r41c56,Margherita
-r42c05,Tanot
-r42c06,Sarkari Tala
-r42c07,Bahla
-r42c08,Nachna
-r42c09,Seura
-r42c10,Kolayat
-r42c11,Nokha
-r42c12,Napasar
-r42c13,Sujangarh
-r42c14,Fatehpur
-r42c15,Sikar
-r42c16,Neem ka Thana
-r42c17,Kotputli
-r42c18,Alwar
-r42c19,Kosi
-r42c20,Mathura
-r42c21,Aligarh
-r42c22,Etah
-r42c23,Kakrala
-r42c24,Shahjanpur
-r42c25,Pihani
-r42c26,Sitapur
-r42c27,Dhaurahra
-r42c28,Bahraigh
-r42c29,Tulsipur
-r42c30,Pachperwa
-r42c31,Near Siswa Tal
-r42c32,Near Thuthibari
-r42c33,Near Gobardhana
-r42c34,Near Bhikhna Thori
-r42c42,Mangan
-r42c43,Near Chhubakha
-r42c50,Talong
-r42c51,Koloriang
-r42c52,Ziro
-r42c53,Raga
-r42c54,Basar
-r42c55,Lakhi Nepali
-r42c56,Namsai
-r42c57,Tezu
-r43c06,Near Kishangarh
-r43c07,Near Siuli Tibba
-r43c08,Near Sachu
-r43c09,Sachu
-r43c10,Siasar
-r43c11,Bikaner
-r43c12,Seruna
-r43c13,Sardarshahr
-r43c14,Churu
-r43c15,Jhunjhunun
-r43c16,Chidawa
-r43c17,Narnaul
-r43c18,Rewari
-r43c19,Faridabad
-r43c20,Greater Noida
-r43c21,Jahangirabad
-r43c22,Chanduasi
-r43c23,Bareilly
-r43c24,Faridpur
-r43c25,Gola Gokarannath
-r43c26,Palia Kalan
-r43c27,Amethi
-r43c28,Rupidiha
-r43c29,Near Salbaunri
-r43c30,Near Bankatwa
-r43c42,Kerang
-r43c43,Near Kerang
-r43c50,Near Sawa
-r43c51,Taksing
-r43c52,Tali
-r43c53,Yapuik
-r43c54,Along
-r43c55,Pasighat
-r43c56,Roing
-r43c57,Tonwa
-r43c58,Hayuliang
-r43c59,Walong
-r44c10,Beriwala
-r44c11,Sadolai
-r44c12,Thotya
-r44c13,Suin
-r44c14,Somsisar
-r44c15,Rajgarh
-r44c16,Siwani
-r44c17,Bhiwani
-r44c18,Najafgarh
-r44c19,Delhi
-r44c20,Meerut
-r44c21,Amroha
-r44c22,Moradabad
-r44c23,Rampur
-r44c24,Pilibhit
-r44c25,Puranpur
-r44c26,Dudwa
-r44c27,Near Banbirpur
-r44c28,Near Laukahi
-r44c52,Longju
-r44c53,Tato
-r44c54,Yiyu
-r44c55,Yingkiong
-r44c56,Anini
-r44c57,Tralin
-r44c58,Near Tajobum
-r44c59,Near Kahao
-r45c11,Anupgarh
-r45c12,Suratgarh
-r45c13,Pilibangan
-r45c14,Nohar
-r45c15,Bhadra
-r45c16,Hisar
-r45c17,Jind
-r45c18,Panipat
-r45c19,Shamli
-r45c20,Muzaffarnagar
-r45c21,Bijnor
-r45c22,Kashipur
-r45c23,Ramnagar
-r45c24,Haldwani
-r45c25,Tanakpur
-r45c26,Near Julaghat
-r45c54,Geling
-r45c55,Tirkang
-r45c56,Near Mipi
-r45c57,Bruini
-r45c58,Near Bruini SE
-r46c12,Sri Ganganagar
-r46c13,Hanumangarh
-r46c14,Dabwali
-r46c15,Sirsa
-r46c16,Tohana
-r46c17,Kaithal
-r46c18,Karnal
-r46c19,Gangoh
-r46c20,Saharanpur
-r46c21,Haridwar
-r46c22,Kotdwara
-r46c23,Ranikhet
-r46c24,Almora
-r46c25,Pithoragarh
-r46c57,Near Bruini NW
-r47c13,Abohar
-r47c14,Bathinda
-r47c15,Rampura Phul
-r47c16,Barnala
-r47c17,Patiala
-r47c18,Ambala
-r47c19,Yamuna Nagar
-r47c20,Paonta Sahib
-r47c21,Dehradun
-r47c22,Pauri
-r47c23,Pipalkoti
-r47c24,Tharali
-r47c25,Sumdu
-r47c26,Sona
-r48c14,Firozpur
-r48c15,Moga
-r48c16,Ludhiana
-r48c17,Khanna
-r48c18,Chandigarh
-r48c19,Solan
-r48c20,Chakrata
-r48c21,Uttarkashi
-r48c22,Gangotri
-r48c23,Ukhimath
-r48c24,Joshimath
-r48c25,Lapthal
-r48c26,Near Kuti W
-r48c27,Near Kuti E
-r49c15,Kapurthala Town
-r49c16,Jalandhar
-r49c17,Nangal
-r49c18,Anandpur
-r49c19,Shimla
-r49c20,Rohru
-r49c21,Yamnotri
-r49c22,Harsil
-r49c23,Nelang
-r49c24,Near Silakang S
-r49c25,Near Bara Hoti
-r50c15,Batala
-r50c16,Hoshiarpur
-r50c17,Jawala Mukhi
-r50c18,Mandi
-r50c19,Kulu
-r50c20,Sarahan
-r50c21,Yangpa
-r50c22,Shalkar
-r50c23,Near Namgia
-r50c24,Near Silakang N
-r51c15,Gurdaspur
-r51c16,Pathankot
-r51c17,Dharamsala
-r51c18,Palampur
-r51c19,Manali
-r51c20,Pamo
-r51c21,Tabo
-r51c22,Sumdo
-r51c23,Near Ukdungle
-r52c16,Bhadarwah
-r52c17,Chamba
-r52c18,Rape
-r52c19,Kyelang
-r52c20,Sir Bhum Chun
-r52c21,Rupshu
-r52c22,Zong
-r53c15,Ramban
-r53c16,Doda
-r53c17,Tai
-r53c18,Padam
-r53c19,Yaytah
-r53c20,Takh
-r53c21,Puga
-r53c22,Thangra
-r53c23,Near Tashigang
-r53c24,Near Koyuel
-r54c13,Punch
-r54c14,Pulwama
-r54c15,Anantnag
-r54c16,Yurod
-r54c17,Near Ringdom Goempa
-r54c18,Zangla
-r54c19,Zozar
-r54c20,Upshi
-r54c21,Zagok
-r54c22,Merak
-r54c23,Near Nyagzu
-r55c13,Baramula
-r55c14,Srinagar
-r55c15,Pahalgam
-r55c16,Umba
-r55c17,Zulidok
-r55c18,Wanlah
-r55c19,Sumdah
-r55c20,Leh
-r55c21,Tangtse
-r55c22,Nyagzu
-r55c23,Near Nischu SW
-r56c13,Kopawor
-r56c14,Wampor
-r56c15,Niru
-r56c16,Kharbu
-r56c17,Kargil
-r56c18,Thang
-r56c19,Waris
-r56c20,Tirit
-r56c21,Near Ororotse
-r56c22,Near Sumdo SE
-r56c23,Nischu
-r56c24,Near Nischu
-r57c14,Near Bagtor
-r57c15,Near Chak Subhan Mir
-r57c16,Near Kharal S
-r57c17,Near Kharal SE
-r57c18,Near Thang S
-r57c19,Zongsa
-r57c20,Skyangpoche
-r57c21,Near Sumdo NW
-r57c22,Sumdo
-r57c23,Near K'o-shih-erh-ts'un SW
-r57c24,Near K'o-shih-erh-ts'un SE
-r57c25,Near Nischu NE
-r58c14,Near Ring SE
-r58c15,Near Chak Subhan Mir
-r58c16,Near Kharal S
-r58c17,Near Kharal SE
-r58c18,Near Thang N
-r58c19,Near Lhayul SE
-r58c20,Near Skyangpoche
-r58c21,Near K'o-shih-erh-ts'un W
-r58c22,Near K'o-shih-erh-ts'un W
-r58c23,Near K'o-shih-erh-ts'un W
-r58c24,Near K'o-shih-erh-ts'un E
-r58c25,Near K'o-shih-erh-ts'un E
-r59c12,Near Khetian SE
-r59c13,Near Ring SW
-r59c14,Near Ring SE
-r59c15,Near Kharal W
-r59c16,Near Kharal
-r59c17,Near Kharal E
-r59c18,Near Lhayul W
-r59c19,Near Lhayul E
-r59c23,Near K'o-shih-erh-ts'un NW
-r59c24,Near K'o-shih-erh-ts'un NE
-r59c25,Near K'o-shih-erh-ts'un NE
-r60c11,Near Khetian NW
-r60c12,Near Khetian NE
-r60c13,Near Ring NW
-r60c14,Near Ring NE
-r60c15,Near Kharal NW
-r60c16,Near Kharal N
-r60c17,Near Kharal NE
-r60c18,Near Lhayul NW
-r61c13,Near Ring NW
-r61c14,Near Ring NE
-r61c15,Near Kharal NW
-r61c16,Near Kharal N
+r04c20,Tamil Nadu
+r04c21,Tamil Nadu
+r05c19,Kerala
+r05c20,Tamil Nadu
+r05c21,Tirunelveli
+r06c19,Kerala
+r06c20,Kadayanallur
+r06c21,Sivakasi
+r06c22,Vilattikulam
+r06c23,Tamil Nadu
+r07c19,Kerala
+r07c20,Cumbum
+r07c21,Srivilliputhur
+r07c22,Madurai
+r07c23,Paramagudi
+r08c18,Kerala
+r08c19,Kerala
+r08c20,Allinagaram
+r08c21,Dindigul
+r08c22,Melur
+r08c23,Karaikkudi
+r08c24,Pattukkottai
+r09c18,Kerala
+r09c19,Palakkad
+r09c20,Pollachi
+r09c21,Dharapuram
+r09c22,Karur
+r09c23,Tiruchirappalli
+r09c24,Thanjavur
+r09c25,Nagapattinam
+r10c18,Kerala
+r10c19,Coimbatore
+r10c20,Tiruppur
+r10c21,Erode
+r10c22,Namakkal
+r10c23,Perambalur
+r10c24,Jayamkondacholapuram
+r10c25,Mayiladuthurai
+r11c17,Kerala
+r11c18,Kerala
+r11c19,Chamrajnagar
+r11c20,Sathyamangalam
+r11c21,Mettur
+r11c22,Salem
+r11c23,Kallakurichi
+r11c24,Neyveli
+r11c25,Puducherry
+r12c16,Kerala
+r12c17,Karnataka
+r12c18,Hunsur
+r12c19,Mysuru
+r12c20,Kollegal
+r12c21,Pennagaram
+r12c22,Dharmapuri
+r12c23,Tirupattur
+r12c24,Tiruvannamalai
+r12c25,Tindivanam
+r13c16,Karnataka
+r13c17,Sakleshpur
+r13c18,Channarayapatna
+r13c19,Mandya
+r13c20,Closepet
+r13c21,Bengaluru
+r13c22,Robertsonpet
+r13c23,Ambur
+r13c24,Vellore
+r13c25,Kanchipuram
+r14c15,Karnataka
+r14c16,Karnataka
+r14c17,Chikmagalur
+r14c18,Hassan
+r14c19,Chiknayakanhalli
+r14c20,Tumkur
+r14c21,Yelahanka
+r14c22,Kolar
+r14c23,Punganuru
+r14c24,Chittoor
+r14c25,Arakkonam
+r14c26,Chennai
+r15c15,Karnataka
+r15c16,Tirthahalli
+r15c17,Shivamogga
+r15c18,Kadur
+r15c19,Sira
+r15c20,Hindupur
+r15c21,Gauribidanur
+r15c22,Chelur
+r15c23,Madanapalle
+r15c24,Tirupati
+r15c25,Srikalahasti
+r16c15,Karnataka
+r16c16,Sagar
+r16c17,Davangere
+r16c18,Chitradurga
+r16c19,Challakere
+r16c20,Pavugada
+r16c21,Dharmavaram
+r16c22,Kadiri
+r16c23,Kadapa
+r16c24,Razampeta
+r16c25,Nellore
+r17c14,Karnataka
+r17c15,Karnataka
+r17c16,Haveri
+r17c17,Ranebennur
+r17c18,Kudligi
+r17c19,Rayadrug
+r17c20,Uravakonda
+r17c21,Anantapur
+r17c22,Tadpatri
+r17c23,Proddatur
+r17c24,Badvel
+r17c25,Kavali
+r18c14,Goa
+r18c15,Dandeli
+r18c16,Hubballi
+r18c17,Gadag-Betageri
+r18c18,Hosapete
+r18c19,Ballari
+r18c20,Guntakal
+r18c21,Dhone
+r18c22,Nandyal
+r18c23,Giddalur
+r18c24,Pamuru
+r18c25,Kandukur
+r19c13,Maharashtra
+r19c14,Maharashtra
+r19c15,Belagavi
+r19c16,Saundatti
+r19c17,Gajendragarh
+r19c18,Ilkal
+r19c19,Sindhnur
+r19c20,Adoni
+r19c21,Veldurti
+r19c22,Kurnool
+r19c23,Atmakur
+r19c24,Markapur
+r19c25,Darsi
+r19c26,Ongole
+r20c13,Maharashtra
+r20c14,Nipani
+r20c15,Gokak
+r20c16,Rabkavi-Banhatti
+r20c17,Bagalkot
+r20c18,Muddebihal
+r20c19,Lingsugur
+r20c20,Raichur
+r20c21,Gadwal
+r20c22,Wanparti
+r20c23,Srisailain
+r20c24,Macherla
+r20c25,Piduguralla
+r20c26,Guntur
+r20c27,Thenali
+r20c28,Andhra Pradesh
+r21c13,Maharashtra
+r21c14,Kolhapur
+r21c15,Sangli
+r21c16,Jamkhandi
+r21c17,Vijayapura
+r21c18,Sindgi
+r21c19,Shahpur
+r21c20,Narayanpet
+r21c21,Mahbubnagar
+r21c22,Badepalli
+r21c23,Devarkonda
+r21c24,Vijayapuri North
+r21c25,Miryalaguda
+r21c26,Jaggaiahpet
+r21c27,Vijayawada
+r21c28,Eluru
+r21c29,Bhimavaram
+r21c30,Andhra Pradesh
+r22c12,Maharashtra
+r22c13,Maharashtra
+r22c14,Urun-Islampur
+r22c15,Vite
+r22c16,Sangola
+r22c17,Indi
+r22c18,Afzalpur
+r22c19,Kalaburagi
+r22c20,Sedam
+r22c21,Vikarabad
+r22c22,Hyderabad
+r22c23,Lal Bahadur Nagar
+r22c24,Nalgonda
+r22c25,Suriapet
+r22c26,Khammam
+r22c27,Sathupalli
+r22c28,Zangareddigudem
+r22c29,Rajamahendravaram
+r22c30,Samalkot
+r23c12,Maharashtra
+r23c13,Satara
+r23c14,Phaltan
+r23c15,Mhaswad
+r23c16,Pandharpur
+r23c17,Sholapur
+r23c18,Akalkot
+r23c19,Basavakalyan
+r23c20,Homnabad
+r23c21,Bidar
+r23c22,Quthbullapur
+r23c23,Secunderabad
+r23c24,Jangaon
+r23c25,Narsampet
+r23c26,Mahbubabad
+r23c27,Kottagudem
+r23c28,Konta
+r23c29,Villarti
+r23c30,Chintapalle
+r23c31,Narsipatnam
+r23c32,Andhra Pradesh
+r24c12,Maharashtra
+r24c13,Kharakvasla
+r24c14,Sasvad
+r24c15,Baramati
+r24c16,Indapur
+r24c17,Barshi
+r24c18,Dharashiv
+r24c19,Latur
+r24c20,Udgir
+r24c21,Banswada
+r24c22,Kamareddi
+r24c23,Sirsilla
+r24c24,Karimnagar
+r24c25,Warangal
+r24c26,Kamalapuram
+r24c27,Venkatapuram
+r24c28,Penta
+r24c29,Sukma
+r24c30,Balimila
+r24c31,Kantabamsuguda
+r24c32,Vizianagaram
+r24c33,Srikakulam
+r25c12,Maharashtra
+r25c13,Pune
+r25c14,Sirur
+r25c15,Shrigonda
+r25c16,Jamkhed
+r25c17,Beed
+r25c18,Ambajogai
+r25c19,Parli Vaijnath
+r25c20,Mukher
+r25c21,Bodhan
+r25c22,Nizamabad
+r25c23,Jagtial
+r25c24,Ramgundam
+r25c25,Chinnur
+r25c26,Bhopalpatnam
+r25c27,Bijapur
+r25c28,Bacheli
+r25c29,Suklapara
+r25c30,Temrupalle
+r25c31,Jeypore
+r25c32,Bobbili
+r25c33,Palkonda
+r25c34,Paralakhemundi
+r26c12,Maharashtra
+r26c13,Kalamb
+r26c14,Wadjhire
+r26c15,Ahilyanagar
+r26c16,Paithan
+r26c17,Gevrai
+r26c18,Majalgaon
+r26c19,Parbhani
+r26c20,Nanded
+r26c21,Bhaisa
+r26c22,Nirmal
+r26c23,Utnur
+r26c24,Kagaznagar
+r26c25,Sirpur
+r26c26,Ahiri
+r26c27,Palli
+r26c28,Bhairamgarh
+r26c29,Bastar
+r26c30,Jagdalpur
+r26c31,Nowrangapur
+r26c32,Rayagada
+r26c33,Gunupur
+r26c34,Mohana
+r26c35,Brahmapur
+r27c11,Maharashtra
+r27c12,Maharashtra
+r27c13,Nashik
+r27c14,Sangamner
+r27c15,Shrirampur
+r27c16,Aurangabad
+r27c17,Jalna
+r27c18,Partur
+r27c19,Jintur
+r27c20,Hingoli
+r27c21,Pusad
+r27c22,Kinwat
+r27c23,Adilabad
+r27c24,Chanda
+r27c25,Gond Pipri
+r27c26,Surjagarh
+r27c27,Thadbai
+r27c28,Narayanpur
+r27c29,Kondagaon
+r27c30,Umarkot
+r27c31,Junagarh
+r27c32,Bhawanipatna
+r27c33,Bissamcuttack
+r27c34,Sorada
+r27c35,Polasara
+r27c36,Balugan
+r28c12,Amli
+r28c13,Ozar
+r28c14,Manmad
+r28c15,Nandgaon
+r28c16,Chalisgaon
+r28c17,Sillod
+r28c18,Chikhli
+r28c19,Mehkar
+r28c20,Washim
+r28c21,Digras
+r28c22,Yavatmal
+r28c23,Wani
+r28c24,Bhadravati
+r28c25,Mul
+r28c26,Garhchiroli
+r28c27,Pakhanjur
+r28c28,Kanker
+r28c29,Nagri
+r28c30,Taurenga
+r28c31,Kantabanji
+r28c32,Titlagarh
+r28c33,Baliguda
+r28c34,Phulbani
+r28c35,Daspalla
+r28c36,Balugaon
+r28c37,Bhubaneswar
+r28c38,Odisha
+r29c07,Gujarat
+r29c12,Gujarat
+r29c13,Ahwa
+r29c14,Satana
+r29c15,Malegaon
+r29c16,Pachora
+r29c17,Jamner
+r29c18,Malkapur
+r29c19,Akola
+r29c20,Murtajapur
+r29c21,Amravati
+r29c22,Arvi
+r29c23,Wardha
+r29c24,Umred
+r29c25,Bramhapuri
+r29c26,Kurkhera
+r29c27,Dongargaon
+r29c28,Balod
+r29c29,Dhamtari
+r29c30,Gariaband
+r29c31,Khariar Road
+r29c32,Balangir
+r29c33,Sonepur
+r29c34,Baud
+r29c35,Athmallik
+r29c36,Angul
+r29c37,Dhenkanal
+r29c38,Byasanagar
+r29c39,Patamundai
+r30c06,Gujarat
+r30c07,Gujarat
+r30c08,Savarkundla
+r30c09,Gujarat
+r30c11,Gujarat
+r30c12,Gujarat
+r30c13,Navapur
+r30c14,Nandurbar
+r30c15,Shirpur
+r30c16,Amalner
+r30c17,Jalgaon
+r30c18,Burhanpur
+r30c19,Jalgaon Jamod
+r30c20,Akot
+r30c21,Achalpur
+r30c22,Warud
+r30c23,Katol
+r30c24,Nagpur
+r30c25,Bhandara
+r30c26,Gondia
+r30c27,Dongargarh
+r30c28,Bhilai
+r30c29,Raipur
+r30c30,Mahasamund
+r30c31,Deori
+r30c32,Saraipali
+r30c33,Sambalpur
+r30c34,Rampur
+r30c35,Sarapali
+r30c36,Rengali
+r30c37,Kandragadia
+r30c38,Anandpur
+r30c39,Balasore
+r31c05,Gujarat
+r31c06,Gujarat
+r31c07,Jetpur
+r31c08,Amreli
+r31c09,Palitana
+r31c10,Bhavnagar
+r31c11,Gujarat
+r31c12,Jhadeshwar
+r31c13,Rajpipla
+r31c14,Shahada
+r31c15,Khetia
+r31c16,Sendhwa
+r31c17,Khargone
+r31c18,Khandwa
+r31c19,Chhanera
+r31c20,Vikrampur
+r31c21,Betul
+r31c22,Amla
+r31c23,Pandhurna
+r31c24,Khawasa
+r31c25,Katangi
+r31c26,Balaghat
+r31c27,Lanji
+r31c28,Gandai
+r31c29,Bemetara
+r31c30,Baloda Bazar
+r31c31,Kharod
+r31c32,Raigarh
+r31c33,Brajarajnagar
+r31c34,Jharsuguda
+r31c35,Deogarh
+r31c36,Jajang
+r31c37,Keonjhargarh
+r31c38,Joshipur
+r31c39,Baripada
+r31c40,Jaleshwar
+r31c41,West Bengal
+r31c42,West Bengal
+r31c43,West Bengal
+r32c04,Gujarat
+r32c05,Gujarat
+r32c06,Jamnagar
+r32c07,Rajkot
+r32c08,Jasdan
+r32c09,Botad
+r32c10,Barwala
+r32c11,Khambhat
+r32c12,Vadodara
+r32c13,Bodeli
+r32c14,Chhota Udepur
+r32c15,Barwani
+r32c16,Dhamnod
+r32c17,Maheshwar
+r32c18,Punasa
+r32c19,Khirkiya
+r32c20,Harda
+r32c21,Ghoradongri
+r32c22,Sarni
+r32c23,Chhindwara
+r32c24,Amarwara
+r32c25,Seoni
+r32c26,Nainpur
+r32c27,Malajkhand
+r32c28,Kawardha
+r32c29,Mungeli
+r32c30,Bilaspur
+r32c31,Korba
+r32c32,Dharamjaigarh
+r32c33,Lelanga
+r32c34,Sundergarh
+r32c35,Rourkela
+r32c36,Barbil
+r32c37,Noamundi
+r32c38,Rairangpur
+r32c39,Jhargram
+r32c40,Kharagpur
+r32c41,Tamluk
+r32c42,Rajpur Sonarpur
+r32c43,Canning
+r32c51,Mizoram
+r33c07,Morvi
+r33c08,Dhrangadhra
+r33c09,Surendranagar
+r33c10,Sanand
+r33c11,Anand
+r33c12,Halol
+r33c13,Godhra
+r33c14,Dohad
+r33c15,Jhabua
+r33c16,Dhar
+r33c17,Indore
+r33c18,Dewas
+r33c19,Khategaon
+r33c20,Nasrullahganj
+r33c21,Narmadapuram
+r33c22,Piparia
+r33c23,Gadarwara
+r33c24,Narsimhapur
+r33c25,Bargi
+r33c26,Mandla
+r33c27,Sakke
+r33c28,Dindori
+r33c29,Gaurela
+r33c30,Pasan
+r33c31,Katghora
+r33c32,Pathalgaon
+r33c33,Kunkuri
+r33c34,Jashpur Nagar
+r33c35,Simdega
+r33c36,Torpa
+r33c37,Chaibasa
+r33c38,Jamshedpur
+r33c39,Khatra
+r33c40,Amlagora
+r33c41,Arambagh
+r33c42,Kolkata
+r33c43,Basirhat City
+r33c51,Mizoram
+r34c03,Gujarat
+r34c04,Gujarat
+r34c05,Gujarat
+r34c06,Gujarat
+r34c07,Gujarat
+r34c08,Halvad
+r34c09,Patdi
+r34c10,Kalol
+r34c11,Ahmedabad
+r34c12,Modasa
+r34c13,Lunavada
+r34c14,Jhalod
+r34c15,Thandla
+r34c16,Ratlam
+r34c17,Ujjain
+r34c18,Shajapur
+r34c19,Ashta
+r34c20,Bhopal
+r34c21,Mandideep
+r34c22,Bareli
+r34c23,Udaipura
+r34c24,Gotegaon
+r34c25,Jabalpur
+r34c26,Sihora
+r34c27,Nowrozabad
+r34c28,Shahdol
+r34c29,Dhanpuri
+r34c30,Chirmiri
+r34c31,Surajpur
+r34c32,Ambikapur
+r34c33,Kusmi
+r34c34,Neturhat
+r34c35,Lohardaga
+r34c36,Ranchi
+r34c37,Bundu
+r34c38,Puruliya
+r34c39,Adra
+r34c40,Bankura
+r34c41,Barddhaman
+r34c42,Shantipur
+r34c43,Bangaon
+r34c49,Tripura
+r34c51,Mizoram
+r34c52,North Vanlaiphai
+r35c02,Gujarat
+r35c03,Gujarat
+r35c04,Rawapur
+r35c05,Niruna
+r35c06,Suvi
+r35c07,Rapar
+r35c08,Varahi
+r35c09,Radhanpur
+r35c10,Mahesana
+r35c11,Himatnagar
+r35c12,Idar
+r35c13,Dungarpur
+r35c14,Banswara
+r35c15,Piploda
+r35c16,Jaora
+r35c17,Alot
+r35c18,Agar
+r35c19,Biaora
+r35c20,Narsinghgarh
+r35c21,Vidisha
+r35c22,Begamganj
+r35c23,Saugor
+r35c24,Damoh
+r35c25,Hindoria
+r35c26,Murwara
+r35c27,Umaria
+r35c28,Jaisinghnagar
+r35c29,Teloli
+r35c30,Singraul
+r35c31,Tarpathar
+r35c32,Wadrupnagar
+r35c33,Balrampur
+r35c34,Latehar
+r35c35,Chandwa
+r35c36,Hazaribagh
+r35c37,Ramgarh
+r35c38,Dhanbad
+r35c39,Asansol
+r35c40,Durgapur
+r35c41,Bolpur
+r35c42,Katoya
+r35c48,Tripura
+r35c49,Tripura
+r35c50,Mamit
+r35c51,Mizoram
+r35c52,Khawzawl
+r36c04,Sadoriaja Goth
+r36c06,Near Semri SE
+r36c07,Near Lodrani
+r36c08,Tharad W
+r36c09,Tharad E
+r36c10,Deesa
+r36c11,Abu Road
+r36c12,Khedbrahma
+r36c13,Rakhabh Dev
+r36c14,Salumbar
+r36c15,Nimach
+r36c16,Mandsaur
+r36c17,Bhawani Mandi
+r36c18,Jirapur
+r36c19,Rajgarh
+r36c20,Raghogarh
+r36c21,Sironj
+r36c22,Bina
+r36c23,Banda SW
+r36c24,Shahgarh
+r36c25,Hatta
+r36c26,Pawai
+r36c27,Maihar
+r36c28,Beohari
+r36c29,Sidhi
+r36c30,Sohar
+r36c31,Singrauli
+r36c32,Renukut
+r36c33,Garhwa
+r36c34,Medininagar
+r36c35,Chatra
+r36c36,Pelawal
+r36c37,Jhumri Telaiya
+r36c38,Giridih
+r36c39,Deoghar
+r36c40,Dumka
+r36c41,Rampur Hat
+r36c42,Baharampur
+r36c50,Dharmanagar
+r36c51,Kolasib
+r36c52,Pherzawl
+r36c53,Kakching
+r36c54,Manipur
+r37c08,Methavi
+r37c09,Sanchor
+r37c10,Bhinmal
+r37c11,Sirohi
+r37c12,Pindwara
+r37c13,Udaipur
+r37c14,Fatehnagar
+r37c15,Chittorgarh
+r37c16,Begun
+r37c17,Ramganj Mandi
+r37c18,Jhalawar
+r37c19,Chhabra
+r37c20,Guna
+r37c21,Ashoknagar
+r37c22,Lalitpur
+r37c23,Tikamgarh
+r37c24,Bijawar
+r37c25,Chhatarpur
+r37c26,Panna
+r37c27,Satna
+r37c28,Rewa
+r37c29,Mauganj
+r37c30,Hanumana
+r37c31,Ghorawal
+r37c32,Robertsganj
+r37c33,Chanari
+r37c34,Sasaram
+r37c35,Sherghati
+r37c36,Gaya
+r37c37,Nawada
+r37c38,Jamui
+r37c39,Banka
+r37c40,Godda
+r37c41,Dhulian
+r37c51,Silchar
+r37c52,Jiribam
+r37c53,Imphal
+r37c54,Yairipok
+r38c08,Rajasthan
+r38c09,Jhab
+r38c10,Surana
+r38c11,Jalor
+r38c12,Sumerpur
+r38c13,Rajsamand
+r38c14,Gangapur SW
+r38c15,Bhilwara
+r38c16,Mandalgarh
+r38c17,Kota
+r38c18,Anta
+r38c19,Baran
+r38c20,Thana Kasba
+r38c21,Shivpuri
+r38c22,Babina
+r38c23,Jhansi
+r38c24,Nowgong
+r38c25,Mahoba
+r38c26,Banda NE
+r38c27,Atarra
+r38c28,Manikpur
+r38c29,Prayagraj
+r38c30,Gyanpur
+r38c31,Mirzapur
+r38c32,Varanasi
+r38c33,Bhabhua
+r38c34,Daudnagar
+r38c35,Jahanabad
+r38c36,Masaurhi Buzurg
+r38c37,Bihar Sharif
+r38c38,Begusarai
+r38c39,Bhagalpur
+r38c40,Naugachhia
+r38c41,Sahibganj
+r38c42,Malda
+r38c46,Meghalaya
+r38c47,Meghalaya
+r38c48,Meghalaya
+r38c49,Meghalaya
+r38c50,Meghalaya
+r38c51,Assam
+r38c52,Haflong
+r38c53,Kangpokpi
+r38c54,Ukhrul
+r39c07,Rajasthan
+r39c08,Rajasthan
+r39c09,Sindari
+r39c10,Balotra
+r39c11,Samdari
+r39c12,Pali
+r39c13,Sojat
+r39c14,Asind
+r39c15,Bijaynagar
+r39c16,Kekri
+r39c17,Nainwa
+r39c18,Lakheri
+r39c19,Sheopur
+r39c20,Umri
+r39c21,Narwar
+r39c22,Datia
+r39c23,Bhander
+r39c24,Orai
+r39c25,Rath
+r39c26,Maudaha
+r39c27,Fatehpur
+r39c28,Manjhanpur
+r39c29,Bela
+r39c30,Machhlishahr
+r39c31,Jaunpur
+r39c32,Saidpur
+r39c33,Mau
+r39c34,Dumraon
+r39c35,Arrah
+r39c36,Patna
+r39c37,Samastipur
+r39c38,Khagaria
+r39c39,Saharsa
+r39c40,Purnia
+r39c41,Katihar
+r39c42,Raiganj
+r39c46,Meghalaya
+r39c47,Resubelpara
+r39c48,Nongstoin
+r39c49,Shillong
+r39c50,Wahjajer
+r39c51,Hamren
+r39c52,Diphu
+r39c53,Dimapur
+r39c54,Kohima
+r39c55,Zunheboto
+r40c06,Rajasthan
+r40c07,Rajasthan
+r40c08,Shiv
+r40c09,Utarni
+r40c10,Thob
+r40c11,Salawas
+r40c12,Jodhpur
+r40c13,Bilara
+r40c14,Beawar
+r40c15,Ajmer
+r40c16,Malpura
+r40c17,Tonk
+r40c18,Sawai Madhopur
+r40c19,Gangapur NE
+r40c20,Karauli
+r40c21,Morena
+r40c22,Gwalior
+r40c23,Lahar
+r40c24,Jalaun
+r40c25,Auraiya
+r40c26,Kanpur
+r40c27,Bindki
+r40c28,Raebareli
+r40c29,Gauriganj
+r40c30,Sultanpur
+r40c31,Akbarpur
+r40c32,Azamgarh
+r40c33,Ghosi
+r40c34,Siwan
+r40c35,Barauli
+r40c36,Muzaffarpur
+r40c37,Darbhanga
+r40c38,Madhubani
+r40c39,Supaul
+r40c40,Forbesganj
+r40c41,Kishanganj
+r40c42,Islampur
+r40c44,West Bengal
+r40c45,West Bengal
+r40c46,Assam
+r40c47,Bongaigaon
+r40c48,Barpeta
+r40c49,Guwahati
+r40c50,Morigaon
+r40c51,Nagaon
+r40c52,Dokmoka
+r40c53,Bokajan
+r40c54,Wokha
+r40c55,Longleng
+r41c05,Rajasthan
+r41c06,Rajasthan
+r41c07,Jaisalmer
+r41c08,Sirwa
+r41c09,Pokaran
+r41c10,Solankiyatada
+r41c11,Teori
+r41c12,Umednagar
+r41c13,Kuchera
+r41c14,Merta
+r41c15,Kishangarh
+r41c16,Phulera
+r41c17,Jaipur
+r41c18,Dausa
+r41c19,Todabhim
+r41c20,Hindaun
+r41c21,Dhaulpur
+r41c22,Ambah
+r41c23,Bhind
+r41c24,Etawah
+r41c25,Bidhuna
+r41c26,Unnao
+r41c27,Lucknow
+r41c28,Nawabganj
+r41c29,Tikaitnagar
+r41c30,Fyzabad
+r41c31,Basti
+r41c32,Gorakhpur
+r41c33,Kushinagar
+r41c34,Nautan
+r41c35,Bettiah
+r41c36,Sitamarhi
+r41c42,Siliguri
+r41c43,Jalpaiguri
+r41c44,West Bengal
+r41c46,Ulubari
+r41c47,Barpeta Road
+r41c48,Mushalpur
+r41c49,Tangla
+r41c50,Dhekiajuli
+r41c51,Tezpur
+r41c52,Biswanath Chariali
+r41c53,Golaghat
+r41c54,Jorhat
+r41c55,Sibsagar
+r41c56,Mon
+r42c05,Rajasthan
+r42c06,Shyambhar ki Dhani
+r42c07,Sultan
+r42c08,Sujio
+r42c09,Tekra
+r42c10,Phalodi
+r42c11,Mujasar
+r42c12,Tantwas
+r42c13,Nagaur
+r42c14,Tarnau
+r42c15,Makrana
+r42c16,Ramgarh
+r42c17,Chaumu
+r42c18,Viratnagar
+r42c19,Bandikui
+r42c20,Bharatpur
+r42c21,Fatehpur Sikri
+r42c22,Agra
+r42c23,Shikohabad
+r42c24,Mainpuri
+r42c25,Farrukhabad
+r42c26,Hardoi
+r42c27,Sandila
+r42c28,Mahmudabad
+r42c29,Gonda City
+r42c30,Balrampur
+r42c31,Bansi
+r42c32,Nautanwa
+r42c33,Maharaganj
+r42c34,Bagaha
+r42c42,Sikkim
+r42c43,Gangtok
+r42c50,Bomdila
+r42c51,Sakong
+r42c52,Lemmi
+r42c53,Itanagar
+r42c54,North Lakhimpur
+r42c55,Dibrugarh
+r42c56,Tinsukia
+r42c57,Margherita
+r43c06,Tanot
+r43c07,Sarkari Tala
+r43c08,Bahla
+r43c09,Nachna
+r43c10,Seura
+r43c11,Kolayat
+r43c12,Nokha
+r43c13,Napasar
+r43c14,Sujangarh
+r43c15,Fatehpur
+r43c16,Sikar
+r43c17,Neem ka Thana
+r43c18,Kotputli
+r43c19,Alwar
+r43c20,Kosi
+r43c21,Mathura
+r43c22,Aligarh
+r43c23,Etah
+r43c24,Kakrala
+r43c25,Shahjanpur
+r43c26,Pihani
+r43c27,Sitapur
+r43c28,Dhaurahra
+r43c29,Bahraigh
+r43c30,Tulsipur
+r43c42,Sikkim
+r43c43,Mangan
+r43c50,Arunachal Pradesh
+r43c51,Talong
+r43c52,Koloriang
+r43c53,Ziro
+r43c54,Raga
+r43c55,Basar
+r43c56,Lakhi Nepali
+r43c57,Namsai
+r43c58,Tezu
+r43c59,Arunachal Pradesh
+r44c10,Sachu
+r44c11,Siasar
+r44c12,Bikaner
+r44c13,Seruna
+r44c14,Sardarshahr
+r44c15,Churu
+r44c16,Jhunjhunun
+r44c17,Chidawa
+r44c18,Narnaul
+r44c19,Rewari
+r44c20,Faridabad
+r44c21,Greater Noida
+r44c22,Jahangirabad
+r44c23,Chanduasi
+r44c24,Bareilly
+r44c25,Faridpur
+r44c26,Gola Gokarannath
+r44c27,Palia Kalan
+r44c28,Amethi
+r44c52,Taksing
+r44c53,Tali
+r44c54,Yapuik
+r44c55,Along
+r44c56,Pasighat
+r44c57,Roing
+r44c58,Tonwa
+r44c59,Hayuliang
+r45c11,Beriwala
+r45c12,Sadolai
+r45c13,Thotya
+r45c14,Suin
+r45c15,Somsisar
+r45c16,Rajgarh
+r45c17,Siwani
+r45c18,Bhiwani
+r45c19,Najafgarh
+r45c20,Delhi
+r45c21,Meerut
+r45c22,Amroha
+r45c23,Moradabad
+r45c24,Rampur
+r45c25,Pilibhit
+r45c26,Puranpur
+r45c54,Tato
+r45c55,Yiyu
+r45c56,Yingkiong
+r45c57,Anini
+r45c58,Tralin
+r46c12,Anupgarh
+r46c13,Suratgarh
+r46c14,Pilibangan
+r46c15,Nohar
+r46c16,Bhadra
+r46c17,Hisar
+r46c18,Jind
+r46c19,Panipat
+r46c20,Shamli
+r46c21,Muzaffarnagar
+r46c22,Bijnor
+r46c23,Kashipur
+r46c24,Ramnagar
+r46c25,Haldwani
+r46c57,Near Mipi
+r47c13,Sri Ganganagar
+r47c14,Hanumangarh
+r47c15,Dabwali
+r47c16,Sirsa
+r47c17,Tohana
+r47c18,Kaithal
+r47c19,Karnal
+r47c20,Gangoh
+r47c21,Saharanpur
+r47c22,Haridwar
+r47c23,Kotdwara
+r47c24,Ranikhet
+r47c25,Almora
+r47c26,Pithoragarh
+r48c14,Abohar
+r48c15,Bathinda
+r48c16,Rampura Phul
+r48c17,Barnala
+r48c18,Patiala
+r48c19,Ambala
+r48c20,Yamuna Nagar
+r48c21,Paonta Sahib
+r48c22,Dehradun
+r48c23,Pauri
+r48c24,Pipalkoti
+r48c25,Tharali
+r48c26,Sumdu
+r48c27,Sona
+r49c15,Firozpur
+r49c16,Moga
+r49c17,Ludhiana
+r49c18,Khanna
+r49c19,Chandigarh
+r49c20,Solan
+r49c21,Chakrata
+r49c22,Uttarkashi
+r49c23,Gangotri
+r49c24,Ukhimath
+r49c25,Joshimath
+r50c15,Punjab
+r50c16,Kapurthala Town
+r50c17,Jalandhar
+r50c18,Nangal
+r50c19,Anandpur
+r50c20,Shimla
+r50c21,Rohru
+r50c22,Yamnotri
+r50c23,Harsil
+r50c24,Nelang
+r51c15,Punjab
+r51c16,Batala
+r51c17,Hoshiarpur
+r51c18,Jawala Mukhi
+r51c19,Mandi
+r51c20,Kulu
+r51c21,Sarahan
+r51c22,Yangpa
+r51c23,Shalkar
+r52c16,Gurdaspur
+r52c17,Pathankot
+r52c18,Dharamsala
+r52c19,Palampur
+r52c20,Manali
+r52c21,Pamo
+r52c22,Tabo
+r53c15,Jammu & Kashmir
+r53c16,Jammu & Kashmir
+r53c17,Bhadarwah
+r53c18,Chamba
+r53c19,Rape
+r53c20,Kyelang
+r53c21,Sir Bhum Chun
+r53c22,Rupshu
+r53c23,Zong
+r53c24,Ladakh
+r54c13,Jammu & Kashmir
+r54c14,Jammu & Kashmir
+r54c15,Jammu & Kashmir
+r54c16,Ramban
+r54c17,Doda
+r54c18,Tai
+r54c19,Padam
+r54c20,Yaytah
+r54c21,Takh
+r54c22,Puga
+r54c23,Thangra
+r55c13,Jammu & Kashmir
+r55c14,Punch
+r55c15,Pulwama
+r55c16,Anantnag
+r55c17,Yurod
+r55c18,Near Ringdom Goempa
+r55c19,Zangla
+r55c20,Zozar
+r55c21,Upshi
+r55c22,Zagok
+r55c23,Merak
+r56c13,Jammu & Kashmir
+r56c14,Baramula
+r56c15,Srinagar
+r56c16,Pahalgam
+r56c17,Umba
+r56c18,Zulidok
+r56c19,Wanlah
+r56c20,Sumdah
+r56c21,Leh
+r56c22,Tangtse
+r56c23,Nyagzu
+r56c24,Near Nischu SW
+r57c14,Kopawor
+r57c15,Wampor
+r57c16,Niru
+r57c17,Kharbu
+r57c18,Kargil
+r57c19,Thang
+r57c20,Waris
+r57c21,Tirit
+r57c22,Near Ororotse
+r57c23,Near Sumdo SE
+r57c24,Nischu
+r57c25,Near Nischu
+r58c14,Ladakh
+r58c15,Near Bagtor
+r58c16,Near Chak Subhan Mir
+r58c17,Near Kharal S
+r58c18,Near Kharal SE
+r58c19,Near Thang S
+r58c20,Zongsa
+r58c21,Skyangpoche
+r58c22,Near Sumdo NW
+r58c23,Sumdo
+r58c24,Near K'o-shih-erh-ts'un SW
+r58c25,Near K'o-shih-erh-ts'un SE
+r59c12,Ladakh
+r59c13,Ladakh
+r59c14,Ladakh
+r59c15,Near Ring SE
+r59c16,Near Chak Subhan Mir
+r59c17,Near Kharal S
+r59c18,Near Kharal SE
+r59c19,Near Thang N
+r59c23,Near K'o-shih-erh-ts'un W
+r59c24,Near K'o-shih-erh-ts'un W
+r59c25,Near K'o-shih-erh-ts'un E
+r60c11,Ladakh
+r60c12,Ladakh
+r60c13,Near Khetian SE
+r60c14,Near Ring SW
+r60c15,Near Ring SE
+r60c16,Near Kharal W
+r60c17,Near Kharal
+r60c18,Near Kharal E
+r61c13,Near Khetian NE
+r61c14,Near Ring NW
+r61c15,Near Ring NE
+r61c16,Near Kharal NW

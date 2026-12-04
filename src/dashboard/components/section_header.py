@@ -38,7 +38,7 @@ def render_page_header(
         f'<h1 class="ember-display">{html.escape(title)}</h1>'
         f'<p class="ember-body" style="color:{pal.text_secondary};margin:6px 0 0 0;">{html.escape(description)}</p>'
         f"</div>"
-        f'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-shrink:0;">'
+        f'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;max-width:100%;">'
         f"{status_pill}"
         f'<span class="ember-chip ember-mono" style="color:{pal.text_primary};background:{th["glass_elevated"]};">'
         f"As of {html.escape(as_of_date)}{html.escape(horizon_part)}</span>"

@@ -109,10 +109,10 @@ def test_appearance_switching_and_adaptive_css():
 
 
 def test_electric_blue_and_semantic_tokens():
-    assert LIGHT_PALETTE.background == "#F1F4F9"
+    assert LIGHT_PALETTE.background == "#F5F6F8"
     assert LIGHT_PALETTE.accent == "#3478F6"
     assert LIGHT_PALETTE.secondary_accent == "#55B8FF"
-    assert DARK_PALETTE.background == "#111827"
+    assert DARK_PALETTE.background == "#16181D"
     assert DARK_PALETTE.accent == "#65A5FF"
     assert DARK_PALETTE.secondary_accent == "#69D1FF"
     for pal in (LIGHT_PALETTE, DARK_PALETTE):
@@ -151,8 +151,8 @@ def test_real_place_names_lookup():
 
     pmap = load_cell_place_map()
     assert len(pmap) == 1167
-    assert pmap["r40c06"] == "Jaisalmer"
-    assert get_place_name("r40c06", state="Rajasthan", include_state=True) == "Jaisalmer, Rajasthan"
+    assert pmap["r41c07"] == "Jaisalmer"
+    assert get_place_name("r41c07", state="Rajasthan", include_state=True) == "Jaisalmer, Rajasthan"
     grid_df, _ = load_grid_metadata()
     assert "place_name" in grid_df.columns
     assert not grid_df["place_name"].isna().any()

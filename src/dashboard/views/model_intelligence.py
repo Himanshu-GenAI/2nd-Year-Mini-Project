@@ -1,4 +1,4 @@
-"""Model Intelligence view — evaluation workbench, calibration & TreeSHAP studio."""
+"""Model Intelligence view: evaluation workbench, calibration & TreeSHAP studio."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def render() -> None:
                 "label": "Test Recall@Top 10%",
                 "value": f"{rec10_test:.1%}" if rec10_test is not None else "Not available",
                 "caption": "Per-day top-10% operational capacity",
-                "value_color": pal.risk_low,
+                "value_color": th["risk_band_meta"]["Low"]["text_color"],
             },
             {
                 "label": "Test Brier Score",
@@ -262,7 +262,7 @@ def render() -> None:
         with st.container(border=True, key="model_local_shap_glass"):
             selected_place = get_place_name(selected_cell)
             render_section_header(
-                f"Local SHAP Explanation — {selected_place}",
+                f"Local SHAP Explanation: {selected_place}",
                 "Top 10 contributions in log-odds margin units (base -> prediction).",
             )
             local_shap = load_local_shap_for_cell(selected_cell, date_str)

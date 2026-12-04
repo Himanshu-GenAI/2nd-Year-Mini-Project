@@ -1,4 +1,4 @@
-"""Risk Analytics view — adaptive Light/Dark scientific environmental & fire analytics."""
+"""Risk Analytics view: adaptive Light/Dark scientific environmental & fire analytics."""
 
 from __future__ import annotations
 
@@ -277,7 +277,7 @@ def render() -> None:
             target_place = get_place_name(target_cell)
             weather_info = load_cell_weather_series(target_cell)
             render_section_header(
-                f"Location Meteorological Timeseries — {target_place}",
+                f"Location Meteorological Timeseries: {target_place}",
                 f"Open-Meteo Tmax & Precipitation (KBDI input). Source: {weather_info['source']}.",
             )
             if not weather_info["df"].empty:

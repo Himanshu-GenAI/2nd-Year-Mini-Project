@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
+from src.dashboard.glass_fx import build_ambient_grid_svg_uri
 from src.dashboard.theme import FONT_STACK, MONO_STACK, Palette, get_theme
 
 
@@ -57,6 +58,7 @@ def build_ember_css(appearance: str = "light") -> str:
     """Return complete 3-level Bold Liquid Glass CSS parameterized strictly by theme.py."""
     th = get_theme(appearance)
     pal: Palette = th["palette"]
+    ambient_grid_uri = build_ambient_grid_svg_uri(appearance)
 
     nav_icon_rules = "\n".join(
         f"""
@@ -104,21 +106,31 @@ def build_ember_css(appearance: str = "light") -> str:
   color-scheme: {th['mode']};
 }}
 
-/* Global Spatial Canvas with multi-point electric-blue & cool-cyan ambient depth for glass refraction */
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+/* Neutral spatial canvas with crisp 0.5° coordinate geometry & localized bokeh behind glass */
+html, body, [data-testid="stAppViewContainer"] {{
   background-color: {pal.background} !important;
   background-image:
-    radial-gradient(ellipse 68% 42% at 86% -6%, {th['accent_glow']}, {th['transparent']}),
-    radial-gradient(ellipse 56% 42% at 12% 14%, {th['cyan_glow']}, {th['transparent']}),
-    radial-gradient(ellipse 52% 44% at 76% 62%, {th['cyan_glow']}, {th['transparent']}),
-    radial-gradient(ellipse 58% 42% at 24% 92%, {th['accent_glow']}, {th['transparent']}) !important;
+    radial-gradient(ellipse 28% 40% at 10% 22%, {th['env_orb_blue']}, {th['transparent']} 66%),
+    radial-gradient(ellipse 25% 36% at 9% 78%, {th['env_orb_cyan']}, {th['transparent']} 66%),
+    radial-gradient(ellipse 28% 36% at 88% 40%, {th['env_orb_blue']}, {th['transparent']} 66%),
+    radial-gradient(ellipse 32% 30% at 62% 84%, {th['env_orb_slate']}, {th['transparent']} 70%),
+    {ambient_grid_uri} !important;
   background-attachment: fixed !important;
+  background-size: auto, auto, auto, auto, cover !important;
+  background-position: 0 0, 0 0, 0 0, 0 0, center center !important;
   color: {pal.text_primary} !important;
   font-family: {FONT_STACK} !important;
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   transition: background-color 220ms ease-out, color 220ms ease-out;
+}}
+
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {{
+  background-color: transparent !important;
+  background-image: none !important;
+  color: {pal.text_primary} !important;
 }}
 
 /* Hide Streamlit top bar chrome cleanly while keeping drawer toggle accessible */
@@ -152,10 +164,13 @@ footer {{
   box-shadow: {th['glass_shadow']} !important;
 }}
 
+[data-testid="stExpandSidebarButton"] *,
+[data-testid="stSidebarCollapseButton"] button *,
 [data-testid="stExpandSidebarButton"] svg,
 [data-testid="stSidebarCollapseButton"] button svg {{
   color: {pal.text_primary} !important;
   fill: currentColor !important;
+  stroke: currentColor !important;
 }}
 
 /* Full-width desktop layout (no narrow centered box) */
@@ -165,19 +180,57 @@ footer {{
   padding: 0.75rem 2.25rem 3rem 2.25rem !important;
 }}
 
-/* LEVEL 2 / LEVEL 3 Floating Translucent Sidebar (~256px) */
+/* Floating translucent sidebar surface */
 [data-testid="stSidebar"] {{
   background-color: {th['glass_sidebar']} !important;
-  backdrop-filter: blur(26px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
-  border-right: 1px solid {th['glass_border']} !important;
-  box-shadow: inset -1px 0 0 {th['hairline']}, {th['glass_shadow']} !important;
+  background-image: linear-gradient(155deg, {th['glass_sheen_top']} 0%, {th['transparent']} 38% 72%, {th['glass_blue_reflect']} 100%) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border-right: 1px solid {th['glass_edge_border']} !important;
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -3px 10px {th['glass_cyan_reflect']},
+    {th['glass_shadow']} !important;
+  transition: box-shadow 200ms ease-out, border-color 200ms ease-out;
+}}
+
+.ember-chromium [data-testid="stSidebar"] {{
+  backdrop-filter: url(#ember-liquid-glass) blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: url(#ember-liquid-glass) blur(20px) saturate(185%) !important;
+}}
+
+[data-testid="stSidebar"] > div:first-child,
+[data-testid="stSidebar"] [data-testid="stSidebarHeader"],
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+  background-color: transparent !important;
+  background-image: none !important;
+}}
+
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(iframe[height="0"]),
+[data-testid="stSidebar"] iframe[height="0"] {{
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: none !important;
 }}
 
 @media (min-width: 901px) {{
   [data-testid="stSidebar"]:not([data-collapsed="true"]):not([aria-expanded="false"]) {{
     min-width: 256px !important;
     max-width: 256px !important;
+    margin: 12px 0 12px 12px !important;
+    height: calc(100vh - 24px) !important;
+    border-radius: 20px !important;
+    border: 1px solid {th['glass_edge_border']} !important;
+    box-shadow:
+      inset 0 1px 0 {th['glass_specular']},
+      inset 0 -1px 0 {th['glass_blue_edge']},
+      0 0 0 0.5px {th['glass_perimeter']},
+      {th['glass_shadow']} !important;
+    overflow: hidden !important;
   }}
 }}
 
@@ -186,47 +239,52 @@ footer {{
   min-width: 0 !important;
   max-width: 0 !important;
   width: 0 !important;
-  border-right: none !important;
+  margin: 0 !important;
+  border: none !important;
   box-shadow: none !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-  padding: 1.1rem 0.9rem 1.25rem 0.9rem !important;
+  background-color: transparent !important;
+  padding: 1.05rem 0.9rem 1.2rem 0.9rem !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stSidebarNav"] {{
   display: none !important;
 }}
 
-/* Navigation rows with soft electric-blue illumination */
+/* Navigation rows with restrained hover & electric-blue active indicator */
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button {{
   width: 100%;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
   min-height: 40px !important;
-  padding: 0.45rem 0.75rem !important;
-  margin-bottom: 3px !important;
-  border-radius: 11px !important;
+  padding: 0.45rem 0.78rem !important;
+  margin-bottom: 4px !important;
+  border-radius: 12px !important;
   border: 1px solid transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
   color: {pal.text_secondary} !important;
   font-weight: 500 !important;
   font-size: 0.885rem !important;
   text-align: left !important;
   box-shadow: none !important;
-  transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 180ms ease-out, transform 160ms ease-out;
+  transition: background-color 170ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease-out, border-color 170ms ease-out, box-shadow 190ms ease-out, transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
 }}
 
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button:hover {{
   background-color: {th['hover_overlay']} !important;
+  border-color: {th['hairline_soft']} !important;
   color: {pal.text_primary} !important;
+  transform: translateX(1px);
 }}
 
 [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button[kind="primary"] {{
   background-color: {th['glass_elevated']} !important;
   color: {pal.text_primary} !important;
-  border: 1px solid {th['glass_border']} !important;
+  border: 1px solid {th['glass_elevated_border']} !important;
   box-shadow:
     inset 0 1px 0 {th['glass_specular']},
     inset 3px 0 0 {pal.accent},
@@ -262,9 +320,9 @@ footer {{
   min-height: 40px !important;
   border-radius: 10px !important;
   border: 1px solid {th['glass_border']} !important;
-  background-color: {th['glass_elevated']} !important;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background-color: {th['glass_ambient']} !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   color: {pal.text_primary} !important;
   font-weight: 500 !important;
   font-size: 0.875rem !important;
@@ -349,13 +407,41 @@ select:focus-visible,
   color: {pal.text_secondary} !important;
 }}
 
-/* Adaptive Theme Inputs, Selectboxes, Sliders, DateInputs, Popovers, Checkboxes */
+/* Refined single-layer translucent glass form controls */
 [data-testid="stSelectbox"] > div > div,
 [data-testid="stMultiSelect"] > div > div,
-[data-testid="stDateInputField"],
 [data-testid="stDateInput"] > div > div,
+[data-testid="stDateInputField"],
 [data-testid="stNumberInput"] > div > div,
-[data-testid="stTextInput"] > div > div,
+[data-testid="stTextInput"] > div > div {{
+  background-color: {th['glass_ambient']} !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  border: 1px solid {th['glass_border']} !important;
+  color: {pal.text_primary} !important;
+  border-radius: 10px !important;
+  min-height: 38px !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']} !important;
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out;
+}}
+
+[data-testid="stSelectbox"] > div > div:hover,
+[data-testid="stMultiSelect"] > div > div:hover,
+[data-testid="stDateInputField"]:hover,
+[data-testid="stNumberInput"] > div > div:hover,
+[data-testid="stTextInput"] > div > div:hover {{
+  border-color: {pal.border} !important;
+}}
+
+[data-testid="stSelectbox"] > div > div:focus-within,
+[data-testid="stMultiSelect"] > div > div:focus-within,
+[data-testid="stDateInputField"]:focus-within,
+[data-testid="stNumberInput"] > div > div:focus-within,
+[data-testid="stTextInput"] > div > div:focus-within {{
+  border-color: {pal.accent} !important;
+  box-shadow: 0 0 0 3px {th['focus_ring']} !important;
+}}
+
 [data-baseweb="select"] > div,
 [data-baseweb="select"] > div > div,
 [data-baseweb="input"],
@@ -363,12 +449,11 @@ select:focus-visible,
 [data-testid="stDateInput"] input,
 [data-testid="stNumberInput"] input,
 [data-testid="stTextInput"] input {{
-  background-color: {th['glass_elevated']} !important;
-  border-color: {th['hairline']} !important;
+  background-color: transparent !important;
+  border: none !important;
   color: {pal.text_primary} !important;
   -webkit-text-fill-color: {pal.text_primary} !important;
-  border-radius: 10px !important;
-  min-height: 40px !important;
+  box-shadow: none !important;
 }}
 
 input:disabled,
@@ -395,19 +480,30 @@ input:disabled,
   color: {pal.text_secondary} !important;
 }}
 
+[data-testid="stTooltipIcon"] svg circle,
+[data-testid="stTooltipIcon"] svg path,
+[data-testid="stTooltipIcon"] svg line {{
+  stroke: {pal.text_secondary} !important;
+}}
+
 [data-testid="stNumberInput"] button,
 [data-testid="stNumberInputStepDown"],
 [data-testid="stNumberInputStepUp"] {{
-  background-color: {th['glass_primary']} !important;
+  background-color: transparent !important;
   border-left: 1px solid {th['hairline']} !important;
   color: {pal.text_primary} !important;
+  min-height: 36px !important;
 }}
 
+[data-testid="stCheckbox"] label > div:first-of-type,
+[data-testid="stCheckbox"] [data-baseweb="checkbox"] > span:first-child,
 [data-testid="stCheckbox"] label > span:first-child {{
-  background-color: {th['glass_elevated']} !important;
-  border-color: {pal.border} !important;
+  background-color: {th['glass_ambient']} !important;
+  border: 1px solid {pal.border} !important;
+  border-radius: 5px !important;
 }}
 
+[data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type,
 [data-testid="stCheckbox"] input:checked + span,
 [data-testid="stCheckbox"] [aria-checked="true"] {{
   background-color: {pal.accent} !important;
@@ -418,13 +514,13 @@ input:disabled,
 [data-baseweb="menu"],
 [role="listbox"],
 [data-baseweb="calendar"] {{
-  background-color: {pal.surface_elevated} !important;
-  backdrop-filter: blur(26px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  background-color: {th['glass_popover']} !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
   color: {pal.text_primary} !important;
   border: 1px solid {th['glass_border']} !important;
   border-radius: 12px !important;
-  box-shadow: {th['elevated_shadow']} !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['elevated_shadow']} !important;
 }}
 
 [role="option"] {{
@@ -437,36 +533,211 @@ input:disabled,
   background-color: {th['hover_overlay']} !important;
 }}
 
-[data-baseweb="tag"] {{
-  background-color: {th['accent_tint']} !important;
-  color: {pal.accent_text} !important;
-  border: 1px solid {th['focus_ring']} !important;
+/* Restrained neutral glass tags inside multiselect (Streamlit 1.67 React-Aria data-tag + BaseWeb fallback) */
+[data-testid="stMultiSelectTagsContainer"] [data-tag],
+[data-testid="stMultiSelect"] [data-tag],
+[data-testid="stMultiSelect"] [data-baseweb="tag"],
+span[data-baseweb="tag"] {{
+  background-color: {th['glass_elevated']} !important;
+  background-image: none !important;
+  color: {pal.text_primary} !important;
+  border: 1px solid {th['glass_border']} !important;
   border-radius: 7px !important;
+  padding: 2px 7px !important;
+  font-size: 0.78rem !important;
+  line-height: 1.25 !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']} !important;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }}
 
-[data-baseweb="tag"] span {{
-  color: {pal.accent_text} !important;
-  font-weight: 600 !important;
+[data-testid="stMultiSelectTagsContainer"] [data-tag]:hover,
+[data-testid="stMultiSelect"] [data-tag]:hover {{
+  background-color: {th['hover_overlay']} !important;
+  border-color: {pal.accent} !important;
 }}
 
-/* LEVEL 2 / LEVEL 3 Floating Glass Streamlit Containers */
-[data-testid="stVerticalBlockBorderWrapper"] {{
-  background-color: {th['glass_primary']} !important;
-  backdrop-filter: blur(24px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+[data-testid="stMultiSelectTagsContainer"] [data-tag] *,
+[data-testid="stMultiSelect"] [data-tag] span,
+[data-testid="stMultiSelect"] [data-tag] button,
+[data-testid="stMultiSelect"] [data-baseweb="tag"] *,
+span[data-baseweb="tag"] span {{
+  color: {pal.text_primary} !important;
+  font-weight: 500 !important;
+}}
+
+[data-testid="stMultiSelectTagsContainer"] [data-tag] button svg,
+[data-testid="stMultiSelect"] [data-tag] button svg {{
+  color: {pal.text_secondary} !important;
+  fill: currentColor !important;
+}}
+
+/* Streamlit 1.67 keyed translucent glass containers */
+/* Ambient glass: filter toolbars and secondary controls */
+.st-key-geo_filter_toolbar,
+.st-key-reports_toolbar_glass {{
+  position: relative;
+  isolation: isolate;
+  background-color: {th['glass_ambient']} !important;
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 36% 72%, {th['glass_blue_reflect']} 100%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
   border: 1px solid {th['glass_border']} !important;
   border-radius: 18px !important;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']} !important;
-  padding: 0.7rem 0.9rem !important;
-  transition: box-shadow 200ms ease-out;
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -2px 8px {th['glass_cyan_reflect']},
+    {th['ambient_shadow']} !important;
+  padding: 0.9rem 1.15rem !important;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }}
 
-.st-key-geo_inspector_glass [data-testid="stVerticalBlockBorderWrapper"],
-.st-key-geo_filter_toolbar [data-testid="stVerticalBlockBorderWrapper"] {{
+/* Primary glass: archive panels and reader documents */
+.st-key-reports_archive_glass,
+.st-key-report_reader_doc {{
+  position: relative;
+  isolation: isolate;
+  background-color: {th['glass_primary']} !important;
+  background-image: linear-gradient(148deg, {th['glass_sheen_top']} 0%, {th['transparent']} 34% 72%, {th['glass_blue_reflect']} 100%) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid {th['glass_edge_border']} !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -3px 10px {th['glass_cyan_reflect']},
+    {th['glass_shadow']} !important;
+  padding: 1.05rem 1.25rem !important;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}}
+
+/* Elevated glass: floating cell inspector and SHAP workbench */
+.st-key-geo_inspector_glass,
+.st-key-model_local_shap_glass {{
+  position: relative;
+  isolation: isolate;
   background-color: {th['glass_elevated']} !important;
-  backdrop-filter: blur(28px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['elevated_shadow']} !important;
+  background-image: linear-gradient(148deg, {th['glass_sheen_top']} 0%, {th['transparent']} 32% 72%, {th['glass_blue_reflect']} 100%) !important;
+  backdrop-filter: blur(26px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+  border: 1px solid {th['glass_elevated_border']} !important;
+  border-radius: 20px !important;
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -4px 12px {th['glass_cyan_reflect']},
+    {th['elevated_shadow']} !important;
+  padding: 1.15rem 1.3rem !important;
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}}
+
+/* Prismatic Liquid Glass rim bevel & cursor-reactive specular sheen */
+.st-key-geo_filter_toolbar::after,
+.st-key-reports_toolbar_glass::after,
+.st-key-reports_archive_glass::after,
+.st-key-report_reader_doc::after,
+.st-key-geo_inspector_glass::after,
+.st-key-model_local_shap_glass::after,
+.ember-telemetry-strip::after,
+.ember-glass-panel::after,
+.ember-map-hud::after,
+.ember-glass-legend::after,
+.ember-table-wrap::after,
+.ember-card::after,
+[data-testid="stPlotlyChart"]::after {{
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(
+    135deg,
+    {th['glass_rim_hi']} 0%,
+    {th['glass_rim_mid']} 34%,
+    {th['transparent']} 58%,
+    {th['glass_rim_blue']} 100%
+  );
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}}
+
+.st-key-geo_filter_toolbar::before,
+.st-key-reports_toolbar_glass::before,
+.st-key-reports_archive_glass::before,
+.st-key-report_reader_doc::before,
+.st-key-geo_inspector_glass::before,
+.st-key-model_local_shap_glass::before,
+.ember-telemetry-strip::before,
+.ember-glass-panel::before,
+.ember-map-hud::before,
+.ember-glass-legend::before,
+.ember-table-wrap::before,
+.ember-card::before,
+[data-testid="stPlotlyChart"]::before {{
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%),
+    {th['glass_spot']},
+    {th['transparent']} 62%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+}}
+
+.st-key-geo_filter_toolbar.ember-glass-hover::before,
+.st-key-reports_toolbar_glass.ember-glass-hover::before,
+.st-key-reports_archive_glass.ember-glass-hover::before,
+.st-key-report_reader_doc.ember-glass-hover::before,
+.st-key-geo_inspector_glass.ember-glass-hover::before,
+.st-key-model_local_shap_glass.ember-glass-hover::before,
+.ember-telemetry-strip.ember-glass-hover::before,
+.ember-glass-panel.ember-glass-hover::before,
+.ember-map-hud.ember-glass-hover::before,
+.ember-glass-legend.ember-glass-hover::before,
+.ember-table-wrap.ember-glass-hover::before,
+.ember-card.ember-glass-hover::before,
+[data-testid="stPlotlyChart"].ember-glass-hover::before {{
+  opacity: 1;
+}}
+
+/* Chromium optical SVG displacement refraction (#ember-liquid-glass) */
+.ember-chromium .st-key-geo_filter_toolbar,
+.ember-chromium .st-key-reports_toolbar_glass,
+.ember-chromium .ember-map-hud {{
+  backdrop-filter: url(#ember-liquid-glass) blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: url(#ember-liquid-glass) blur(16px) saturate(180%) !important;
+}}
+
+.ember-chromium .st-key-reports_archive_glass,
+.ember-chromium .st-key-report_reader_doc,
+.ember-chromium .ember-telemetry-strip,
+.ember-chromium .ember-glass-legend,
+.ember-chromium .ember-table-wrap,
+.ember-chromium .ember-card,
+.ember-chromium [data-testid="stPlotlyChart"] {{
+  backdrop-filter: url(#ember-liquid-glass) blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: url(#ember-liquid-glass) blur(20px) saturate(185%) !important;
+}}
+
+.ember-chromium .st-key-geo_inspector_glass,
+.ember-chromium .st-key-model_local_shap_glass,
+.ember-chromium .ember-glass-panel {{
+  backdrop-filter: url(#ember-liquid-glass) blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: url(#ember-liquid-glass) blur(24px) saturate(190%) !important;
+}}
+
+.st-key-geo_inspector_glass:hover,
+.st-key-model_local_shap_glass:hover {{
+  border-color: {th['glass_specular']} !important;
 }}
 
 /* Segmented Frosted Liquid Glass Tabs */
@@ -477,11 +748,11 @@ input:disabled,
   padding: 4px !important;
   margin-bottom: 10px !important;
   background-color: {th['glass_ambient']} !important;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid {th['glass_border']} !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid {th['glass_edge_border']} !important;
   border-radius: 12px !important;
-  box-shadow: inset 0 1px 0 {th['glass_specular']} !important;
+  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['ambient_shadow']} !important;
 }}
 
 [data-baseweb="tab"] {{
@@ -509,18 +780,30 @@ input:disabled,
 
 /* Frosted Liquid Glass Frame for standalone Plotly Charts & Maps (no nested double-glass inside containers) */
 [data-testid="stPlotlyChart"] {{
+  position: relative;
+  isolation: isolate;
   background-color: {th['glass_primary']};
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid {th['glass_border']};
-  border-radius: 18px;
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 36% 72%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid {th['glass_edge_border']};
+  border-radius: 20px;
   padding: 10px 10px 4px 10px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -3px 10px {th['glass_cyan_reflect']},
+    {th['glass_shadow']};
   overflow: hidden;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }}
 
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stPlotlyChart"] {{
+.st-key-geo_inspector_glass [data-testid="stPlotlyChart"],
+.st-key-model_local_shap_glass [data-testid="stPlotlyChart"],
+.st-key-reports_archive_glass [data-testid="stPlotlyChart"],
+.st-key-report_reader_doc [data-testid="stPlotlyChart"] {{
   background-color: transparent !important;
+  background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: none !important;
@@ -529,7 +812,18 @@ input:disabled,
   box-shadow: none !important;
 }}
 
-/* Expanders & JSON / Code blocks */
+.st-key-geo_inspector_glass [data-testid="stPlotlyChart"]::before,
+.st-key-geo_inspector_glass [data-testid="stPlotlyChart"]::after,
+.st-key-model_local_shap_glass [data-testid="stPlotlyChart"]::before,
+.st-key-model_local_shap_glass [data-testid="stPlotlyChart"]::after,
+.st-key-reports_archive_glass [data-testid="stPlotlyChart"]::before,
+.st-key-reports_archive_glass [data-testid="stPlotlyChart"]::after,
+.st-key-report_reader_doc [data-testid="stPlotlyChart"]::before,
+.st-key-report_reader_doc [data-testid="stPlotlyChart"]::after {{
+  display: none !important;
+}}
+
+/* Expanders & JSON / Code blocks (subtle flush treatment inside inspectors) */
 [data-testid="stExpander"],
 [data-testid="stExpander"] details,
 [data-testid="stExpanderDetails"] {{
@@ -539,9 +833,17 @@ input:disabled,
   border-radius: 12px !important;
 }}
 
+.st-key-geo_inspector_glass [data-testid="stExpander"],
+.st-key-geo_inspector_glass [data-testid="stExpander"] details,
+.st-key-geo_inspector_glass [data-testid="stExpanderDetails"] {{
+  background-color: transparent !important;
+  border: 1px solid {th['hairline']} !important;
+  box-shadow: none !important;
+}}
+
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary:hover {{
-  background-color: {th['glass_ambient']} !important;
+  background-color: transparent !important;
   color: {pal.text_primary} !important;
   border-radius: 12px !important;
 }}
@@ -567,8 +869,8 @@ input:disabled,
 
 /* Typography Scale (§7: Display 34px, Headings 20px, Body 15px, Metadata 12.5px, KPI 32px) */
 .ember-display {{
-  font-size: 2.125rem;
-  line-height: 2.45rem;
+  font-size: clamp(1.6rem, 3.1vw, 2.125rem);
+  line-height: 1.18;
   font-weight: 600;
   letter-spacing: -0.025em;
   color: {pal.text_primary};
@@ -624,7 +926,7 @@ input:disabled,
   font-variant-numeric: tabular-nums;
 }}
 
-/* Header bar & floating provenance pills */
+/* Header bar & provenance pills */
 .ember-header-row {{
   display: flex;
   flex-wrap: wrap;
@@ -634,6 +936,11 @@ input:disabled,
   padding-bottom: 14px;
   margin-bottom: 18px;
   border-bottom: 1px solid {th['hairline']};
+}}
+
+.ember-header-row > div {{
+  min-width: 0;
+  max-width: 100%;
 }}
 
 @media (min-width: 1121px) {{
@@ -656,20 +963,31 @@ input:disabled,
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }}
 
-/* LEVEL 2 Bold Liquid Glass Telemetry Strip */
+/* Primary telemetry strip */
 .ember-telemetry-strip {{
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background-color: {th['glass_primary']};
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid {th['glass_border']};
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 36% 72%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid {th['glass_edge_border']};
   border-radius: 18px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -3px 10px {th['glass_cyan_reflect']},
+    {th['glass_shadow']};
   margin-bottom: 22px;
   overflow: hidden;
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
 }}
 
 .ember-telemetry-cell {{
@@ -699,34 +1017,117 @@ input:disabled,
   text-overflow: ellipsis;
 }}
 
-/* LEVEL 3 Elevated Floating Glass Inspector & Map Legend */
+/* Elevated floating glass inspector and over-map overlays */
 .ember-glass-panel {{
+  position: relative;
+  isolation: isolate;
   background-color: {th['glass_elevated']};
-  backdrop-filter: blur(28px) saturate(175%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
-  border: 1px solid {th['glass_border']};
+  background-image: linear-gradient(148deg, {th['glass_sheen_top']} 0%, {th['transparent']} 34% 72%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid {th['glass_elevated_border']};
   border-radius: 18px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['elevated_shadow']};
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    inset 0 -4px 12px {th['glass_cyan_reflect']},
+    {th['elevated_shadow']};
   padding: 20px 22px;
-  transition: box-shadow 200ms ease-out;
+  transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out;
+}}
+
+[data-testid="stElementContainer"]:has(.ember-map-hud) {{
+  position: relative !important;
+  z-index: 30 !important;
+  margin-bottom: -74px !important;
+  padding: 14px 16px 0 16px !important;
+  pointer-events: none;
+}}
+
+.ember-map-hud {{
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 13px;
+  pointer-events: auto;
+  background-color: {th['glass_hud']};
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 45%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid {th['glass_border']};
+  border-radius: 14px;
+  text-shadow: {th['hud_text_shadow']};
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    {th['ambient_shadow']};
 }}
 
 .ember-glass-legend {{
-  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 8px 12px;
   padding: 9px 13px;
   margin-top: 10px;
-  background-color: {th['glass_elevated']};
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  background-color: {th['glass_legend']};
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 45%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
   border: 1px solid {th['glass_border']};
   border-radius: 14px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  text-shadow: {th['hud_text_shadow']};
+  box-shadow:
+    inset 1px 1px 0 {th['glass_specular']},
+    inset -1px -1px 0 {th['glass_blue_edge']},
+    {th['glass_shadow']};
 }}
 
-/* LEVEL 1 Ambient Glass / Content Separators */
+[data-testid="stElementContainer"]:has(.ember-glass-legend--floating) {{
+  position: relative !important;
+  z-index: 30 !important;
+  margin-top: -102px !important;
+  padding: 0 16px 20px 16px !important;
+  pointer-events: none;
+}}
+
+.ember-glass-legend--floating {{
+  margin-top: 0 !important;
+  padding: 7px 11px !important;
+  gap: 6px 10px !important;
+  width: fit-content;
+  max-width: calc(100% - 215px);
+  pointer-events: auto;
+}}
+
+.ember-glass-legend--floating .ember-chip {{
+  padding: 3px 8px !important;
+  font-size: 0.72rem !important;
+  gap: 4px !important;
+}}
+
+@media (max-width: 900px) {{
+  [data-testid="stElementContainer"]:has(.ember-map-hud),
+  [data-testid="stElementContainer"]:has(.ember-glass-legend--floating) {{
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 0 !important;
+  }}
+  .ember-glass-legend--floating {{
+    max-width: 100%;
+    width: 100%;
+    margin-top: 10px !important;
+  }}
+}}
+
+/* Content section hairline separator */
 .ember-hairline-top {{
   border-top: 1px solid {th['hairline']};
   padding-top: 22px;
@@ -776,12 +1177,15 @@ input:disabled,
 
 /* Adaptive Glass Data Table */
 .ember-table-wrap {{
+  position: relative;
+  isolation: isolate;
   background-color: {th['glass_primary']};
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 38% 72%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
   border: 1px solid {th['glass_border']};
   border-radius: 14px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  box-shadow: inset 1px 1px 0 {th['glass_specular']}, inset -1px -1px 0 {th['glass_blue_edge']}, {th['glass_shadow']};
   overflow-x: auto;
   overflow-y: auto;
 }}
@@ -823,13 +1227,7 @@ input:disabled,
 
 /* Editorial Liquid Glass reading sheet on Intelligence Reports */
 .st-key-report_reader_doc {{
-  background-color: {th['glass_primary']} !important;
-  backdrop-filter: blur(24px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-  border: 1px solid {th['glass_border']} !important;
-  border-radius: 18px !important;
   padding: 22px 26px !important;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']} !important;
 }}
 
 .st-key-report_reader_doc [data-testid="stMarkdownContainer"] p,
@@ -840,12 +1238,15 @@ input:disabled,
 }}
 
 .ember-card {{
+  position: relative;
+  isolation: isolate;
   background-color: {th['glass_primary']};
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  background-image: linear-gradient(150deg, {th['glass_sheen_top']} 0%, {th['transparent']} 38% 72%, {th['glass_blue_reflect']} 100%);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
   border: 1px solid {th['glass_border']};
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 {th['glass_specular']}, {th['glass_shadow']};
+  box-shadow: inset 1px 1px 0 {th['glass_specular']}, inset -1px -1px 0 {th['glass_blue_edge']}, {th['glass_shadow']};
   padding: 16px 20px;
   margin-bottom: 14px;
 }}
@@ -894,12 +1295,17 @@ code {{
 /* Solid-color fallback when backdrop-filter is unsupported or Reduce Transparency is enabled */
 @supports not (backdrop-filter: blur(1px)) {{
   [data-testid="stSidebar"],
-  [data-testid="stVerticalBlockBorderWrapper"],
+  .st-key-geo_filter_toolbar,
+  .st-key-reports_toolbar_glass,
+  .st-key-reports_archive_glass,
+  .st-key-geo_inspector_glass,
+  .st-key-model_local_shap_glass,
   [data-testid="stPlotlyChart"],
   [data-baseweb="tab-list"],
   .st-key-report_reader_doc,
   .ember-telemetry-strip,
   .ember-glass-panel,
+  .ember-map-hud,
   .ember-glass-legend,
   .ember-table-wrap,
   .ember-card {{
@@ -909,12 +1315,17 @@ code {{
 
 @media (prefers-reduced-transparency: reduce) {{
   [data-testid="stSidebar"],
-  [data-testid="stVerticalBlockBorderWrapper"],
+  .st-key-geo_filter_toolbar,
+  .st-key-reports_toolbar_glass,
+  .st-key-reports_archive_glass,
+  .st-key-geo_inspector_glass,
+  .st-key-model_local_shap_glass,
   [data-testid="stPlotlyChart"],
   [data-baseweb="tab-list"],
   .st-key-report_reader_doc,
   .ember-telemetry-strip,
   .ember-glass-panel,
+  .ember-map-hud,
   .ember-glass-legend,
   .ember-table-wrap,
   .ember-card {{
@@ -951,7 +1362,7 @@ code {{
 
 @media (max-width: 900px) {{
   [data-testid="stMainBlockContainer"] {{
-    padding: 0.5rem 1rem 2rem 1rem !important;
+    padding: 2.85rem 0.9rem 2rem 0.9rem !important;
   }}
   [data-testid="stHorizontalBlock"] {{
     flex-direction: column !important;
@@ -960,9 +1371,27 @@ code {{
     width: 100% !important;
     flex: 1 1 100% !important;
   }}
-  .ember-display {{
-    font-size: 1.65rem;
-    line-height: 2rem;
+  /* Minimum 44px touch targets across mobile and tablet navigation and controls */
+  .stButton > button,
+  .stDownloadButton > button,
+  [data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] button,
+  [data-testid="stSidebar"] [class*="st-key-appearance_btn_"] button,
+  [data-testid="stSidebar"] .st-key-sidebar_refresh_btn button,
+  [data-testid="stExpandSidebarButton"],
+  [data-testid="stSidebarCollapseButton"] button,
+  [data-baseweb="tab"],
+  [data-testid="stSelectbox"] > div > div,
+  [data-testid="stDateInputField"],
+  [data-testid="stNumberInput"] > div > div {{
+    min-height: 44px !important;
+  }}
+  [data-testid="stExpandSidebarButton"],
+  [data-testid="stSidebarCollapseButton"] button {{
+    min-width: 44px !important;
+  }}
+  .ember-header-row {{
+    gap: 10px;
+    margin-bottom: 14px;
   }}
 }}
 

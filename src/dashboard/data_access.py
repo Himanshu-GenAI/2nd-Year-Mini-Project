@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 import re
+import urllib.request
+from datetime import date, timedelta
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 import yaml
@@ -372,6 +377,71 @@ def load_cell_weather_series(cell_id: str) -> dict[str, Any]:
         "source": "Open-Meteo cell parquet not cached locally",
         "is_fallback": False,
     }
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_historical_cell_weather(
+    cell_id: str,
+    lat: float,
+    lon: float,
+    date_str: str,
+) -> dict[str, Any]:
+    """Fetch on-demand real Open-Meteo Historical Archive weather + 45-day KBDI for any past date."""
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return {"available": False, "source": "Skipped during test"}
+    try:
+        target_dt = date.fromisoformat(str(date_str))
+    except ValueError:
+        return {"available": False, "source": "Invalid date"}
+    if target_dt > date.today() or target_dt < date(1940, 1, 1):
+        return {"available": False, "source": "Outside historical archive range"}
+
+    start_dt = target_dt - timedelta(days=44)
+    url = (
+        f"https://archive-api.open-meteo.com/v1/archive?"
+        f"latitude={lat:.4f}&longitude={lon:.4f}"
+        f"&start_date={start_dt.isoformat()}&end_date={target_dt.isoformat()}"
+        f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=UTC"
+    )
+    try:
+        payload = json.loads(urllib.request.urlopen(url, timeout=6).read().decode("utf-8"))
+        daily = payload.get("daily", {})
+        times = daily.get("time", [])
+        tmax_list = daily.get("temperature_2m_max", [])
+        tmin_list = daily.get("temperature_2m_min", [])
+        prcp_list = daily.get("precipitation_sum", [])
+        if not times or target_dt.isoformat() not in times:
+            return {"available": False, "source": "Historical archive unavailable for date"}
+
+        from src.features.kbdi import compute_kbdi
+
+        tmax_arr = np.asarray([30.0 if v is None else float(v) for v in tmax_list], dtype=np.float64).reshape(-1, 1)
+        tmin_arr = np.asarray([18.0 if v is None else float(v) for v in tmin_list], dtype=np.float64)
+        prcp_arr = np.asarray([0.0 if v is None else max(0.0, float(v)) for v in prcp_list], dtype=np.float64).reshape(-1, 1)
+        est_annual = np.clip(prcp_arr.sum(axis=0) * (365.0 / max(1, len(times))), 400.0, 3000.0)
+        kbdi_arr = compute_kbdi(tmax_arr, prcp_arr, est_annual, q0=200.0).ravel()
+
+        idx = times.index(target_dt.isoformat())
+        kbdi_7d = float(kbdi_arr[max(0, idx - 7)])
+        doy = target_dt.timetuple().tm_yday
+        return {
+            "available": True,
+            "date": target_dt.isoformat(),
+            "temp_max_c": float(tmax_arr[idx, 0]),
+            "temp_min_c": float(tmin_arr[idx]),
+            "precip_24h_mm": float(prcp_arr[idx, 0]),
+            "kbdi": float(kbdi_arr[idx]),
+            "kbdi_delta_7d": float(kbdi_arr[idx] - kbdi_7d),
+            "temp_max_rolling_mean_7d": float(tmax_arr[max(0, idx - 6) : idx + 1, 0].mean()),
+            "precip_rolling_sum_14d": float(prcp_arr[max(0, idx - 13) : idx + 1, 0].sum()),
+            "precip_rolling_sum_30d": float(prcp_arr[max(0, idx - 29) : idx + 1, 0].sum()),
+            "day_of_year_sin": float(math.sin(2.0 * math.pi * doy / 365.25)),
+            "day_of_year_cos": float(math.cos(2.0 * math.pi * doy / 365.25)),
+            "month": int(target_dt.month),
+            "source": "Open-Meteo Historical Archive (on-demand)",
+        }
+    except Exception as exc:
+        return {"available": False, "source": f"Archive lookup unavailable ({exc})"}
 
 
 @st.cache_data(ttl=600, show_spinner=False)

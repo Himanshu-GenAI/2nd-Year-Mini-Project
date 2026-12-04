@@ -40,7 +40,7 @@ def render_simulated_weather_banner(reason: str = "") -> None:
     detail = html.escape(reason) if reason else "Open-Meteo per-cell reanalysis parquets are unavailable locally. Displayed telemetry fields are labeled accordingly."
     st.markdown(
         f'<div class="ember-fallback-banner">'
-        f"<strong>Audit baseline active</strong> — {detail}"
+        f"<strong>Audit baseline active:</strong> {detail}"
         f"</div>",
         unsafe_allow_html=True,
     )

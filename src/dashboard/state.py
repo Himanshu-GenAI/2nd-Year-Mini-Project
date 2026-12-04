@@ -55,19 +55,9 @@ def init_state() -> None:
             else:
                 st.session_state[key] = default_val
 
-    # Restore manual query-param choice if provided, else keep Light default (or OS system hint)
+    # Light-only UI default for interactive dashboard visits
     if not st.session_state.get("appearance_user_set"):
-        try:
-            qp_theme = st.query_params.get("theme")
-            if qp_theme in ("light", "dark"):
-                st.session_state["appearance"] = qp_theme
-                st.session_state["appearance_user_set"] = True
-            elif hasattr(st, "context") and hasattr(st.context, "theme"):
-                ctx_type = getattr(st.context.theme, "type", None)
-                if ctx_type == "dark":
-                    st.session_state["appearance"] = "dark"
-        except Exception:
-            pass
+        st.session_state["appearance"] = "light"
 
 
 def get_appearance() -> str:

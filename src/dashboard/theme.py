@@ -67,14 +67,14 @@ class Palette:
 
 
 LIGHT_PALETTE = Palette(
-    background="#F1F4F9",
+    background="#F5F6F8",
     sidebar="#FFFFFF",
     surface="#FFFFFF",
     surface_elevated="#FFFFFF",
-    border="#D5DCE8",
-    text_primary="#182033",
-    text_secondary="#59647A",
-    text_muted="#929BAD",
+    border="#D6DCE6",
+    text_primary="#141821",
+    text_secondary="#525C6E",
+    text_muted="#5C6678",
     accent="#3478F6",
     secondary_accent="#55B8FF",
     accent_text="#2260D8",
@@ -82,18 +82,18 @@ LIGHT_PALETTE = Palette(
     risk_moderate="#E9B44C",
     risk_high="#F28B45",
     risk_extreme="#E45454",
-    shadow_base="#0F172A",
+    shadow_base="#0D1117",
 )
 
 DARK_PALETTE = Palette(
-    background="#111827",
-    sidebar="#1A2335",
-    surface="#232F44",
-    surface_elevated="#2F3D54",
-    border="#33425C",
-    text_primary="#F5F8FF",
-    text_secondary="#A7B4C9",
-    text_muted="#7F8CA3",
+    background="#16181D",
+    sidebar="#1A1F29",
+    surface="#1F2532",
+    surface_elevated="#283040",
+    border="#353E4F",
+    text_primary="#F3F5F9",
+    text_secondary="#A6B0C0",
+    text_muted="#909BB0",
     accent="#65A5FF",
     secondary_accent="#69D1FF",
     accent_text="#7CB4FF",
@@ -101,7 +101,7 @@ DARK_PALETTE = Palette(
     risk_moderate="#E9B44C",
     risk_high="#F28B45",
     risk_extreme="#E45454",
-    shadow_base="#030712",
+    shadow_base="#040507",
 )
 
 # Light mode is default for first-time visitors
@@ -124,11 +124,11 @@ MONO_STACK = "'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 
 
 def build_risk_band_meta(pal: Palette, is_dark: bool = False) -> dict[RiskBand, dict[str, str]]:
     """Build accessible risk band metadata (symbol + color/bg) while keeping semantic hues consistent."""
-    # Ensure text contrast >= 4.5:1 on light translucent glass badges while preserving semantic color dots
-    mod_txt = pal.risk_moderate if is_dark else "#9A6708"
+    # Ensure text contrast >= 4.5:1 on light and dark translucent glass badges
+    mod_txt = pal.risk_moderate if is_dark else "#8C5C00"
     low_txt = pal.risk_low if is_dark else "#1D8051"
-    high_txt = pal.risk_high if is_dark else "#C25814"
-    ext_txt = pal.risk_extreme if is_dark else "#C53030"
+    high_txt = pal.risk_high if is_dark else "#A84506"
+    ext_txt = "#F47878" if is_dark else "#C53030"
     return {
         "Low": {
             "color": pal.risk_low,
@@ -171,52 +171,106 @@ def get_theme(appearance: str = "light") -> dict[str, Any]:
     pal = DARK_PALETTE if is_dark else LIGHT_PALETTE
 
     if is_dark:
-        # Three glass levels (Dark appearance)
-        glass_ambient = hex_to_rgba(pal.sidebar, 0.42)
-        glass_sidebar = hex_to_rgba(pal.sidebar, 0.64)
-        glass_primary = hex_to_rgba(pal.surface, 0.50)
-        glass_elevated = hex_to_rgba(pal.surface_elevated, 0.68)
-        glass_border = hex_to_rgba("#FFFFFF", 0.14)
-        glass_specular = hex_to_rgba("#FFFFFF", 0.13)
-        accent_glow = hex_to_rgba(pal.accent, 0.28)
-        cyan_glow = hex_to_rgba(pal.secondary_accent, 0.19)
-        hairline = hex_to_rgba(pal.text_primary, 0.10)
-        hairline_soft = hex_to_rgba(pal.text_primary, 0.06)
+        # 3+ Liquid Glass tiers with genuine see-through refraction & specular rim (Graphite Dark)
+        glass_hud = hex_to_rgba("#141E30", 0.28)
+        glass_legend = hex_to_rgba("#141E30", 0.32)
+        glass_ambient = hex_to_rgba("#162032", 0.28)
+        glass_primary = hex_to_rgba("#141E2E", 0.34)
+        glass_sidebar = hex_to_rgba("#121A2A", 0.36)
+        glass_elevated = hex_to_rgba("#182438", 0.42)
+        glass_popover = hex_to_rgba("#141C2A", 0.84)
+        glass_border = hex_to_rgba("#FFFFFF", 0.18)
+        glass_edge_border = hex_to_rgba("#FFFFFF", 0.16)
+        glass_elevated_border = hex_to_rgba("#FFFFFF", 0.24)
+        glass_specular = hex_to_rgba("#DCEEFF", 0.38)
+        glass_rim_hi = hex_to_rgba("#E4F2FF", 0.48)
+        glass_rim_mid = hex_to_rgba("#FFFFFF", 0.06)
+        glass_rim_blue = hex_to_rgba(pal.secondary_accent, 0.34)
+        glass_spot = hex_to_rgba("#A8D4FF", 0.14)
+        glass_sheen_top = hex_to_rgba("#D6E8FF", 0.14)
+        glass_blue_reflect = hex_to_rgba(pal.accent, 0.13)
+        glass_cyan_reflect = hex_to_rgba(pal.secondary_accent, 0.09)
+        glass_blue_edge = hex_to_rgba(pal.accent, 0.26)
+        glass_perimeter = hex_to_rgba("#FFFFFF", 0.12)
+        hud_text_shadow = f"0 1px 3px {hex_to_rgba(pal.shadow_base, 0.82)}"
+        accent_glow = hex_to_rgba(pal.accent, 0.18)
+        cyan_glow = hex_to_rgba(pal.secondary_accent, 0.14)
+        neutral_depth = hex_to_rgba("#384766", 0.34)
+        env_mesh_dot = hex_to_rgba(pal.text_primary, 0.10)
+        env_mesh_line = hex_to_rgba(pal.text_primary, 0.052)
+        canvas_grid_line = hex_to_rgba(pal.text_primary, 0.052)
+        canvas_grid_accent = hex_to_rgba(pal.secondary_accent, 0.16)
+        env_orb_blue = hex_to_rgba(pal.accent, 0.28)
+        env_orb_cyan = hex_to_rgba(pal.secondary_accent, 0.22)
+        env_orb_slate = hex_to_rgba("#4A608A", 0.24)
+        hairline = hex_to_rgba("#FFFFFF", 0.13)
+        hairline_soft = hex_to_rgba("#FFFFFF", 0.07)
         grid_line = hex_to_rgba(pal.text_primary, 0.08)
-        hover_overlay = hex_to_rgba(pal.accent, 0.10)
-        active_overlay = hex_to_rgba(pal.accent, 0.16)
+        hover_overlay = hex_to_rgba("#FFFFFF", 0.08)
+        active_overlay = hex_to_rgba(pal.accent, 0.18)
+        ambient_shadow = (
+            f"0 8px 24px {hex_to_rgba(pal.shadow_base, 0.32)}, "
+            f"0 1px 3px {hex_to_rgba(pal.shadow_base, 0.22)}"
+        )
         glass_shadow = (
-            f"0 14px 36px {hex_to_rgba(pal.shadow_base, 0.45)}, "
-            f"0 2px 6px {hex_to_rgba(pal.shadow_base, 0.28)}"
+            f"0 16px 40px {hex_to_rgba(pal.shadow_base, 0.44)}, "
+            f"0 3px 10px {hex_to_rgba(pal.shadow_base, 0.28)}"
         )
         elevated_shadow = (
-            f"0 18px 44px {hex_to_rgba(pal.shadow_base, 0.52)}, "
-            f"0 0 24px {hex_to_rgba(pal.accent, 0.14)}"
+            f"0 24px 56px {hex_to_rgba(pal.shadow_base, 0.58)}, "
+            f"0 6px 18px {hex_to_rgba(pal.shadow_base, 0.36)}"
         )
         map_style = "carto-darkmatter"
         template_name = "ember_dark"
     else:
-        # Three glass levels (Light appearance)
-        glass_ambient = hex_to_rgba("#FFFFFF", 0.38)
-        glass_sidebar = hex_to_rgba("#FFFFFF", 0.56)
-        glass_primary = hex_to_rgba("#FFFFFF", 0.52)
-        glass_elevated = hex_to_rgba("#FFFFFF", 0.72)
-        glass_border = hex_to_rgba("#FFFFFF", 0.82)
+        # 3+ Liquid Glass tiers with genuine see-through refraction & specular rim (Neutral Light)
+        glass_hud = hex_to_rgba("#FFFFFF", 0.20)
+        glass_legend = hex_to_rgba("#FFFFFF", 0.22)
+        glass_ambient = hex_to_rgba("#FFFFFF", 0.22)
+        glass_primary = hex_to_rgba("#FFFFFF", 0.26)
+        glass_sidebar = hex_to_rgba("#FFFFFF", 0.28)
+        glass_elevated = hex_to_rgba("#FFFFFF", 0.34)
+        glass_popover = hex_to_rgba("#FFFFFF", 0.78)
+        glass_border = hex_to_rgba("#FFFFFF", 0.68)
+        glass_edge_border = hex_to_rgba("#FFFFFF", 0.64)
+        glass_elevated_border = hex_to_rgba("#FFFFFF", 0.78)
         glass_specular = hex_to_rgba("#FFFFFF", 0.96)
-        accent_glow = hex_to_rgba(pal.accent, 0.24)
-        cyan_glow = hex_to_rgba(pal.secondary_accent, 0.20)
-        hairline = hex_to_rgba(pal.text_primary, 0.09)
-        hairline_soft = hex_to_rgba(pal.text_primary, 0.05)
+        glass_rim_hi = hex_to_rgba("#FFFFFF", 0.96)
+        glass_rim_mid = hex_to_rgba("#FFFFFF", 0.16)
+        glass_rim_blue = hex_to_rgba(pal.accent, 0.34)
+        glass_spot = hex_to_rgba("#FFFFFF", 0.30)
+        glass_sheen_top = hex_to_rgba("#FFFFFF", 0.44)
+        glass_blue_reflect = hex_to_rgba(pal.accent, 0.10)
+        glass_cyan_reflect = hex_to_rgba(pal.secondary_accent, 0.08)
+        glass_blue_edge = hex_to_rgba(pal.accent, 0.20)
+        glass_perimeter = hex_to_rgba(pal.text_primary, 0.09)
+        hud_text_shadow = f"0 1px 2px {hex_to_rgba('#FFFFFF', 0.75)}"
+        accent_glow = hex_to_rgba(pal.accent, 0.14)
+        cyan_glow = hex_to_rgba(pal.secondary_accent, 0.11)
+        neutral_depth = hex_to_rgba(pal.text_secondary, 0.14)
+        env_mesh_dot = hex_to_rgba(pal.text_primary, 0.10)
+        env_mesh_line = hex_to_rgba(pal.text_primary, 0.056)
+        canvas_grid_line = hex_to_rgba(pal.text_primary, 0.056)
+        canvas_grid_accent = hex_to_rgba(pal.accent, 0.14)
+        env_orb_blue = hex_to_rgba(pal.accent, 0.24)
+        env_orb_cyan = hex_to_rgba(pal.secondary_accent, 0.20)
+        env_orb_slate = hex_to_rgba("#6E80A0", 0.14)
+        hairline = hex_to_rgba(pal.text_primary, 0.10)
+        hairline_soft = hex_to_rgba(pal.text_primary, 0.055)
         grid_line = hex_to_rgba(pal.text_primary, 0.06)
-        hover_overlay = hex_to_rgba(pal.accent, 0.08)
-        active_overlay = hex_to_rgba(pal.accent, 0.13)
+        hover_overlay = hex_to_rgba(pal.text_primary, 0.055)
+        active_overlay = hex_to_rgba(pal.accent, 0.14)
+        ambient_shadow = (
+            f"0 8px 22px {hex_to_rgba(pal.shadow_base, 0.06)}, "
+            f"0 1px 4px {hex_to_rgba(pal.shadow_base, 0.04)}"
+        )
         glass_shadow = (
-            f"0 12px 32px {hex_to_rgba(pal.shadow_base, 0.07)}, "
-            f"0 2px 6px {hex_to_rgba(pal.shadow_base, 0.04)}"
+            f"0 14px 36px {hex_to_rgba(pal.shadow_base, 0.095)}, "
+            f"0 3px 9px {hex_to_rgba(pal.shadow_base, 0.055)}"
         )
         elevated_shadow = (
-            f"0 18px 42px {hex_to_rgba(pal.shadow_base, 0.09)}, "
-            f"0 0 24px {hex_to_rgba(pal.accent, 0.08)}"
+            f"0 22px 52px {hex_to_rgba(pal.shadow_base, 0.145)}, "
+            f"0 6px 16px {hex_to_rgba(pal.shadow_base, 0.075)}"
         )
         map_style = "carto-positron"
         template_name = "ember_light"
@@ -232,20 +286,46 @@ def get_theme(appearance: str = "light") -> dict[str, Any]:
         "mode": "dark" if is_dark else "light",
         "is_dark": is_dark,
         "palette": pal,
+        "glass_hud": glass_hud,
+        "glass_legend": glass_legend,
         "glass_ambient": glass_ambient,
         "glass_sidebar": glass_sidebar,
         "glass_primary": glass_primary,
         "glass_surface": glass_primary,
         "glass_elevated": glass_elevated,
+        "glass_popover": glass_popover,
         "glass_border": glass_border,
+        "glass_edge_border": glass_edge_border,
+        "glass_elevated_border": glass_elevated_border,
         "glass_specular": glass_specular,
+        "glass_rim_hi": glass_rim_hi,
+        "glass_rim_mid": glass_rim_mid,
+        "glass_rim_blue": glass_rim_blue,
+        "glass_spot": glass_spot,
+        "glass_sheen_top": glass_sheen_top,
+        "glass_blue_reflect": glass_blue_reflect,
+        "glass_cyan_reflect": glass_cyan_reflect,
+        "glass_blue_edge": glass_blue_edge,
+        "glass_perimeter": glass_perimeter,
+        "hud_text_shadow": hud_text_shadow,
+        "ambient_shadow": ambient_shadow,
         "glass_shadow": glass_shadow,
         "elevated_shadow": elevated_shadow,
         "accent_glow": accent_glow,
         "cyan_glow": cyan_glow,
+        "neutral_depth": neutral_depth,
+        "env_mesh_dot": env_mesh_dot,
+        "env_mesh_line": env_mesh_line,
+        "canvas_grid_line": canvas_grid_line,
+        "canvas_grid_accent": canvas_grid_accent,
+        "env_orb_blue": env_orb_blue,
+        "env_orb_cyan": env_orb_cyan,
+        "env_orb_slate": env_orb_slate,
         "hairline": hairline,
         "hairline_soft": hairline_soft,
         "grid_line": grid_line,
+        "map_grid_line": hex_to_rgba("#FFFFFF", 0.28) if is_dark else hex_to_rgba("#FFFFFF", 0.55),
+        "beacon_ring": DARK_PALETTE.background if is_dark else "#FFFFFF",
         "hover_overlay": hover_overlay,
         "active_overlay": active_overlay,
         "focus_ring": hex_to_rgba(pal.accent, 0.36),
@@ -255,7 +335,7 @@ def get_theme(appearance: str = "light") -> dict[str, Any]:
         "button_primary_bg": (
             f"linear-gradient(135deg, {pal.accent}, {pal.secondary_accent})"
             if is_dark
-            else f"linear-gradient(135deg, {pal.accent_text}, {pal.accent})"
+            else f"linear-gradient(135deg, #1D4ED8, {pal.accent_text})"
         ),
         "shap_positive": hex_to_rgba(pal.risk_high, 0.90),
         "shap_negative": hex_to_rgba(pal.accent, 0.72),

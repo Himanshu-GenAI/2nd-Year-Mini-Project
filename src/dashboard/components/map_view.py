@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import html
 import math
+import re
 from typing import Any
 
 import pandas as pd
@@ -36,7 +38,7 @@ def _compute_auto_center_zoom(df: pd.DataFrame) -> tuple[float, float, float]:
     center_lat = (lat_min + lat_max) / 2.0
     center_lon = (lon_min + lon_max) / 2.0
     span = max(lat_max - lat_min, lon_max - lon_min, 0.5)
-    zoom = max(3.2, min(8.5, 8.6 - math.log2(span)))
+    zoom = max(3.2, min(8.5, 8.38 - math.log2(span)))
     return center_lat, center_lon, round(zoom, 2)
 
 
@@ -136,24 +138,24 @@ def render_risk_map(
                 tickfont=dict(size=10, color=pal.text_secondary),
                 bgcolor=th["transparent"],
             ),
-            marker=dict(opacity=0.68 if not th["is_dark"] else 0.72, line=dict(width=0.45, color=pal.border)),
+            marker=dict(opacity=0.80 if not th["is_dark"] else 0.82, line=dict(width=0.55, color=th["map_grid_line"])),
             customdata=custom_vals,
             hovertemplate=hover_tmpl,
             name="Grid Cells",
         )
     )
 
-    # Highlight selected cell with electric-blue & cyan beacon (keeps risk colors distinct)
+    # Highlight selected cell with high-contrast Apple Maps style halo + electric-blue beacon
     if selected_cell_id and selected_cell_id in set(work["cell_id"]):
         sel_row = work[work["cell_id"] == selected_cell_id].iloc[0]
         sel_place = str(sel_row.get("place_name", selected_cell_id))
         fig.add_trace(
             go.Scattermap(
-                lat=[float(sel_row["lat_c"])],
-                lon=[float(sel_row["lon_c"])],
+                lat=[float(sel_row["lat_c"]), float(sel_row["lat_c"])],
+                lon=[float(sel_row["lon_c"]), float(sel_row["lon_c"])],
                 mode="markers",
-                marker=dict(size=15, color=pal.accent),
-                text=[f"Selected: {sel_place}"],
+                marker=dict(size=[20, 11], color=[th["beacon_ring"], pal.accent]),
+                text=[f"Selected: {sel_place}", f"Selected: {sel_place}"],
                 hoverinfo="text",
                 name="Selected Cell",
                 showlegend=False,
@@ -177,6 +179,7 @@ def render_risk_map(
                 customdata=det_custom,
                 hovertemplate="FIRMS Detection · %{customdata[0]}<br>FRP: %{customdata[1]:.1f} MW<extra></extra>",
                 name="FIRMS Detections",
+                showlegend=(key != "geo_main_risk_map"),
             )
         )
 
@@ -214,14 +217,10 @@ def render_risk_map(
             points = event.get("selection", {}).get("points", [])
         elif hasattr(event, "selection"):
             points = getattr(event.selection, "points", []) or []
-        if points:
-            pt = points[0]
+        for pt in points:
             loc = pt.get("location") if isinstance(pt, dict) else getattr(pt, "location", None)
-            if loc:
+            if loc and re.match(r"^r\d{2}c\d{2}$", str(loc)):
                 return str(loc)
-            cd = pt.get("customdata") if isinstance(pt, dict) else getattr(pt, "customdata", None)
-            if cd and len(cd) > 0:
-                return str(cd[0])
         return None
 
     st.plotly_chart(
@@ -234,7 +233,52 @@ def render_risk_map(
     return None
 
 
-def render_risk_band_legend(counts: dict[str, int] | None = None, basemap_label: str | None = None) -> None:
+def render_map_hud(
+    *,
+    layer_label: str,
+    cell_count: int,
+    basemap_label: str,
+    selected_label: str | None = None,
+    firms_count: int | None = None,
+) -> None:
+    """Render an Elevated Liquid Glass HUD control/status strip above the spatial canvas."""
+    th = get_theme(get_appearance())
+    pal = th["palette"]
+    chips = [
+        f'<span class="ember-chip" style="background:{th["glass_ambient"]};color:{pal.text_primary};border-color:{th["glass_edge_border"]};">'
+        f'<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{pal.accent};"></span>'
+        f"{html.escape(layer_label)}</span>",
+        f'<span class="ember-chip ember-tabular" style="background:{th["glass_ambient"]};color:{pal.text_secondary};border-color:{th["hairline"]};">'
+        f"{cell_count:,} grid cells</span>",
+    ]
+    if firms_count is not None:
+        high_txt = th["risk_band_meta"]["High"]["text_color"]
+        chips.append(
+            f'<span class="ember-chip ember-tabular" style="background:{th["glass_ambient"]};color:{high_txt};border-color:{th["hairline"]};">'
+            f"● {firms_count:,} FIRMS anomalies</span>"
+        )
+    if selected_label:
+        chips.append(
+            f'<span class="ember-chip" style="background:{th["active_overlay"]};color:{pal.accent_text};border-color:{pal.accent};">'
+            f"◎ Focus: {html.escape(selected_label)}</span>"
+        )
+    right_meta = (
+        f'<span class="ember-caption ember-tabular" style="white-space:nowrap;">'
+        f"{html.escape(basemap_label)} · Click cell to inspect</span>"
+    )
+    st.markdown(
+        f'<div class="ember-map-hud">'
+        f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">{"".join(chips)}</div>'
+        f"{right_meta}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def render_risk_band_legend(
+    counts: dict[str, int] | None = None,
+    basemap_label: str | None = None,
+    floating: bool = False,
+) -> None:
     """Render an accessible floating Liquid Glass four-band legend."""
     appearance = get_appearance()
     th = get_theme(appearance)
@@ -249,9 +293,17 @@ def render_risk_band_legend(counts: dict[str, int] | None = None, basemap_label:
             f'<span class="ember-chip" style="color:{txt_col};background:{meta["bg"]};border-color:{meta["border"]};">'
             f'{meta["icon"]} {band}{cnt_str} <span style="color:{pal.text_secondary};font-weight:400;">({meta["rule"]})</span></span>'
         )
+    b_name = basemap_label or ("CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron")
+    attr_html = (
+        f'<span class="ember-caption ember-tabular" style="white-space:nowrap;">'
+        f"{html.escape(b_name)}</span>"
+        if floating
+        else f'<span class="ember-caption ember-tabular" style="white-space:nowrap;">{html.escape(b_name)} · OSM / CARTO</span>'
+    )
+    cls = "ember-glass-legend ember-glass-legend--floating" if floating else "ember-glass-legend"
     st.markdown(
-        f'<div class="ember-glass-legend">{"".join(items)}</div>',
+        f'<div class="{cls}">'
+        f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">{"".join(items)}</div>'
+        f"{attr_html}</div>",
         unsafe_allow_html=True,
     )
-    b_name = basemap_label or ("CartoDB DarkMatter" if th["is_dark"] else "CartoDB Positron")
-    st.caption(f"Basemap: {b_name} (OpenStreetMap contributors / CARTO). Color paired with band symbols.")

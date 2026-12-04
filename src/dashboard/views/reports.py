@@ -1,4 +1,4 @@
-"""Intelligence Reports view — editorial briefing document studio & floating evidence rail."""
+"""Intelligence Reports view: editorial briefing document studio & floating evidence rail."""
 
 from __future__ import annotations
 
@@ -215,13 +215,22 @@ def render() -> None:
             )
             try:
                 with st.spinner(f"Generating briefing for {date_str}..."):
-                    report_md = generate_fire_risk_report(
-                        date_str=date_str,
-                        predictions_summary=summary,
-                        top_high_risk_cells=top_cells,
-                        dominant_shap_drivers=shap_drivers,
-                        save_to_file=True,
-                    )
+                    try:
+                        report_md = generate_fire_risk_report(
+                            date_str=date_str,
+                            predictions_summary=summary,
+                            top_high_risk_cells=top_cells,
+                            dominant_shap_drivers=shap_drivers,
+                            save_to_file=True,
+                        )
+                    except OSError:
+                        report_md = generate_fire_risk_report(
+                            date_str=date_str,
+                            predictions_summary=summary,
+                            top_high_risk_cells=top_cells,
+                            dominant_shap_drivers=shap_drivers,
+                            save_to_file=False,
+                        )
                 entry = {
                     "title": f"Briefing · {date_str} ({scope_label})",
                     "date": date_str,
@@ -241,17 +250,22 @@ def render() -> None:
                     },
                 }
                 append_report_history(entry)
+                st.session_state["reports_history_idx"] = 0
+                st.success(f"Compiled briefing for {date_str} ({scope_label}).")
             except Exception as exc:
                 render_error_state("Failed to generate intelligence briefing", str(exc))
 
         history = list(st.session_state.get("report_history", []))
+        raw_idx = int(st.session_state.get("reports_history_idx", 0) or 0)
+        sel_idx = min(max(0, raw_idx), max(0, len(history) - 1))
         with c4:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
             if history:
+                sel_entry = history[sel_idx]
                 st.download_button(
                     "Download MD",
-                    data=history[0]["markdown"].encode("utf-8"),
-                    file_name=f"ember_briefing_{history[0]['date']}.md",
+                    data=sel_entry["markdown"].encode("utf-8"),
+                    file_name=f"ember_briefing_{sel_entry['date']}.md",
                     mime="text/markdown",
                     width="stretch",
                     key="reports_download_md",
@@ -259,20 +273,21 @@ def render() -> None:
         with c5:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
             if history:
+                sel_entry = history[sel_idx]
                 pdf_bytes = markdown_to_pdf_bytes(
-                    title=history[0]["title"],
-                    markdown_body=history[0]["markdown"],
+                    title=sel_entry["title"],
+                    markdown_body=sel_entry["markdown"],
                     metadata={
-                        "Date": history[0]["date"],
-                        "Horizon": history[0].get("horizon", horizon),
-                        "Audience": history[0].get("audience", audience),
-                        "Generated": history[0]["timestamp"],
+                        "Date": sel_entry["date"],
+                        "Horizon": sel_entry.get("horizon", horizon),
+                        "Audience": sel_entry.get("audience", audience),
+                        "Generated": sel_entry["timestamp"],
                     },
                 )
                 st.download_button(
                     "Download PDF",
                     data=pdf_bytes,
-                    file_name=f"ember_briefing_{history[0]['date']}.pdf",
+                    file_name=f"ember_briefing_{sel_entry['date']}.pdf",
                     mime="application/pdf",
                     width="stretch",
                     key="reports_download_pdf",
@@ -299,7 +314,7 @@ def render() -> None:
                 idx = st.selectbox(
                     "Session Report History",
                     options=list(range(len(history))),
-                    format_func=lambda i: f"{history[i]['title']} — {history[i]['timestamp']}",
+                    format_func=lambda i: f"{history[i]['title']} ({history[i]['timestamp']})",
                     key="reports_history_idx",
                 )
             else:

@@ -26,7 +26,7 @@ def render_data_table(
         tds: list[str] = []
         for val in row:
             if pd.isna(val):
-                cell_txt = "—"
+                cell_txt = "-"
             elif isinstance(val, float):
                 cell_txt = f"{val:.{float_precision}f}".rstrip("0").rstrip(".") if "." in f"{val:.{float_precision}f}" else f"{val}"
                 if cell_txt == "":
