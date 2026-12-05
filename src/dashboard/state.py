@@ -14,7 +14,6 @@ NAV_PAGE_NAMES: tuple[str, ...] = (
     "Geospatial Intelligence",
     "Risk Analytics",
     "Model Intelligence",
-    "Intelligence Reports",
 )
 
 SUPPORTED_HORIZONS: tuple[str, ...] = ("48h (t+1..t+2)",)

@@ -65,7 +65,6 @@ def main() -> None:
         st.Page("views/geospatial.py", title="Geospatial Intelligence", url_path="geospatial"),
         st.Page("views/risk_analytics.py", title="Risk Analytics", url_path="risk-analytics"),
         st.Page("views/model_intelligence.py", title="Model Intelligence", url_path="model-intelligence"),
-        st.Page("views/reports.py", title="Intelligence Reports", url_path="reports"),
     ]
     active_page = st.navigation(pages, position="hidden")
 

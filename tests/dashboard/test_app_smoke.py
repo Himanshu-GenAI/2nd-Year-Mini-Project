@@ -21,17 +21,11 @@ def test_ember_all_five_pages_render_offline_api():
         at.sidebar.selectbox(key="sidebar_region_select").set_value("Maharashtra").run()
         assert not at.exception
 
-        # Navigate across pages 2..5 via AppTest.switch_page
+        # Navigate across pages 2..4 via AppTest.switch_page
         for rel_page in (
             "views/geospatial.py",
             "views/risk_analytics.py",
             "views/model_intelligence.py",
-            "views/reports.py",
         ):
             at.switch_page(rel_page).run()
             assert not at.exception, f"Page '{rel_page}' crashed: {at.exception}"
-
-        # Exercise Report generation button on Intelligence Reports
-        at.button(key="reports_generate_btn").click().run()
-        assert not at.exception, f"Report generation crashed: {at.exception}"
-        assert len(at.session_state["report_history"]) == 1
