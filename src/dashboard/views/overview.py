@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+from datetime import date
 
 import pandas as pd
 import streamlit as st
@@ -84,10 +85,22 @@ def render() -> None:
         horizon=horizon,
     )
 
+    avail_dates: list[str] = list(forecast.get("available_dates") or [])
     if not data_avail:
-        render_simulated_weather_banner(
-            "Processed per-day forecast parquet absent locally; showing committed 0.5° India grid, Open-Meteo Tmax audit, and locked Model v1 telemetry"
-        )
+        if avail_dates:
+            render_simulated_weather_banner(
+                f"Saved daily forecast covers {avail_dates[0]} to {avail_dates[-1]}; showing 0.5° India audit baseline for {date_str} (score any historical date live on Geospatial Intelligence)"
+            )
+            latest_str = avail_dates[-1]
+            if st.button(f"Jump to Latest Forecast ({latest_str})", key="overview_jump_latest_btn"):
+                latest_dt = date.fromisoformat(latest_str)
+                st.session_state["_pending_date_sync"] = latest_dt
+                st.session_state["selected_date"] = latest_dt
+                st.rerun()
+        else:
+            render_simulated_weather_banner(
+                "Processed per-day forecast parquet absent locally; showing committed 0.5° India grid, Open-Meteo Tmax audit, and locked Model v1 telemetry"
+            )
 
     if forecast.get("n_excluded", 0) > 0:
         st.caption(f"Validation notice: {forecast['n_excluded']} invalid forecast records excluded.")
@@ -102,7 +115,9 @@ def render() -> None:
         hot = grid_df.sort_values("max_daily_tmax", ascending=False).iloc[0]
         hot_cell_str = f"{float(hot['max_daily_tmax']):.1f} °C"
         hot_place = str(hot.get("place_name", hot["cell_id"]))
-        hot_cap = f"{hot_place}, {hot.get('state', 'India')} ({hot['lat_c']:.2f}°N, {hot['lon_c']:.2f}°E)"
+        hot_state = str(hot.get("state", "India"))
+        hot_loc = hot_place if hot_place == hot_state else f"{hot_place}, {hot_state}"
+        hot_cap = f"{hot_loc} ({hot['lat_c']:.2f}°N, {hot['lon_c']:.2f}°E)"
 
     if data_avail and not pred_df.empty:
         high_ext = pred_df[pred_df["risk_band"].isin(["High", "Extreme"])]
